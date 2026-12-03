@@ -176,7 +176,7 @@ private struct DataView: View {
             Toggle("Cerca le copertine mancanti su iTunes", isOn: Binding(get: { agent.flag("artSearch") }, set: { agent.set("artSearch", $0) }))
             Text("Se Music non ha la copertina, invia titolo e artista del brano a itunes.apple.com.").font(.caption).foregroundStyle(.secondary)
             Toggle("Spegni il telefono insieme allo schermo del Mac", isOn: Binding(get: { agent.flag("followScreen") }, set: { agent.set("followScreen", $0) }))
-            Text("Con lo stop o il salvaschermo il pannello diventa nero e il telefono si spegne dopo il suo timeout; si riaccende con il Mac. Solo se PhoneBox è l'app in primo piano.").font(.caption).foregroundStyle(.secondary)
+            Text("Con il blocco, lo stop o il salvaschermo il pannello diventa nero e il telefono si spegne dopo il suo timeout; si riaccende quando sblocchi il Mac. Solo se PhoneBox è l'app in primo piano.").font(.caption).foregroundStyle(.secondary)
             if let e = agent.aiError { Text(e).foregroundStyle(.red) }
         }
         .formStyle(.grouped)

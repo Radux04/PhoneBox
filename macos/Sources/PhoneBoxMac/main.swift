@@ -8,7 +8,9 @@ func selfTest() {
     let watch = ScreenWatch()
     watch.set(.saver, true); watch.set(.displays, true); watch.set(.saver, false)
     precondition(ScreenWatch.off) // the displays still sleep
-    watch.set(.displays, false)
+    watch.set(.locked, true); watch.set(.displays, false)
+    precondition(ScreenWatch.off) // awake, at the login window
+    watch.set(.locked, false)
     precondition(!ScreenWatch.off)
     let signer = Curve25519.Signing.PrivateKey(), pack = Data("zip".utf8)
     let pub = signer.publicKey.rawRepresentation.base64EncodedString()
