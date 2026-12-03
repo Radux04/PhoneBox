@@ -9,7 +9,7 @@ bin="$(swift build -c release --package-path "$here" --show-bin-path)/PhoneBoxMa
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin" "$app/Contents/MacOS/PhoneBoxMac"
-cp "$here/Sources/PhoneBoxMac/Resources/config.json" "$here/../agent/PhoneBox.Agent/templates.json" "$here/../agent/PhoneBox.Agent/widgets.json" "$app/Contents/Resources/"
+cp "$here/Sources/PhoneBoxMac/Resources/config.json" "$here/../agent/PhoneBox.Agent/templates.json" "$here/../agent/PhoneBox.Agent/widgets.json" "$here/../packaging/macos/PhoneBox.icns" "$app/Contents/Resources/"
 cat > "$app/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -17,6 +17,7 @@ cat > "$app/Contents/Info.plist" <<'P'
   <key>CFBundleIdentifier</key><string>net.oxog.phonebox.native</string>
   <key>CFBundleName</key><string>PhoneBox Native</string>
   <key>CFBundleExecutable</key><string>PhoneBoxMac</string>
+  <key>CFBundleIconFile</key><string>PhoneBox</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.1.0</string>
   <key>CFBundleVersion</key><string>1</string>
