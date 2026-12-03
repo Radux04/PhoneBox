@@ -26,26 +26,29 @@ body[data-theme="midnight"] { --bg: #060a17; --card: rgba(120, 150, 255, 0.07); 
 body[data-theme="warm"] { --bg: #0e0907; --card: rgba(255, 196, 150, 0.06); --card-hi: rgba(255, 196, 150, 0.1); --line: rgba(255, 196, 150, 0.1); --text: #f6ede5; --muted: #a8968a; --dim: #6f6259; }
 body[data-theme="graphite"] { --bg: #16181c; --card: rgba(255, 255, 255, 0.06); --card-hi: rgba(255, 255, 255, 0.09); --line: rgba(255, 255, 255, 0.1); }
 body[data-theme="graphite"]::before { opacity: .45; }
-/* like the desktop widgets of macOS: a soft wallpaper, frosted tiles, the system font and colours. No backdrop-filter: over
-   a smooth gradient it looks the same and costs an old phone its frame rate. */
+/* Liquid Glass on black: clear tiles with a lit rim and a sheen, the system font and colours. No backdrop-filter: over
+   black there is nothing to blur, and it costs an old phone its frame rate. */
 body[data-theme="macos"] {
-  --bg: #14122b; --card: rgba(44, 44, 54, .55); --card-hi: rgba(70, 70, 82, .6); --line: rgba(255, 255, 255, .12);
+  --bg: #000; --card: rgba(255, 255, 255, .06); --card-hi: rgba(255, 255, 255, .14); --line: rgba(255, 255, 255, .1);
   --text: #fff; --muted: rgba(235, 235, 245, .62); --dim: rgba(235, 235, 245, .42);
   --cpu: #40c8e0; --gpu: #30d158; --ram: #bf5af2; --net: #ff9f0a; --up: #0a84ff; --ok: #30d158; --err: #ff453a;
+  --glass: linear-gradient(155deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05) 38%, rgba(255, 255, 255, .03) 62%, rgba(255, 255, 255, .1));
+  --rim: inset 1.2px 1.2px 1px -.4px rgba(255, 255, 255, .55), inset -1.2px -1.2px 1px -.4px rgba(255, 255, 255, .28), inset 0 0 18px rgba(255, 255, 255, .06);
   font-family: -apple-system, "SF Pro Display", system-ui, Roboto, sans-serif;
 }
-body[data-theme="macos"]::before {
-  background:
-    radial-gradient(55% 75% at 80% 18%, rgba(var(--ambient), .28), transparent 70%),
-    radial-gradient(70% 90% at 12% 8%, rgba(64, 92, 220, .5), transparent 70%),
-    radial-gradient(75% 85% at 95% 100%, rgba(214, 74, 130, .42), transparent 70%),
-    radial-gradient(70% 70% at 25% 105%, rgba(112, 60, 200, .5), transparent 72%);
-}
-body[data-theme="macos"] .card {
-  border-radius: clamp(12px, 9cqmin, 24px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
-}
+body[data-theme="macos"]::before { display: none; }
+body[data-theme="macos"] :is(.card, .q-card, .key, .sess) { border-color: transparent; box-shadow: var(--rim); }
+body[data-theme="macos"] .card:not(.w-shortcuts):not(.w-quotas) { background: var(--glass); border-radius: clamp(14px, 10cqmin, 28px); }
+/* these two are only a frame for tiles that are glass themselves */
+body[data-theme="macos"] :is(.w-shortcuts, .w-quotas) { box-shadow: none; }
+body[data-theme="macos"] .q-card { background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--q) 16%, transparent), transparent 70%), var(--glass); border-radius: 26px; }
+body[data-theme="macos"] .key { background: linear-gradient(160deg, color-mix(in srgb, var(--k) 16%, transparent), transparent 70%), var(--glass); border-radius: 24px; }
+body[data-theme="macos"] .sess { border-radius: 14px; }
+body[data-theme="macos"] .ic.play { background: var(--glass); color: var(--text); box-shadow: var(--rim); }
+body[data-theme="macos"] #dots { background: var(--glass); box-shadow: var(--rim); }
 body[data-theme="macos"] .w-title { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+/* the provider's own colour, so Claude's card has no green in it */
+body[data-theme="macos"] :is(.q-left, .q-pace.calm) { color: var(--q); }
 #dots i.on { background: color-mix(in srgb, var(--accent, #fff) 55%, white); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

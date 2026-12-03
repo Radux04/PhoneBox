@@ -222,8 +222,7 @@ private struct Canvas12: View {
         GeometryReader { geo in
             let cw = geo.size.width / CGFloat(Layout.cols), ch = geo.size.height / CGFloat(model.screen.rows)
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(LinearGradient(colors: [Color(red: 0.16, green: 0.2, blue: 0.45), Color(red: 0.2, green: 0.12, blue: 0.36), Color(red: 0.36, green: 0.14, blue: 0.3)], startPoint: .topLeading, endPoint: .bottomTrailing)).onTapGesture { model.widgetId = nil }
+                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.black).onTapGesture { model.widgetId = nil }
                 Path { p in
                     for i in 1..<Layout.cols { p.move(to: .init(x: CGFloat(i) * cw, y: 0)); p.addLine(to: .init(x: CGFloat(i) * cw, y: geo.size.height)) }
                     for i in 1..<model.screen.rows { p.move(to: .init(x: 0, y: CGFloat(i) * ch)); p.addLine(to: .init(x: geo.size.width, y: CGFloat(i) * ch)) }
@@ -253,7 +252,7 @@ private struct Canvas12: View {
                 }
         }
         return RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(.black.opacity(selected ? 0.5 : 0.35))
+            .fill(LinearGradient(colors: [.white.opacity(selected ? 0.3 : 0.18), .white.opacity(0.05), .white.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(ok ? (selected ? Color.accentColor : .white.opacity(0.2)) : .red, lineWidth: selected ? 2 : 1))
             .overlay(Text(label(w["type"] as? String ?? "")).font(.callout).foregroundStyle(.white).multilineTextAlignment(.center).padding(4))
             .overlay(alignment: .bottomTrailing) {
