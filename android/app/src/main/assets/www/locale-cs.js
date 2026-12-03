@@ -1733,6 +1733,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Show the feed's name": "Zobrazit název zdroje",
       "Show the label": "Zobrazit štítek",
       "Text size (%)": "Velikost textu (%)",
+      "Icon size (%)": "Velikost ikony (%)",
       "Show the location": "Ukázat polohu",
       "Show the scene buttons": "Zobrazení tlačítek scény",
       "Show the search box": "Zobrazit vyhledávací pole",

@@ -50,13 +50,13 @@ struct PanelPreview: NSViewRepresentable {
         init(_ server: Server) { self.server = server }
 
         /// The panel previews only inside a frame. The frame has the size of the device's screen, scaled so that its
-        /// page area (the viewport without .page's padding: 14 each side, 10 top, 17 bottom) covers the canvas.
+        /// page area (the viewport without .page's padding, 14 each side and Screen.padding) covers the canvas.
         private static let host = """
         <!doctype html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}iframe{border:0;position:absolute;transform-origin:0 0}</style><iframe></iframe><script>
         const f = document.querySelector('iframe'); let last = null, ready = false;
         function post() { if (ready && last) f.contentWindow.postMessage(last, location.origin); }
-        function fit() { if (!last) return; const k = innerWidth / (last.w - 28); f.style.cssText = `width:${last.w}px;height:${last.h}px;transform:scale(${k}) translate(-14px,-10px)`; }
-        function show(m) { last = m; fit(); if (!f.src) f.src = '/www/index.html?preview'; post(); }
+        function fit() { if (!last) return; const k = innerWidth / (last.w - 28); f.style.cssText = `width:${last.w}px;height:${last.h}px;transform:scale(${k}) translate(-14px,-${last.top}px)`; }
+        function show(m) { const src = '/www/index.html?preview' + (m.strip ? '&topstrip' : ''); last = m; fit(); if (f.getAttribute('src') !== src) { ready = false; f.src = src; } post(); }
         addEventListener('resize', fit);
         addEventListener('message', (e) => { if (e.source === f.contentWindow && e.data?.type === 'phonebox-preview-ready') { ready = true; post(); } });
         </script>
@@ -65,7 +65,7 @@ struct PanelPreview: NSViewRepresentable {
         func show(_ pages: [[String: Any]], _ pageId: String?, _ screen: Screen) {
             guard let config = Config.json() else { return }
             var m = PanelPreview.message(config, pages, pageId, screen)
-            (m["w"], m["h"]) = (screen.viewport.width, screen.viewport.height)
+            (m["w"], m["h"], m["top"], m["strip"]) = (screen.viewport.width, screen.viewport.height, screen.padding.top, screen == .ipad)
             guard let data = try? JSONSerialization.data(withJSONObject: m, options: .sortedKeys) else { return }
             let text = String(decoding: data, as: UTF8.self)
             guard text != sent else { return }

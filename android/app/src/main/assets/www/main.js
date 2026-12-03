@@ -71,6 +71,9 @@ export const bridge = typeof Android === 'undefined' ? null : Object.fromEntries
 // Live preview inside the agent's layout editor: the layout comes from the editor (unsaved), not from the agent.
 export const PREVIEW = new URLSearchParams(location.search).has('preview') && window.parent !== window;
 
+// The iPad app has no toolbar: its options button floats over a strip at the top, where the page dots then go too.
+if (window.__phoneboxTopStrip || (PREVIEW && new URLSearchParams(location.search).has('topstrip'))) document.body.classList.add('top-strip');
+
 /** Used until the agent has sent its settings once (first start without a connection). */
 export const FALLBACK_PAGES = [{
   id: 'home', title: 'Home', icon: '🏠', enabled: true, widgets: [
@@ -839,7 +842,7 @@ const ICON_SIZE_CLASSES = [...ICON_SIZES].map((z) => 'k-isz-' + z);
 
 /** A shortcut key. The Big button's options: with `cover`, a picture the user uploaded becomes the key's background
  *  instead of the centred icon; without `label`, the key shows no name (screen readers still get it). */
-export function keyButton(s, { cover = false, label = true, labelSize = 100 } = {}) {
+export function keyButton(s, { cover = false, label = true, labelSize = 100, iconSize = 100 } = {}) {
   const icon = h('span', 'k-icon', s.icon ? rich(s.icon) : '•');
   const b = h('button', 'key' + (s.toggle ? ' toggle' : '') + (s.cycle ? ' cycle' : '') + (label ? '' : ' k-nolabel'), icon, h('span', 'k-label', s.label));
   // The agent accepts a blank label, and a filled key hides its icon, so the id keeps the button named when no text
@@ -847,9 +850,15 @@ export function keyButton(s, { cover = false, label = true, labelSize = 100 } = 
   const name = String(s.label || '').trim();
   if (!label || !name) b.setAttribute('aria-label', name || s.id);
   b.style.setProperty('--k', s.color || '#6b7280');
-  const scale = Math.min(300, Math.max(50, Number(labelSize) || 100)) / 100;
-  // shortcut: it replaces the widget's own font scale on the name, multiply the two if someone sets both
+  const part = (size) => Math.min(300, Math.max(50, Number(size) || 100)) / 100;
+  const scale = part(labelSize), iconScale = part(iconSize);
+  // shortcut: they replace the widget's own font scale, multiply the two if someone sets both
   if (scale !== 1) { b.classList.add('k-lbl-sized'); b.querySelector('.k-label').style.setProperty('--widget-font-scale', String(scale)); }
+  // an emoji follows the font scale, a picture --k-icon-scale
+  if (iconScale !== 1) {
+    b.classList.add('k-ico-sized');
+    for (const v of ['--widget-font-scale', '--k-icon-scale']) icon.style.setProperty(v, String(iconScale));
+  }
   if (ICON_SIZES.has(s.iconSize)) b.classList.add('k-isz-' + s.iconSize);
   b.dataset.id = s.id;
   b._cover = cover;
@@ -1116,7 +1125,8 @@ export const mediaHtml = () => `
     <span data-i18n="panel.offlineHelp">${t('panel.offlineHelp')}</span></div>`;
 
 // ---------------------------------------------------------------- quotas
-export const Q_STYLE = { antigravity: { color: '#38bdf8', logo: '✦' }, claude: { color: '#d97757', logo: '✳' }, codex: { color: '#e5e7eb', logo: '◎' }, cursor: { color: '#67e8f9', logo: '◆' }, grok: { color: '#f8fafc', logo: '✶' } };
+// U+FE0E: iOS draws a bare ✳ as a green emoji, which ignores the colour
+export const Q_STYLE = { antigravity: { color: '#38bdf8', logo: '✦' }, claude: { color: '#d97757', logo: '✳\uFE0E' }, codex: { color: '#e5e7eb', logo: '◎' }, cursor: { color: '#67e8f9', logo: '◆' }, grok: { color: '#f8fafc', logo: '✶' } };
 
 export function fmtReset(ts) {
   if (!ts) return '';
@@ -1324,7 +1334,7 @@ export function renderSheet() {
   list.replaceChildren();
   if (!d.instances.length) { list.appendChild(h('div', 'empty', t('panel.noInstances'))); return; }
   for (const i of d.instances) {
-    const primary = i.session ? '✳ ' + i.session : i.window || i.args || d.title;
+    const primary = i.session ? '✳\uFE0E ' + i.session : i.window || i.args || d.title;
     const secondary = [i.session ? i.args : i.window ? i.args : null,
       i.startedAt ? (Date.now() - i.startedAt < 60_000 ? t('panel.justStarted') : t('panel.startedAgo', { dur: shortDur(Date.now() - i.startedAt) })) : null]
       .filter(Boolean).join(' · ');
@@ -1537,7 +1547,7 @@ export function renderApproval() {
   const source = a.source || 'AI agent';
   const sourceKind = /opencode/i.test(source) ? 'opencode' : /codex/i.test(source) ? 'codex' : /claude/i.test(source) ? 'claude' : 'agent';
   // the card wears the agent's own glyph: OpenCode's diamond (as on the sessions widget), Codex's circle, Claude's asterisk
-  $('apLogo').textContent = sourceKind === 'opencode' ? '◈' : sourceKind === 'codex' ? '◎' : sourceKind === 'claude' ? '✳' : '◆';
+  $('apLogo').textContent = sourceKind === 'opencode' ? '◈' : sourceKind === 'codex' ? '◎' : sourceKind === 'claude' ? '✳\uFE0E' : '◆';
   $('apLogo').className = `ap-logo ${sourceKind}`;
   $('apSource').textContent = source;
   $('apProject').textContent = a.project || a.session || '';

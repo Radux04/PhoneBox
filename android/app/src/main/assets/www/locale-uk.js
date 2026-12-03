@@ -1733,6 +1733,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Show the feed's name": "Показувати назву подачі",
       "Show the label": "Показати мітку",
       "Text size (%)": "Розмір тексту (%)",
+      "Icon size (%)": "Розмір значка (%)",
       "Show the location": "Показати адресу",
       "Show the scene buttons": "Показувати кнопки сцен",
       "Show the search box": "Показати поле пошуку",

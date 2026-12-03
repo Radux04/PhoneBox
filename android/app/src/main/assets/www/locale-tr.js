@@ -1083,6 +1083,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Show the feed's name": "Kaynağın adını göster",
       "Show the label": "Etiketi göster",
       "Text size (%)": "Metin boyutu (%)",
+      "Icon size (%)": "Simge boyutu (%)",
       "Show the location": "Konum göster",
       "Show the scene buttons": "Sahne düğmelerini göster",
       "Show the search box": "Araştırma kutusunu göster",

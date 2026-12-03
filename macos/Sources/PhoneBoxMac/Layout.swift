@@ -33,11 +33,13 @@ enum Screen: String, CaseIterable {
     case phone, ipad
     /// Where its pages are in config.json.
     var key: String { self == .phone ? "pages" : "ipadPages" }
-    /// shortcut: 10 rows is what grid.js gives a 4:3 iPad under the app's toolbar, ask the panel when other tablets join.
+    /// shortcut: 10 rows is what grid.js gives a 4:3 iPad, ask the panel when other tablets join.
     var rows: Int { self == .phone ? 6 : 10 }
     /// The panel's size on the device, and its page area without the padding.
-    var viewport: CGSize { self == .phone ? CGSize(width: 780, height: 360) : CGSize(width: 1080, height: 766) }
-    var aspect: CGFloat { (viewport.width - 28) / (viewport.height - 27) }
+    var viewport: CGSize { self == .phone ? CGSize(width: 780, height: 360) : CGSize(width: 1080, height: 810) }
+    /// The page's padding in style.css: an iPad has the strip for the dots at the top.
+    var padding: (top: CGFloat, bottom: CGFloat) { self == .phone ? (10, 17) : (40, 14) }
+    var aspect: CGFloat { (viewport.width - 28) / (viewport.height - padding.top - padding.bottom) }
     var name: String { self == .phone ? "Telefono 12×6" : "iPad 12×10" }
     /// The iOS app sends its model, like "iOS 26.4.2 iPad".
     static func of(_ headers: [String: String]) -> Screen {

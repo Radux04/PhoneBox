@@ -154,3 +154,14 @@ test('the text size option scales the name only', async ({ page }) => {
   expect(await size(1, '.k-label')).toBeCloseTo(2 * await size(0, '.k-label'), 1);
   expect(await size(1, '.k-icon')).toBeCloseTo(await size(0, '.k-icon'), 1);
 });
+
+test('the icon size option scales the icon only, emoji or picture', async ({ page }) => {
+  const at = (y, x, id, options) => ({ x, y, w: 4, h: 3, options: { id, ...options } });
+  const keys = await open(page, [at(0, 0, 'app', {}), at(0, 4, 'app', { iconSize: 200 }), at(3, 0, 'gone', {}), at(3, 4, 'gone', { iconSize: 200 })]);
+  const img = (i) => keys(i).locator('.k-icon img').evaluate((e) => parseFloat(getComputedStyle(e).width));
+  const font = (i, part) => keys(i).locator(part).evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  await expect(keys(1).locator('.k-icon img')).toBeVisible();
+  expect(await img(1)).toBeCloseTo(2 * await img(0), 1);
+  expect(await font(3, '.k-icon')).toBeCloseTo(2 * await font(2, '.k-icon'), 1);
+  expect(await font(1, '.k-label')).toBeCloseTo(await font(0, '.k-label'), 1);
+});

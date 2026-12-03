@@ -1728,6 +1728,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Show the feed's name": "Arată numele fluxului",
       "Show the label": "Arată eticheta",
       "Text size (%)": "Dimensiunea textului (%)",
+      "Icon size (%)": "Dimensiunea pictogramei (%)",
       "Show the location": "Arată locația",
       "Show the scene buttons": "Arată butoanele de scenă",
       "Show the search box": "Arată caseta de căutare",
