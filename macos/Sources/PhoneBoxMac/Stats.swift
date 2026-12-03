@@ -1,7 +1,7 @@
 import Foundation
 import IOKit
 
-/// CPU, memory, network, disk and GPU readings, sampled once a second.
+/// CPU, memory, network, disk and GPU readings, sampled once a second while a panel asks for them.
 final class Stats {
     private let lock = NSLock()
     private let runId = UUID().uuidString
@@ -11,16 +11,38 @@ final class Stats {
     private var net: [String: (down: UInt32, up: UInt32)] = [:]
     private var sampledAt: TimeInterval = 0
     private var seq = 0
+    private let queue = DispatchQueue(label: "stats")
     private var timer: DispatchSourceTimer?
+    private var asked: TimeInterval = 0
+    private var disk: (at: TimeInterval, list: [[String: Any]])?
 
-    var current: [String: Any]? { lock.lock(); defer { lock.unlock() }; return snapshot }
+    /// The last reading; the first call after a pause starts the sampling again and has none yet.
+    var current: [String: Any]? {
+        lock.lock(); defer { lock.unlock() }
+        asked = ProcessInfo.processInfo.systemUptime
+        if timer == nil {
+            let t = DispatchSource.makeTimerSource(queue: queue)
+            t.schedule(deadline: .now(), repeating: 1, leeway: .milliseconds(50))
+            t.setEventHandler { [weak self] in self?.tick() }
+            timer = t
+            t.resume()
+        }
+        return snapshot
+    }
 
-    func start() {
-        let t = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "stats"))
-        t.schedule(deadline: .now(), repeating: 1)
-        t.setEventHandler { [weak self] in self?.sample() }
-        timer = t
-        t.resume()
+    private func tick() {
+        lock.lock()
+        if ProcessInfo.processInfo.systemUptime - asked > 5 {
+            timer?.cancel()
+            timer = nil
+            snapshot = nil
+            // the next reading must not measure from before the pause: the 32-bit network counters wrap
+            ticks = nil; net = [:]; sampledAt = 0
+            lock.unlock()
+            return
+        }
+        lock.unlock()
+        sample()
     }
 
     private func sample() {
@@ -31,10 +53,11 @@ final class Stats {
         let (down, up) = network()
         seq += 1
         let memory = Stats.memory()
+        if now - (disk?.at ?? -.infinity) > 60 { disk = (now, Stats.disks()) } // a slow call, and free space moves slowly
         var s: [String: Any] = [
             "cpuName": cpuName, "ramUsedGb": memory.used / 1_073_741_824, "ramTotalGb": memory.total / 1_073_741_824,
             "netDownBps": first ? 0 : Double(down) / seconds, "netUpBps": first ? 0 : Double(up) / seconds,
-            "disks": Stats.disks(), "uptimeSec": Stats.uptime(), "seq": seq, "runId": runId,
+            "disks": disk?.list ?? [], "uptimeSec": Stats.uptime(), "seq": seq, "runId": runId,
         ]
         if let cpu = cpu() { s["cpu"] = cpu }
         if let util = Stats.gpuUtil() {

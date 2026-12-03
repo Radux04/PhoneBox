@@ -31,7 +31,6 @@ final class Agent: NSObject, NSApplicationDelegate, ObservableObject {
             try Config.prepare()
             try HookSocket.serve(server.approvals)
             let identity = try Identity.load()
-            stats.start()
             try server.start(identity) { result in
                 DispatchQueue.main.async { self.listening(result, identity.pin) }
             }

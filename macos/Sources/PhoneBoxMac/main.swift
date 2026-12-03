@@ -113,6 +113,8 @@ func selfTest() {
     precondition(Calendars.millis(midnight, true, false, calendar: rome) == 1_796_256_000_000)
     precondition(Calendars.millis(midnight.addingTimeInterval(86399), true, true, calendar: rome) == 1_796_342_400_000)
     precondition(Media.artHost(URL(string: "https://i.scdn.co/image/a")!) && !Media.artHost(URL(string: "https://i.scdn.co.evil.it/a")!) && !Media.artHost(URL(string: "http://i.scdn.co/a")!))
+    precondition(UsbLink.due(since: 4, sinceChange: 9e9, settled: false, phones: false) && UsbLink.due(since: 4, sinceChange: 5, settled: true, phones: false))
+    precondition(!UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: false) && UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: true))
     print("self-test ok")
 }
 

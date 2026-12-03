@@ -118,8 +118,10 @@ final class Media {
     private static func script(_ app: String, _ body: String) -> String? {
         var error: NSDictionary?
         let source = "with timeout of 2 seconds\ntell application \"\(app)\"\n\(body)\nend tell\nend timeout"
-        return NSAppleScript(source: source)?.executeAndReturnError(&error).stringValue
+        if compiled[source] == nil { compiled[source] = NSAppleScript(source: source) }
+        return compiled[source]?.executeAndReturnError(&error).stringValue
     }
+    nonisolated(unsafe) private static var compiled: [String: NSAppleScript] = [:] // main thread; the sources are a few fixed texts
 
     /// The last reading; a new one starts when a widget asked for it.
     func snapshot(wanted: Bool) -> [String: Any]? {
@@ -227,8 +229,20 @@ enum Dock {
             .sorted { ($0.launchDate ?? .distantPast) < ($1.launchDate ?? .distantPast) }
     }
     private static func app(_ id: String) -> NSRunningApplication? { open.first { $0.bundleIdentifier == id } }
+    private static var cached: (at: Date, list: [[String: Any]])?, changed = Date.distantPast, watching = false
     static func list() -> [[String: Any]] {
-        open.map { ["id": $0.bundleIdentifier!, "name": $0.localizedName ?? $0.bundleIdentifier!, "active": $0.isActive, "hidden": $0.isHidden] }
+        if !watching {
+            watching = true
+            for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification, NSWorkspace.didActivateApplicationNotification,
+                         NSWorkspace.didHideApplicationNotification, NSWorkspace.didUnhideApplicationNotification] {
+                NSWorkspace.shared.notificationCenter.addObserver(forName: name, object: nil, queue: .main) { _ in changed = Date() }
+            }
+        }
+        // not trusted right after a change, when an app's own state can still be the old one; a changed activation policy has no notification
+        if let cached, cached.at > changed.addingTimeInterval(0.5), Date().timeIntervalSince(cached.at) < 30 { return cached.list }
+        let list: [[String: Any]] = open.map { ["id": $0.bundleIdentifier!, "name": $0.localizedName ?? $0.bundleIdentifier!, "active": $0.isActive, "hidden": $0.isHidden] }
+        cached = (Date(), list)
+        return list
     }
     static func png(_ id: String) -> Data? { app(id)?.bundleURL.flatMap { ShortcutIcons.png($0) } }
     /// Like a click in the Dock: an app without windows opens one. Only an app that is already open.
