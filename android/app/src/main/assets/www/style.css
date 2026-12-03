@@ -605,7 +605,8 @@ body.apple[data-theme="macos"] .w-media .vol.held { transform: scale(1.06, 1.03)
 body.apple[data-theme="macos"] .w-media .bar::before, body.apple[data-theme="macos"] .w-media .fill { height: 6px; border-radius: 6px; transition: height .25s ease-out; }
 body.apple[data-theme="macos"] .w-media .fill { opacity: .85; }
 body.apple[data-theme="macos"] .w-media .fill::after { display: none; }
-body.apple[data-theme="macos"] .w-media .bar.scrubbing::before, body.apple[data-theme="macos"] .w-media .bar.scrubbing .fill, body.apple[data-theme="macos"] .w-media .bar:focus-visible .fill { height: 12px; opacity: 1; }
+body.apple[data-theme="macos"] .w-media .bar.scrubbing::before, body.apple[data-theme="macos"] .w-media .bar.scrubbing .fill { height: 12px; opacity: 1; }
+body.apple[data-theme="macos"] .w-media .bar:focus-visible .fill { height: 12px; opacity: 1; } /* on its own: an old WebView drops a whole list with :focus-visible */
 body.apple[data-theme="macos"] .w-media .art.on + .art-ph { opacity: 0; }
 body.apple[data-theme="macos"] .w-media .art-wrap { transition: transform .5s cubic-bezier(.3, 1.5, .5, 1), box-shadow .5s; }
 body.apple[data-theme="macos"] .w-media:not(.playing) .art-wrap { transform: scale(.86); box-shadow: 0 3px 10px rgba(0, 0, 0, .35); }
