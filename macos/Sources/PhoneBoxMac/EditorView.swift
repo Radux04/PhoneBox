@@ -5,6 +5,7 @@ final class EditorModel: ObservableObject {
     @Published var pages: [[String: Any]] = []
     @Published var pageId: String? { didSet { if pageId != oldValue { widgetId = nil; drag = nil } } }
     @Published var widgetId: String?
+    @Published private(set) var screen = Screen.phone
     @Published var drag: (id: String, cell: Layout.Cell)?
     @Published var error: String?
     @Published private var undoStack: [[[String: Any]]] = []
@@ -20,14 +21,14 @@ final class EditorModel: ObservableObject {
     func load() {
         if dirty { return }
         guard let config = Config.json() else { error = "config.json non è JSON valido"; return }
-        pages = Config.pages(config)
+        pages = Config.pages(config, screen)
         if pageIndex == nil { pageId = pages.first.map(Self.id) }
     }
     /// Starts from the file unless a change is still waiting, so the phone's notes and the Settings window are not undone.
     func edit(_ change: (inout [[String: Any]]) -> Void) {
         if !dirty {
             guard let config = Config.json() else { error = "config.json non è JSON valido"; return }
-            pages = Config.pages(config)
+            pages = Config.pages(config, screen)
             undoStack = Array((undoStack + [pages]).suffix(50))
         }
         change(&pages)
@@ -41,7 +42,18 @@ final class EditorModel: ObservableObject {
     func flush() {
         guard dirty else { return }
         pending?.cancel()
-        do { try Config.update { $0["pages"] = pages }; dirty = false } catch { self.error = "Non salvato: \(error)" }
+        do { try Config.update { $0[screen.key] = pages }; dirty = false } catch { self.error = "Non salvato: \(error)" }
+    }
+    /// The iPad's pages start as a copy of the phone's, the first time they are opened.
+    func show(_ next: Screen) {
+        flush()
+        guard !dirty, next != screen else { return }
+        do {
+            if let config = Config.json(), config[next.key] == nil { try Config.update { $0[next.key] = Config.pages($0) } }
+        } catch { self.error = "Non salvato: \(error)"; return }
+        screen = next
+        (undoStack, widgetId, drag, error) = ([], nil, nil, nil)
+        load()
     }
     func undo() {
         flush()
@@ -75,7 +87,7 @@ final class EditorModel: ObservableObject {
     func others(_ id: String?) -> [Layout.Cell] { widgets.filter { Self.id($0) != id }.map(Layout.cell) }
     func fits(_ id: String, _ c: Layout.Cell) -> Bool {
         let m = Catalog.minimum(widgets.first { Self.id($0) == id }?["type"] as? String ?? "")
-        return c.w >= m.w && c.h >= m.h && Layout.fits(c, among: others(id))
+        return c.w >= m.w && c.h >= m.h && Layout.fits(c, among: others(id), rows: screen.rows)
     }
     func move(_ id: String, to c: Layout.Cell) {
         guard fits(id, c) else { error = "Lo spazio è occupato o troppo piccolo per questo widget."; return }
@@ -83,7 +95,7 @@ final class EditorModel: ObservableObject {
     }
     func addWidget(_ type: String) {
         guard page != nil, let e = Catalog.entry(type) else { return }
-        guard let c = Layout.place(e["w"] as? Int ?? 3, e["h"] as? Int ?? 2, min: Catalog.minimum(type), among: others(nil)) else {
+        guard let c = Layout.place(e["w"] as? Int ?? 3, e["h"] as? Int ?? 2, min: Catalog.minimum(type), among: others(nil), rows: screen.rows) else {
             error = "Non c'è spazio: riduci o togli un widget."
             return
         }
@@ -127,6 +139,9 @@ struct EditorView: View {
             PageList(model: model).frame(minWidth: 190, idealWidth: 210, maxWidth: 280)
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
+                    Picker("Schermo", selection: Binding(get: { model.screen }, set: { model.show($0) })) {
+                        ForEach(Screen.allCases, id: \.self) { Text($0.name).tag($0) }
+                    }.labelsHidden().pickerStyle(.segmented).fixedSize()
                     Menu("Aggiungi widget") {
                         ForEach(Catalog.categories, id: \.self) { category in
                             Menu(category) {
@@ -201,12 +216,12 @@ private struct Canvas12: View {
     @ObservedObject var model: EditorModel
     var body: some View {
         GeometryReader { geo in
-            let cw = geo.size.width / CGFloat(Layout.cols), ch = geo.size.height / CGFloat(Layout.rows)
+            let cw = geo.size.width / CGFloat(Layout.cols), ch = geo.size.height / CGFloat(model.screen.rows)
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 12).fill(.black).onTapGesture { model.widgetId = nil }
                 Path { p in
                     for i in 1..<Layout.cols { p.move(to: .init(x: CGFloat(i) * cw, y: 0)); p.addLine(to: .init(x: CGFloat(i) * cw, y: geo.size.height)) }
-                    for i in 1..<Layout.rows { p.move(to: .init(x: 0, y: CGFloat(i) * ch)); p.addLine(to: .init(x: geo.size.width, y: CGFloat(i) * ch)) }
+                    for i in 1..<model.screen.rows { p.move(to: .init(x: 0, y: CGFloat(i) * ch)); p.addLine(to: .init(x: geo.size.width, y: CGFloat(i) * ch)) }
                 }.stroke(.white.opacity(0.08)).allowsHitTesting(false)
                 ForEach(model.widgets.map(EditorModel.id), id: \.self) { id in
                     if let w = model.widgets.first(where: { EditorModel.id($0) == id }) { tile(w, id, cw, ch) }
@@ -214,7 +229,7 @@ private struct Canvas12: View {
             }
             .coordinateSpace(name: "grid")
         }
-        .aspectRatio(752.0 / 333.0, contentMode: .fit)
+        .aspectRatio(model.screen.aspect, contentMode: .fit)
     }
 
     private func tile(_ w: [String: Any], _ id: String, _ cw: CGFloat, _ ch: CGFloat) -> some View {
@@ -239,14 +254,14 @@ private struct Canvas12: View {
             .overlay(alignment: .bottomTrailing) {
                 Image(systemName: "arrow.down.right").font(.caption2).foregroundStyle(.white.opacity(0.7)).frame(width: 22, height: 22).contentShape(Rectangle())
                     .highPriorityGesture(gesture { dx, dy in
-                        Layout.Cell(x: saved.x, y: saved.y, w: max(1, min(Layout.cols - saved.x, saved.w + dx)), h: max(1, min(Layout.rows - saved.y, saved.h + dy)))
+                        Layout.Cell(x: saved.x, y: saved.y, w: max(1, min(Layout.cols - saved.x, saved.w + dx)), h: max(1, min(model.screen.rows - saved.y, saved.h + dy)))
                     })
             }
             .frame(width: max(8, CGFloat(c.w) * cw - 6), height: max(8, CGFloat(c.h) * ch - 6))
             .contentShape(Rectangle())
             .onTapGesture { model.widgetId = id }
             .gesture(gesture { dx, dy in
-                Layout.Cell(x: max(0, min(Layout.cols - saved.w, saved.x + dx)), y: max(0, min(Layout.rows - saved.h, saved.y + dy)), w: saved.w, h: saved.h)
+                Layout.Cell(x: max(0, min(Layout.cols - saved.w, saved.x + dx)), y: max(0, min(model.screen.rows - saved.h, saved.y + dy)), w: saved.w, h: saved.h)
             })
             .offset(x: CGFloat(c.x) * cw + 3, y: CGFloat(c.y) * ch + 3)
             .zIndex(dragging ? 1 : 0)
@@ -275,7 +290,7 @@ private struct Inspector: View {
                 Section("Pagina") {
                     TextField("Titolo", text: pageText("title", p))
                     TextField("Icona", text: pageText("icon", p))
-                    Toggle("Visibile sul telefono", isOn: Binding(get: { p["enabled"] as? Bool != false }, set: { on in model.editPage { $0["enabled"] = on } }))
+                    Toggle("Visibile", isOn: Binding(get: { p["enabled"] as? Bool != false }, set: { on in model.editPage { $0["enabled"] = on } }))
                 }
                 Text("Scegli un widget per modificarlo.").font(.caption).foregroundStyle(.secondary)
             }

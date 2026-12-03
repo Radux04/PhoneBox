@@ -28,24 +28,39 @@ enum Catalog {
     }
 }
 
-/// The page grid. shortcut: the phone's 12 × 6 landscape page only, add rows and the upright layout when a tablet needs them.
+/// A kind of screen with pages of its own.
+enum Screen: String, CaseIterable {
+    case phone, ipad
+    /// Where its pages are in config.json.
+    var key: String { self == .phone ? "pages" : "ipadPages" }
+    /// shortcut: 10 rows is what grid.js gives a 4:3 iPad under the app's toolbar, ask the panel when other tablets join.
+    var rows: Int { self == .phone ? 6 : 10 }
+    var aspect: CGFloat { self == .phone ? 752.0 / 333 : 1052.0 / 739 }
+    var name: String { self == .phone ? "Telefono 12×6" : "iPad 12×10" }
+    /// The iOS app sends its model, like "iOS 26.4.2 iPad".
+    static func of(_ headers: [String: String]) -> Screen {
+        headers["x-phonebox-platform"] == "ios" && headers["x-phonebox-model"]?.hasSuffix("iPad") == true ? .ipad : .phone
+    }
+}
+
+/// The page grid, landscape only. shortcut: no upright layout, add it when someone holds the panel upright.
 enum Layout {
-    static let cols = 12, rows = 6
+    static let cols = 12
     struct Cell: Equatable {
         var x, y, w, h: Int
         func overlaps(_ o: Cell) -> Bool { x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h }
     }
     static func cell(_ w: [String: Any]) -> Cell { Cell(x: w["x"] as? Int ?? 0, y: w["y"] as? Int ?? 0, w: w["w"] as? Int ?? 1, h: w["h"] as? Int ?? 1) }
-    static func fits(_ c: Cell, among others: [Cell]) -> Bool {
+    static func fits(_ c: Cell, among others: [Cell], rows: Int = Screen.phone.rows) -> Bool {
         c.x >= 0 && c.y >= 0 && c.w > 0 && c.h > 0 && c.x + c.w <= cols && c.y + c.h <= rows && !others.contains { $0.overlaps(c) }
     }
     /// The first free place in reading order at the wanted size, else at the largest smaller one down to the minimum.
-    static func place(_ w: Int, _ h: Int, min m: (w: Int, h: Int), among others: [Cell]) -> Cell? {
+    static func place(_ w: Int, _ h: Int, min m: (w: Int, h: Int), among others: [Cell], rows: Int = Screen.phone.rows) -> Cell? {
         let sizes = (min(m.h, h)...h).flatMap { hh in (min(m.w, w)...w).map { (w: $0, h: hh) } }.sorted { ($0.w * $0.h, $0.w) > ($1.w * $1.h, $1.w) }
         for s in sizes {
             for y in 0..<rows { for x in 0..<cols {
                 let c = Cell(x: x, y: y, w: s.w, h: s.h)
-                if fits(c, among: others) { return c }
+                if fits(c, among: others, rows: rows) { return c }
             } }
         }
         return nil

@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import PhoneBoxKit
 
 /// The PhoneBox panel (the same HTML/JS the Android app ships) in a WKWebView.
 ///
@@ -39,6 +40,8 @@ struct PanelView: UIViewRepresentable {
         private var webView: WKWebView?
         private var loaded = false
         private var resumeObserver: NSObjectProtocol?
+        private var follow = ScreenFollow()
+        private var cover: UIView?
 
         init(
             computer: PairedComputer,
@@ -58,7 +61,14 @@ struct PanelView: UIViewRepresentable {
             // iOS suspends the app in the background: failures before and after that are not one outage
             resumeObserver = NotificationCenter.default.addObserver(
                 forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main
-            ) { [weak client] _ in client?.appResumed() }
+            ) { [weak self, weak client] _ in
+                client?.appResumed()
+                self?.uncover()
+            }
+            proxyHandler.onState = { [weak self] state in
+                self?.follow.update(state)
+                self?.applyFollow()
+            }
         }
 
         func makeWebView() -> WKWebView {
@@ -99,6 +109,28 @@ struct PanelView: UIViewRepresentable {
             return webView
         }
 
+        @objc private func uncover() {
+            follow.uncover()
+            applyFollow()
+        }
+
+        /// Dark: a black cover, and the device's own Auto-Lock then switches the screen off.
+        private func applyFollow() {
+            guard let webView else { return }
+            UIApplication.shared.isIdleTimerDisabled = follow.holdsAwake
+            if follow.dark, cover == nil {
+                let view = UIView(frame: webView.bounds)
+                view.backgroundColor = .black
+                view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                view.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(uncover)))
+                webView.addSubview(view)
+                cover = view
+            } else if !follow.dark {
+                cover?.removeFromSuperview()
+                cover = nil
+            }
+        }
+
         private func load(_ webView: WKWebView) {
             guard !loaded else { return }
             loaded = true
@@ -109,6 +141,8 @@ struct PanelView: UIViewRepresentable {
         func shutdown() {
             if let resumeObserver { NotificationCenter.default.removeObserver(resumeObserver) }
             resumeObserver = nil
+            proxyHandler.onState = nil
+            UIApplication.shared.isIdleTimerDisabled = false
             usb.stop()
             client.invalidate()
             webView?.stopLoading()

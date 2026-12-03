@@ -3,6 +3,7 @@
 // iconutil; the .icns is committed, so builds do not run this. Re-run it only when the artwork changes:
 //
 //   swift tools/make-macos-icon.swift            # from the repository root
+//   swift tools/make-macos-icon.swift --ios      # the iOS app's 1024 px icon: opaque and square, iOS rounds it
 //
 // The geometry is android/app/src/main/res/drawable/ic_launcher_fg.xml (viewport 18..90, its safe zone) and the
 // background colour is ic_bg in android/app/src/main/res/values/themes.xml.
@@ -14,10 +15,10 @@ func hex(_ value: UInt32) -> CGColor {
     CGColor(srgbRed: CGFloat((value >> 16) & 255) / 255, green: CGFloat((value >> 8) & 255) / 255, blue: CGFloat(value & 255) / 255, alpha: 1)
 }
 
-func render(pixels: Int) -> CGImage {
+func render(pixels: Int, ios: Bool = false) -> CGImage {
     let space = CGColorSpace(name: CGColorSpace.sRGB)!
     let ctx = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0, space: space,
-                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                        bitmapInfo: (ios ? CGImageAlphaInfo.noneSkipLast : .premultipliedLast).rawValue)!
     ctx.setAllowsAntialiasing(true)
     ctx.interpolationQuality = .high
     // work in a 1024 x 1024 canvas with the origin at the top left, like the SVG the artwork came from
@@ -25,13 +26,15 @@ func render(pixels: Int) -> CGImage {
     ctx.translateBy(x: 0, y: 1024)
     ctx.scaleBy(x: 1, y: -1)
 
+    let tile = ios ? CGRect(x: 0, y: 0, width: 1024, height: 1024) : CGRect(x: 100, y: 100, width: 824, height: 824)
+    let corner: CGFloat = ios ? 0 : 185
     ctx.setFillColor(hex(0x0F1318))
-    ctx.addPath(CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), cornerWidth: 185, cornerHeight: 185, transform: nil))
+    ctx.addPath(CGPath(roundedRect: tile, cornerWidth: corner, cornerHeight: corner, transform: nil))
     ctx.fillPath()
 
     // the launcher icon's artwork: its 72 x 72 safe zone (18..90) fills the tile
-    ctx.translateBy(x: 100, y: 100)
-    ctx.scaleBy(x: 824.0 / 72, y: 824.0 / 72)
+    ctx.translateBy(x: tile.minX, y: tile.minY)
+    ctx.scaleBy(x: tile.width / 72, y: tile.height / 72)
     ctx.translateBy(x: -18, y: -18)
 
     ctx.setStrokeColor(hex(0xE8ECF1))
@@ -57,6 +60,13 @@ func writePNG(_ image: CGImage, to path: String) {
     let destination = CGImageDestinationCreateWithURL(URL(fileURLWithPath: path) as CFURL, UTType.png.identifier as CFString, 1, nil)!
     CGImageDestinationAddImage(destination, image, nil)
     guard CGImageDestinationFinalize(destination) else { fatalError("could not write \(path)") }
+}
+
+if CommandLine.arguments.dropFirst().first == "--ios" {
+    let path = "ios/PhoneBox/PhoneBox/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+    writePNG(render(pixels: 1024, ios: true), to: path)
+    print("wrote \(path)")
+    exit(0)
 }
 
 let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "packaging/macos/PhoneBox.icns"

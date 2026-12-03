@@ -18,6 +18,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.BatteryManager
 import android.os.SystemClock
 import android.os.Bundle
@@ -141,12 +142,81 @@ class MainActivity : Activity(), SensorEventListener {
 
     /** The panel may hold the display on while it believes the computer is running, or while standby is off. */
     private fun standbyApplyKeepAwake() {
-        if (standbyMode == "off" || standbyHostAlive) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (!following && (standbyMode == "off" || standbyHostAlive)) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // The new window attributes have to be pushed at WindowManager again: a static page never relayouts on its
         // own, so after clearFlags the old keep-awake wakelock would linger and the screen would never sleep
         // (measured on Android 11). One layout request is enough - the traversal follows.
         window.decorView.requestLayout()
+    }
+
+    // ----------------------------------------------------------------- following the computer's screen
+    //
+    // The agent says "screenOff" while its screen sleeps or shows the screen saver. The panel turns black at once and
+    // Android's own timeout switches the display off; ScreenFollowService keeps the stream open until the screen is back.
+
+    @Volatile private var hostScreenOff: Boolean? = null
+    private var following = false
+    private var dark: View? = null
+    private var panelBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+
+    private fun hostScreen(off: Boolean) {
+        val step = ScreenFollow.step(hostScreenOff, off, resumed, following)
+        hostScreenOff = off
+        if (destroyed) return
+        when (step) {
+            ScreenFollow.DARKEN -> {
+                following = true
+                try {
+                    val service = Intent(this, ScreenFollowService::class.java)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service) else startService(service)
+                } catch (e: Exception) {
+                    Log.w("PhoneBox", "screen follow: $e")
+                }
+                showOverKeyguard(true)
+                dark = View(this).apply { setBackgroundColor(0xFF000000.toInt()) }
+                addContentView(dark, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                applyBrightness()
+                standbyApplyKeepAwake()
+            }
+            ScreenFollow.WAKE -> {
+                // the panel is still the last app: leaving it ends the following (onPause)
+                @Suppress("DEPRECATION") // the only lock that lights the screen of an activity already at the top
+                (getSystemService(POWER_SERVICE) as PowerManager).newWakeLock(
+                    PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "PhoneBox:light").acquire(3_000)
+                val keyguard = getSystemService(KEYGUARD_SERVICE) as? KeyguardManager
+                // a swipe lock goes away; behind a PIN the panel stays on top of it until it is left
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && keyguard?.isKeyguardSecure == false)
+                    keyguard.requestDismissKeyguard(this, null)
+                endFollowing()
+            }
+            ScreenFollow.NONE -> Unit
+        }
+    }
+
+    private fun endFollowing() {
+        following = false
+        lightPanel()
+        stopService(Intent(this, ScreenFollowService::class.java))
+        standbyApplyKeepAwake()
+    }
+
+    /** Takes the black cover away; a touch does too, and the display still times out while the computer sleeps. */
+    private fun lightPanel() {
+        val cover = dark ?: return
+        dark = null
+        (cover.parent as? ViewGroup)?.removeView(cover)
+        applyBrightness()
+    }
+
+    private fun applyBrightness() {
+        val lp = window.attributes
+        lp.screenBrightness = if (dark != null) 0f else panelBrightness
+        window.attributes = lp
+    }
+
+    private fun showOverKeyguard(on: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setShowWhenLocked(on)
     }
 
     /** Take the criterion from whoever knows it: the panel pushes it when the setting changes */
@@ -429,6 +499,11 @@ class MainActivity : Activity(), SensorEventListener {
         link = AgentLink(this)
         stream = AgentStream(link) { event, data ->
             markHostAnswer()   // a beat on the live stream is proof of life too
+            if (event == "state") {
+                val off = ScreenFollow.isOff(data)
+                if (off != hostScreenOff) runOnUiThread { hostScreen(off) }
+            }
+            if (!resumed) return@AgentStream // following the computer's screen in the dark: the page is paused
             val js = "window.onAgentStream && window.onAgentStream(${JSONObject.quote(event)}, ${JSONObject.quote(data)})"
             runOnUiThread { if (!destroyed) web.evaluateJavascript(js, null) }
         }
@@ -689,6 +764,10 @@ class MainActivity : Activity(), SensorEventListener {
     private var mouseAsFinger = false
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (dark != null) { // the touch only lights the panel, it presses nothing
+            if (event.actionMasked == MotionEvent.ACTION_UP) lightPanel()
+            return true
+        }
         if (Build.VERSION.SDK_INT < 23 || event.getToolType(0) != MotionEvent.TOOL_TYPE_MOUSE)
             return super.dispatchTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN)
@@ -772,6 +851,7 @@ class MainActivity : Activity(), SensorEventListener {
         web.onResume()
         web.evaluateJavascript("window.onAppPause && window.onAppPause(false)", null) // the panel catches up at once
         link.searchesAutomatically = true // the automatic Wi-Fi search runs from here only, while the panel is on screen
+        stream.stop() // one kept open in the dark: the page needs its "open" event again
         stream.start()
         // the phone's own music for the Now playing widget: told about every change while the panel is on screen, and
         // handed what is playing now (the page also asks once when it starts)
@@ -801,7 +881,16 @@ class MainActivity : Activity(), SensorEventListener {
         PhoneMediaMonitor.onChange = null
         dictation.cancel(0) // the microphone is never left open behind another app or a dark screen
         sensors?.unregisterListener(this)
-        stream.stop()
+        val interactive = (getSystemService(POWER_SERVICE) as PowerManager).isInteractive
+        if (interactive) { // another app came in front: the phone is in use
+            if (following) endFollowing()
+            showOverKeyguard(false)
+        }
+        lightPanel() // the display is off by now: it must not come back with the dark brightness
+        if (!following) {
+            stream.stop()
+            hostScreenOff = null // what happens meanwhile is not seen
+        }
         // WebView.onPause() leaves JavaScript running: tell the panel to stop polling and refreshing while nobody sees it
         if (hasWeb) {
             web.evaluateJavascript("window.onAppPause && window.onAppPause(true)", null)
@@ -812,6 +901,7 @@ class MainActivity : Activity(), SensorEventListener {
 
     override fun onDestroy() {
         destroyed = true
+        if (following) endFollowing()
         resumed = false
         PhoneMediaMonitor.onChange = null
         standbyDestroyed = true
@@ -995,10 +1085,9 @@ class MainActivity : Activity(), SensorEventListener {
         fun setBrightness(key: String, value: Float) {
             if (!ok(key)) return
             runOnUiThread {
-                val lp = window.attributes
-                lp.screenBrightness =
+                panelBrightness =
                     if (value < 0f) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE else value.coerceIn(0.01f, 1f)
-                window.attributes = lp
+                applyBrightness()
             }
         }
 

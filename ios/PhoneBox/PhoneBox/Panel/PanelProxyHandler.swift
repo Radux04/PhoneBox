@@ -12,6 +12,8 @@ final class PanelProxyHandler: NSObject, WKScriptMessageHandlerWithReply {
 
     private let client: AgentClient
     private let bridgeKey: String
+    /// Called on the main thread with each /api/state answer, nil when the computer did not answer.
+    var onState: ((Data?) -> Void)?
 
     init(client: AgentClient, bridgeKey: String) {
         self.client = client
@@ -68,7 +70,12 @@ final class PanelProxyHandler: NSObject, WKScriptMessageHandlerWithReply {
                     "body": Data("{\"error\":\"offline\"}".utf8).base64EncodedString(),
                 ]
             }
-            DispatchQueue.main.async { replyHandler(result, nil) }
+            DispatchQueue.main.async {
+                if target == "/api/state" || target.hasPrefix("/api/state?") {
+                    self.onState?(reply.flatMap { $0.status == 200 ? $0.body : nil })
+                }
+                replyHandler(result, nil)
+            }
         }
     }
 

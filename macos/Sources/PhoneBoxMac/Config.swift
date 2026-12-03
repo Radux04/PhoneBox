@@ -24,7 +24,9 @@ enum Config {
         try JSONSerialization.data(withJSONObject: config, options: [.prettyPrinted, .sortedKeys]).write(to: Paths.config, options: .atomic)
     }
 
-    static func pages(_ config: [String: Any]) -> [[String: Any]] { config["pages"] as? [[String: Any]] ?? [] }
+    /// An iPad without pages of its own shows the phone's.
+    static func key(_ screen: Screen, _ config: [String: Any]) -> String { config[screen.key] is [[String: Any]] ? screen.key : Screen.phone.key }
+    static func pages(_ config: [String: Any], _ screen: Screen = .phone) -> [[String: Any]] { config[key(screen, config)] as? [[String: Any]] ?? [] }
     /// The pages with one moved up (-1) or down (1); the same list at either end.
     static func moved(_ pages: [[String: Any]], _ id: String, _ by: Int) -> [[String: Any]] {
         var out = pages
@@ -32,18 +34,23 @@ enum Config {
         out.swapAt(i, i + by)
         return out
     }
-    static func widgets(_ config: [String: Any]) -> [[String: Any]] {
-        pages(config).filter { $0["enabled"] as? Bool != false }.flatMap { $0["widgets"] as? [[String: Any]] ?? [] }
+    static func widgets(_ config: [String: Any], _ screen: Screen) -> [[String: Any]] {
+        pages(config, screen).filter { $0["enabled"] as? Bool != false }.flatMap { $0["widgets"] as? [[String: Any]] ?? [] }
     }
-    static func allowKill() -> Bool {
-        widgets(json() ?? [:]).contains { $0["type"] as? String == "processes" && ($0["options"] as? [String: Any])?["allowKill"] as? Bool == true }
+    static func allowKill(_ screen: Screen) -> Bool {
+        widgets(json() ?? [:], screen).contains { $0["type"] as? String == "processes" && ($0["options"] as? [String: Any])?["allowKill"] as? Bool == true }
     }
     static func shortcuts() -> [[String: Any]] { json()?["shortcuts"] as? [[String: Any]] ?? [] }
 
     /// What the phone gets: commands and their arguments stay here.
-    static func forPhone(_ config: [String: Any]) -> [String: Any] {
+    static func forPhone(_ config: [String: Any], _ screen: Screen = .phone) -> [String: Any] {
         var out: [String: Any] = [:]
         for key in ["weather", "codexBar", "night", "display", "charge", "bridge"] { if let v = config[key] { out[key] = v } }
+        if key(screen, config) != Screen.phone.key {
+            var display = out["display"] as? [String: Any] ?? [:]
+            display["tabletRows"] = true
+            out["display"] = display
+        }
         out["cameras"] = [Any]()
         out["rules"] = [Any]()
         out["shortcuts"] = (config["shortcuts"] as? [[String: Any]] ?? []).map { s in
@@ -51,7 +58,7 @@ enum Config {
             face["iconRev"] = ShortcutIcons.revision(s)
             return face
         }
-        out["pages"] = pages(config).map { page in
+        out["pages"] = pages(config, screen).map { page in
             var page = page
             page["widgets"] = (page["widgets"] as? [[String: Any]] ?? []).map { w in
                 var w = w
@@ -66,14 +73,14 @@ enum Config {
     }
 
     /// The phone's only write: the text of a Note widget.
-    static func setNote(page: String, widget: String, text: String?, version expected: String?) -> (Int, [String: Any]) {
+    static func setNote(page: String, widget: String, text: String?, version expected: String?, screen: Screen = .phone) -> (Int, [String: Any]) {
         guard let text, text.utf16.count <= 500 else { return (400, ["error": "text expected, at most 500 characters"]) }
         lock.lock(); defer { lock.unlock() }
         if let expected, expected != version { return (409, ["error": "the settings changed"]) }
         var found = false
         do {
             try update { config in
-                var all = pages(config)
+                var all = pages(config, screen)
                 for p in all.indices where all[p]["id"] as? String == page {
                     var list = all[p]["widgets"] as? [[String: Any]] ?? []
                     for w in list.indices where list[w]["id"] as? String == widget && list[w]["type"] as? String == "note" {
@@ -85,7 +92,7 @@ enum Config {
                     all[p]["widgets"] = list
                 }
                 if !found { throw Failure("widget not found") }
-                config["pages"] = all
+                config[key(screen, config)] = all
             }
         } catch { return found ? (500, ["error": "could not save"]) : (404, ["error": "widget not found"]) }
         return (200, ["version": version])

@@ -188,7 +188,7 @@ final class Server {
         case ("GET", "stream", 1): stream(c, r, via)
         case ("GET", "config", 1):
             guard let config = Config.json() else { return reply(c, 500, ["error": "config.json is not valid JSON"]) }
-            reply(c, 200, ["version": Config.version, "config": Config.forPhone(config)])
+            reply(c, 200, ["version": Config.version, "config": Config.forPhone(config, Screen.of(r.headers))])
         case ("GET", "pair", 1) where via == .usb: reply(c, 200, Wifi.enabled ? pairing : ["enabled": false, "pc": host])
         case ("POST", "phone", 2) where p[1] == "battery": reply(c, 200, [:])
         case ("GET", "media", 1): reply(c, 200, ["media": media.snapshot(wanted: true) ?? NSNull()])
@@ -212,7 +212,7 @@ final class Server {
         case ("GET", "procs", 1): work.async { self.reply(c, 200, self.processes.groups(top: Int(r.query["top"] ?? "") ?? 40)) }
         case ("GET", "procs", 2) where p[1] == "detail": work.async { self.reply(c, 200, self.processes.detail(r.query["name"] ?? "")) }
         case ("POST", "procs", 2) where p[1] == "kill":
-            guard Config.allowKill() else { return reply(c, 403, ["killed": 0, "failed": 0, "error": "Terminating processes is disabled in the settings"]) }
+            guard Config.allowKill(Screen.of(r.headers)) else { return reply(c, 403, ["killed": 0, "failed": 0, "error": "Terminating processes is disabled in the settings"]) }
             let pid = r.query["pid"]
             if pid != nil && Int32(pid!) == nil { return reply(c, 400, ["error": "bad pid"]) }
             work.async {
@@ -231,7 +231,7 @@ final class Server {
         case ("GET", "batteries", 1): work.async { self.reply(c, 200, ["devices": self.batteries.snapshot()]) }
         case ("GET", "work", 1): work.async { self.reply(c, 200, Self.workFeed()) }
         case ("POST", "widget", 4) where p[3] == "note":
-            let (code, body) = Config.setNote(page: p[1], widget: p[2], text: r.query["text"], version: r.query["version"])
+            let (code, body) = Config.setNote(page: p[1], widget: p[2], text: r.query["text"], version: r.query["version"], screen: Screen.of(r.headers))
             reply(c, code, body)
         case ("GET", "push", 1): reply(c, 200, push.snapshot)
         case ("POST", "push", 2), ("PUT", "push", 2):
@@ -253,9 +253,11 @@ final class Server {
     private static func workFeed() -> [String: Any] { ["sessions": Sessions.snapshot(), "github": NSNull()] }
 
     private func state(events: [[String: Any]] = []) -> [String: Any] {
-        ["ts": Int(Date().timeIntervalSince1970 * 1000), "host": host, "os": "macos", "cfgVersion": Config.version, "pushVersion": push.version,
+        var body: [String: Any] = ["ts": Int(Date().timeIntervalSince1970 * 1000), "host": host, "os": "macos", "cfgVersion": Config.version, "pushVersion": push.version,
          "evSeq": push.seq, "events": events, "pc": stats.current ?? NSNull(), "media": media.snapshot(wanted: false) ?? NSNull(),
          "audio": Audio.snapshot() ?? NSNull(), "rules": [Any](), "toggles": [String: Any](), "cycles": [String: Any]()]
+        if UserDefaults.standard.bool(forKey: "followScreen") { body["screenOff"] = ScreenWatch.off }
+        return body
     }
 
     private static func encode(_ body: Any) -> Data { JSONSerialization.isValidJSONObject(body) ? (try? JSONSerialization.data(withJSONObject: body)) ?? Data("{}".utf8) : Data("{}".utf8) }

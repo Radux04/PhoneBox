@@ -5,6 +5,13 @@ if CommandLine.arguments.contains("--hook") { HookSocket.client() }
 else if CommandLine.arguments.contains("--self-test") { selfTest() } else { PhoneBoxMac.main() }
 
 func selfTest() {
+    let watch = ScreenWatch()
+    watch.set(.saver, true); watch.set(.displays, true); watch.set(.saver, false)
+    precondition(ScreenWatch.off) // the displays still sleep
+    watch.set(.locked, true); watch.set(.displays, false)
+    precondition(ScreenWatch.off) // awake, at the login window
+    watch.set(.locked, false)
+    precondition(!ScreenWatch.off)
     let signer = Curve25519.Signing.PrivateKey(), pack = Data("zip".utf8)
     let pub = signer.publicKey.rawRepresentation.base64EncodedString()
     let sig = Data(try! signer.signature(for: Updater.message(pack, "1.2.0")).base64EncodedString().utf8)
@@ -22,6 +29,13 @@ func selfTest() {
     precondition(Layout.fits(b, among: [a]) && !Layout.fits(Layout.Cell(x: 5, y: 3, w: 2, h: 2), among: [a]) && !Layout.fits(Layout.Cell(x: 10, y: 0, w: 3, h: 1), among: []))
     precondition(Layout.place(6, 4, min: (2, 1), among: [a, b]) == Layout.Cell(x: 0, y: 4, w: 6, h: 2)) // shrunk into what is left
     precondition(Layout.place(3, 2, min: (2, 2), among: [Layout.Cell(x: 0, y: 0, w: 12, h: 6)]) == nil)
+    precondition(Layout.place(12, 4, min: (12, 4), among: [Layout.Cell(x: 0, y: 0, w: 12, h: 6)], rows: Screen.ipad.rows) == Layout.Cell(x: 0, y: 6, w: 12, h: 4))
+    let ipad = ["x-phonebox-platform": "ios", "x-phonebox-model": "iOS 26.4.2 iPad"], two: [String: Any] = ["pages": [["id": "p"]], "ipadPages": [["id": "t"]]]
+    precondition(Screen.of(ipad) == .ipad && Screen.of([:]) == .phone && Screen.of(["x-phonebox-platform": "ios", "x-phonebox-model": "iOS 27.2 iPhone"]) == .phone)
+    func shown(_ c: [String: Any], _ s: Screen) -> String? { (Config.forPhone(c, s)["pages"] as? [[String: Any]])?.first?["id"] as? String }
+    func tall(_ c: [String: Any], _ s: Screen) -> Bool { (Config.forPhone(c, s)["display"] as? [String: Any])?["tabletRows"] as? Bool == true }
+    precondition(shown(two, .ipad) == "t" && tall(two, .ipad) && shown(two, .phone) == "p" && !tall(two, .phone))
+    precondition(shown(["pages": [["id": "p"]]], .ipad) == "p" && !tall(["pages": [["id": "p"]]], .ipad))
     precondition(Layout.freeId(["w1", "w3"], "w") == "w2")
     let found = Data(#"{"results":[{"trackName":"Song","artistName":"Other","artworkUrl100":"https://a.mzstatic.com/x/100x100bb.jpg"},{"trackName":"Song","artistName":"Béa","collectionName":"Live","artworkUrl100":"https://a.mzstatic.com/l/100x100bb.jpg"},{"trackName":"song","artistName":"Bea","collectionName":"LP","artworkUrl100":"https://a.mzstatic.com/y/100x100bb.jpg"}]}"#.utf8)
     precondition(Media.bestArt(found, "Song", "Bea", "LP")?.absoluteString == "https://a.mzstatic.com/y/600x600bb.jpg")
