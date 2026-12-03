@@ -3,14 +3,17 @@ import Foundation
 /// Bundled widget catalog (the .NET agent's widgets.json, copied by build-app.sh): only what this app can feed.
 enum Catalog {
     private static let supported: Set<String> = [
-        "clock", "analog", "worldclock", "calendar", "agenda", "nextup", "progress", "countdown", "pomodoro", "focushistory", "timer", "water-intake",
+        "dock", "clock", "analog", "worldclock", "calendar", "agenda", "nextup", "progress", "countdown", "pomodoro", "focushistory", "timer", "water-intake",
         "stopwatch", "wordclock", "weather", "forecast", "sun", "air", "moon", "stat", "gauge", "chart", "meters", "topprocs", "processes", "media",
         "volume", "shortcuts", "button", "quotas", "quotaring", "sessions", "note", "checklist", "counter", "breathe", "quote", "label", "battery",
         "batteries", "pcswitch", "push", "inbox", "hackernews", "exchange", "crypto", "chargecare", "pagebuttons",
     ]
+    /// Only this app feeds it, so it is not in the shared catalog.
+    private static let dock: [String: Any] = ["type": "dock", "category": "Computer", "name": "Dock", "icon": "🧩", "desc": "Le app aperte sul Mac: toccane una per portarla davanti.",
+                                              "w": 12, "h": 2, "minW": 1, "minH": 1]
     private static let every: [[String: Any]] = {
         guard let url = Bundle.main.url(forResource: "widgets", withExtension: "json"), let data = try? Data(contentsOf: url) else { return [] }
-        return (try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []
+        return ((try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []) + [dock]
     }()
     static let all = every.filter { supported.contains($0["type"] as? String ?? "") }
     static let categories: [String] = all.reduce(into: []) { if let c = $1["category"] as? String, !$0.contains(c) { $0.append(c) } }

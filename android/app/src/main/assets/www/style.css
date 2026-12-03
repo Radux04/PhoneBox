@@ -1969,6 +1969,16 @@ body.waking::after { opacity: 0; pointer-events: auto; transition: opacity .2s e
 .ac-knob::after { content: ""; position: absolute; top: 8%; left: 50%; width: 4px; height: 22%; margin-left: -2px; border-radius: 2px; background: var(--accent, #60a5fa); }
 .ac-note { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; }
 .ac-note[hidden] { display: none; }
+/* the open apps, like the Dock (W.dock): --dock is the icon size it works out */
+.w-dock { display: flex; padding: 8px 10px; overflow: auto; scrollbar-width: none; }
+.dock-row { margin: auto; display: grid; grid-gap: 0 10px; justify-content: center; align-content: center; }
+.dock-app { position: relative; padding: 2px 0 12px; border: 0; background: none; color: var(--text); transition: transform .12s; }
+.dock-app:active { transform: scale(.88); }
+.dock-app img, .dock-letter { display: flex; align-items: center; justify-content: center; width: var(--dock); height: var(--dock); border-radius: 22%; }
+.dock-letter { background: rgba(255, 255, 255, .1); font-size: 18px; }
+.dock-app.away img { opacity: .45; }
+.dock-app.on::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--text); }
+.dock-row .empty { grid-column: 1 / -1; }
 /* dictation: a big microphone button, what was heard, and a status line */
 .w.dc { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px; }
 .dc-mic { width: 84px; height: 84px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .07); color: var(--text); display: flex; align-items: center; justify-content: center; flex: none; }

@@ -206,6 +206,11 @@ final class Server {
         case ("POST", "run", 2):
             if r.query["hold"] == "true" || r.query["value"] != nil { return reply(c, 400, ["error": "not supported"]) }
             work.async { let error = Shortcuts.execute(p[1]); self.reply(c, error == nil ? 200 : 500, error.map { ["error": $0] } ?? ["ok": true]) }
+        case ("POST", "dock", 2) where p[1] == "open":
+            // only while a visible page has the widget
+            guard Config.shows("dock", Config.json() ?? [:], Screen.of(r.headers)) else { return reply(c, 403, ["error": "no Dock widget on a page"]) }
+            let id = r.query["id"] ?? ""
+            DispatchQueue.main.async { Dock.show(id) { self.reply(c, $0 ? 200 : 404, ["ok": $0]) } }
         case ("POST", "procs", 2) where p[1] == "kill":
             guard Config.allowKill(Screen.of(r.headers)) else { return reply(c, 403, ["killed": 0, "failed": 0, "error": "Terminating processes is disabled in the settings"]) }
             let pid = r.query["pid"]
@@ -261,6 +266,10 @@ final class Server {
         case ("shortcuts", 2) where p[1] == "icon":
             let id = r.query["id"] ?? "", uploaded = r.query["upload"] == "true" // there are no uploads here
             DispatchQueue.main.async { if !uploaded, let png = ShortcutIcons.png(id) { reply(200, png, "image/png") } else { reply(404, [:]) } }
+        case ("dock", 1): DispatchQueue.main.async { reply(200, ["apps": Dock.list()]) }
+        case ("dock", 2) where p[1] == "icon":
+            let id = r.query["id"] ?? ""
+            DispatchQueue.main.async { if let png = Dock.png(id) { reply(200, png, "image/png") } else { reply(404, [:]) } }
         case ("batteries", 1): work.async { reply(200, ["devices": self.batteries.snapshot()]) }
         case ("work", 1): work.async { reply(200, Self.workFeed()) }
         case ("push", 1): reply(200, push.snapshot)

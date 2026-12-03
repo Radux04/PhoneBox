@@ -40,6 +40,8 @@ func selfTest() {
     precondition(PanelPreview.asset("/www/widgets/pc.js", in: www)?.path == "/a/www/widgets/pc.js" && PanelPreview.asset("/www/../x", in: www) == nil && PanelPreview.asset("/x", in: www) == nil)
     let seen = PanelPreview.message(two, [["id": "a"], ["id": "b", "enabled": false]], "b", .ipad), seenPages = (seen["config"] as? [String: Any])?["pages"] as? [[String: Any]]
     precondition(seen["page"] as? Int == 1 && seenPages?.last?["enabled"] as? Bool == true && seenPages?.first?["id"] as? String == "a")
+    let docked: [String: Any] = ["pages": [["id": "p", "enabled": false, "widgets": [["type": "dock"]]]], "ipadPages": [["id": "t", "widgets": [["type": "dock"]]]]]
+    precondition(Config.shows("dock", docked, .ipad) && !Config.shows("dock", docked, .phone)) // a hidden page does not count
     precondition(Layout.freeId(["w1", "w3"], "w") == "w2")
     let found = Data(#"{"results":[{"trackName":"Song","artistName":"Other","artworkUrl100":"https://a.mzstatic.com/x/100x100bb.jpg"},{"trackName":"Song","artistName":"Béa","collectionName":"Live","artworkUrl100":"https://a.mzstatic.com/l/100x100bb.jpg"},{"trackName":"song","artistName":"Bea","collectionName":"LP","artworkUrl100":"https://a.mzstatic.com/y/100x100bb.jpg"}]}"#.utf8)
     precondition(Media.bestArt(found, "Song", "Bea", "LP")?.absoluteString == "https://a.mzstatic.com/y/600x600bb.jpg")

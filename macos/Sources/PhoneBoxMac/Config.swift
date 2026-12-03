@@ -40,6 +40,7 @@ enum Config {
     static func allowKill(_ screen: Screen) -> Bool {
         widgets(json() ?? [:], screen).contains { $0["type"] as? String == "processes" && ($0["options"] as? [String: Any])?["allowKill"] as? Bool == true }
     }
+    static func shows(_ type: String, _ config: [String: Any], _ screen: Screen) -> Bool { widgets(config, screen).contains { $0["type"] as? String == type } }
     static func shortcuts() -> [[String: Any]] { json()?["shortcuts"] as? [[String: Any]] ?? [] }
 
     /// What the phone gets: commands and their arguments stay here.

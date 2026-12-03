@@ -205,14 +205,36 @@ enum ShortcutIcons {
         app(s).map { Int(((try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast).timeIntervalSince1970) }
     }
     static func png(_ id: String) -> Data? {
-        guard let s = Config.shortcuts().first(where: { $0["id"] as? String == id }), let url = app(s),
-              let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 256, pixelsHigh: 256, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+        Config.shortcuts().first { $0["id"] as? String == id }.flatMap(app).flatMap { png($0) }
+    }
+    static func png(_ url: URL) -> Data? {
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 256, pixelsHigh: 256, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
                                          isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return nil }
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
         NSWorkspace.shared.icon(forFile: url.path).draw(in: NSRect(x: 0, y: 0, width: 256, height: 256))
         NSGraphicsContext.restoreGraphicsState()
         return rep.representation(using: .png, properties: [:])
+    }
+}
+
+/// The open apps that have a Dock icon, oldest first. Main thread only.
+enum Dock {
+    private static var open: [NSRunningApplication] {
+        var seen = Set<String>()
+        return NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular && !$0.isTerminated && $0.bundleURL != nil && $0.bundleIdentifier.map { seen.insert($0).inserted } == true }
+            .sorted { ($0.launchDate ?? .distantPast) < ($1.launchDate ?? .distantPast) }
+    }
+    private static func app(_ id: String) -> NSRunningApplication? { open.first { $0.bundleIdentifier == id } }
+    static func list() -> [[String: Any]] {
+        open.map { ["id": $0.bundleIdentifier!, "name": $0.localizedName ?? $0.bundleIdentifier!, "active": $0.isActive, "hidden": $0.isHidden] }
+    }
+    static func png(_ id: String) -> Data? { app(id)?.bundleURL.flatMap { ShortcutIcons.png($0) } }
+    /// Like a click in the Dock: an app without windows opens one. Only an app that is already open.
+    static func show(_ id: String, _ done: @escaping (Bool) -> Void) {
+        guard let url = app(id)?.bundleURL else { return done(false) }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { _, error in done(error == nil) }
     }
 }
 
