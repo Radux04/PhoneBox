@@ -135,14 +135,28 @@ struct EditorView: View {
     @StateObject private var model = EditorModel()
 
     var body: some View {
-        HSplitView {
-            PageList(model: model).frame(minWidth: 190, idealWidth: 210, maxWidth: 280)
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
+        NavigationSplitView {
+            PageList(model: model).navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 300)
+        } detail: {
+            VStack(spacing: 12) {
+                Canvas12(model: model).frame(maxWidth: .infinity, maxHeight: .infinity)
+                if let e = model.error { Label(e, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
+                Text("Trascina per spostare, l'angolo in basso a destra per ridimensionare. Le modifiche si salvano da sole.").font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(20)
+            .frame(minWidth: 480)
+            .inspector(isPresented: .constant(true)) { Inspector(model: model).inspectorColumnWidth(min: 240, ideal: 280, max: 360) }
+            .navigationTitle(model.page?["title"] as? String ?? "Gestore pagine")
+            .toolbar {
+                ToolbarItem(placement: .principal) {
                     Picker("Schermo", selection: Binding(get: { model.screen }, set: { model.show($0) })) {
                         ForEach(Screen.allCases, id: \.self) { Text($0.name).tag($0) }
-                    }.labelsHidden().pickerStyle(.segmented).fixedSize()
-                    Menu("Aggiungi widget") {
+                    }.pickerStyle(.segmented)
+                }
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Button("Annulla modifica", systemImage: "arrow.uturn.backward") { model.undo() }.disabled(!model.canUndo)
+                    Button("Elimina widget", systemImage: "trash") { model.removeWidget() }.disabled(model.widget == nil)
+                    Menu("Aggiungi widget", systemImage: "plus") {
                         ForEach(Catalog.categories, id: \.self) { category in
                             Menu(category) {
                                 ForEach(Catalog.all.filter { $0["category"] as? String == category }.compactMap { $0["type"] as? String }, id: \.self) { type in
@@ -150,21 +164,11 @@ struct EditorView: View {
                                 }
                             }
                         }
-                    }.fixedSize().disabled(model.page == nil)
-                    Button("Elimina widget", systemImage: "trash") { model.removeWidget() }.disabled(model.widget == nil)
-                    Spacer()
-                    Button("Annulla", systemImage: "arrow.uturn.backward") { model.undo() }.disabled(!model.canUndo)
+                    }.disabled(model.page == nil)
                 }
-                Canvas12(model: model)
-                Text("Trascina per spostare, l'angolo in basso a destra per ridimensionare. Le modifiche si salvano da sole.").font(.caption).foregroundStyle(.secondary)
-                if let e = model.error { Text(e).foregroundStyle(.red) }
-                Spacer(minLength: 0)
             }
-            .padding()
-            .frame(minWidth: 480, maxWidth: .infinity, maxHeight: .infinity)
-            Inspector(model: model).frame(minWidth: 240, idealWidth: 270, maxWidth: 360)
         }
-        .frame(minWidth: 960, minHeight: 520)
+        .frame(minWidth: 980, minHeight: 540)
         .onAppear { model.load() }
         .onDisappear { model.flush() }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in model.load() }
@@ -218,7 +222,7 @@ private struct Canvas12: View {
         GeometryReader { geo in
             let cw = geo.size.width / CGFloat(Layout.cols), ch = geo.size.height / CGFloat(model.screen.rows)
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 12).fill(.black).onTapGesture { model.widgetId = nil }
+                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.black).onTapGesture { model.widgetId = nil }
                 Path { p in
                     for i in 1..<Layout.cols { p.move(to: .init(x: CGFloat(i) * cw, y: 0)); p.addLine(to: .init(x: CGFloat(i) * cw, y: geo.size.height)) }
                     for i in 1..<model.screen.rows { p.move(to: .init(x: 0, y: CGFloat(i) * ch)); p.addLine(to: .init(x: geo.size.width, y: CGFloat(i) * ch)) }
@@ -247,9 +251,9 @@ private struct Canvas12: View {
                     model.drag = nil
                 }
         }
-        return RoundedRectangle(cornerRadius: 10)
-            .fill(Color(white: selected ? 0.24 : 0.15))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(ok ? (selected ? Color.accentColor : .white.opacity(0.2)) : .red, lineWidth: selected ? 2 : 1))
+        return RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .fill(LinearGradient(colors: [.white.opacity(selected ? 0.3 : 0.18), .white.opacity(0.05), .white.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(ok ? (selected ? Color.accentColor : .white.opacity(0.2)) : .red, lineWidth: selected ? 2 : 1))
             .overlay(Text(label(w["type"] as? String ?? "")).font(.callout).foregroundStyle(.white).multilineTextAlignment(.center).padding(4))
             .overlay(alignment: .bottomTrailing) {
                 Image(systemName: "arrow.down.right").font(.caption2).foregroundStyle(.white.opacity(0.7)).frame(width: 22, height: 22).contentShape(Rectangle())

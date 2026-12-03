@@ -104,7 +104,7 @@ struct PhoneBoxMac: App {
 
     var body: some Scene {
         MenuBarExtra("PhoneBox", systemImage: "iphone") { MenuContent(agent: agent) }
-        Window("Gestore pagine", id: "editor") { EditorView() }.defaultSize(width: 1180, height: 600).keyboardShortcut(nil).defaultLaunchBehavior(.suppressed)
+        Window("Gestore pagine", id: "editor") { EditorView() }.defaultSize(width: 1240, height: 680).keyboardShortcut(nil).defaultLaunchBehavior(.suppressed)
         Settings { SettingsView(agent: agent) }
     }
 }
@@ -117,10 +117,10 @@ private struct MenuContent: View {
     var body: some View {
         Text(agent.status)
         Divider()
-        Button("Gestore pagine…") { NSApp.activate(); openWindow(id: "editor") }
-        Button("Impostazioni…") { NSApp.activate(); openSettings() }
-        Button("Apri configurazione…") { NSWorkspace.shared.open(Paths.config) }
-        Button("Cerca aggiornamenti…") { agent.updater.check(quiet: false) }
+        Button("Gestore pagine…", systemImage: "square.grid.2x2") { NSApp.activate(); openWindow(id: "editor") }
+        Button("Impostazioni…", systemImage: "gearshape") { NSApp.activate(); openSettings() }
+        Button("Apri configurazione…", systemImage: "doc.text") { NSWorkspace.shared.open(Paths.config) }
+        Button("Cerca aggiornamenti…", systemImage: "arrow.triangle.2.circlepath") { agent.updater.check(quiet: false) }
         Toggle("Aggiorna automaticamente", isOn: Binding(get: { agent.flag("autoUpdate") }, set: { agent.set("autoUpdate", $0) }))
         Text(agent.updateStatus.isEmpty ? "Versione \(Updater.current)" : agent.updateStatus)
         Divider()

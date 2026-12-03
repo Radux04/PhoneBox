@@ -17,7 +17,7 @@
   "showSeconds": true,
   "weekStart": "monday",
   "orientation": "landscape",
-  "theme": "default",
+  "theme": "macos",
   "accent": "#2dd4bf",
   "idleReturnSec": 0,
   "vibrate": true,
