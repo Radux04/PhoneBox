@@ -47,6 +47,9 @@ No root, PhoneBox account or cloud service required.</p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
+<p align="center"><img src="docs/screenshots/ipad.jpg" width="900" alt="PhoneBox on an iPad with the macOS theme: clock, Claude quotas, CPU and RAM, sessions, music controls, Dock and app shortcuts"><br>
+<sub>The panel on an iPad, with the Mac's name blurred.</sub></p>
+
 This repository is based on [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). It adds a **native Mac app**, an
 **iPad layout** and a **macOS look** for the panel, and keeps the original agent for Windows, Linux and macOS with its
 **142 widgets** and **30 templates**.
