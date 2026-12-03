@@ -210,7 +210,8 @@ W.media = {
       clearTimeout(seekTimer);
       seekTimer = setTimeout(() => endScrub(true), 350); // a run of key presses seeks once
     });
-    const paintVol = (v) => { vol.style.setProperty('--p', v + '%'); q('.vol-val').textContent = v; };
+    const side = q('.vol');
+    const paintVol = (v) => { vol.style.setProperty('--p', v + '%'); side.style.setProperty('--p', v + '%'); q('.vol-val').textContent = v; };
     const cancelVolumeDrag = () => {
       clearTimeout(volTimer);
       clearTimeout(volumeRelease);
@@ -232,6 +233,32 @@ W.media = {
       volumeRelease = setTimeout(() => setVolDragging(vol, false), 600);
     });
     vol.addEventListener('pointercancel', cancelVolumeDrag);
+    // the upright bar (the macOS theme, see style.css) moves with the finger from wherever it is held, like the iPhone's
+    let hold = null; // { id, y, from, moved }
+    side.addEventListener('pointerdown', (e) => {
+      if (vol.disabled || hold || (e.pointerType === 'mouse' && e.button !== 0) || getComputedStyle(side).position !== 'absolute') return;
+      hold = { id: e.pointerId, y: e.clientY, from: Number(vol.value), moved: false };
+    });
+    side.addEventListener('pointermove', (e) => {
+      if (!hold || e.pointerId !== hold.id) return;
+      const dy = hold.y - e.clientY;
+      if (!hold.moved) {
+        if (Math.abs(dy) < 5) return; // a tap stays a tap: the speaker mutes
+        hold.moved = true;
+        side.classList.add('held');
+        try { side.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      vol.value = Math.round(Math.min(100, Math.max(0, hold.from + (dy / side.clientHeight) * 100)));
+      vol.dispatchEvent(new Event('input'));
+    });
+    const letGo = (e) => {
+      if (!hold || e.pointerId !== hold.id) return;
+      const moved = hold.moved;
+      hold = null;
+      side.classList.remove('held');
+      if (moved) vol.dispatchEvent(new Event('change'));
+    };
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) side.addEventListener(ev, letGo);
     q('.mute').addEventListener('click', async () => {
       haptic();
       if (media?.phone) { phoneMute(); setTimeout(() => emit('state'), 150); return; } // the phone's own media volume

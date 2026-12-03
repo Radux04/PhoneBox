@@ -530,6 +530,27 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 @container (max-width: 250px) { .w-media .vol-val { display: none; } }
 @container (max-width: 224px) { .w-media .vol { display: none; } }
 @container (min-height: 230px) and (min-width: 420px) { .w-media .ic.play { width: 62px; height: 62px; } .w-media .ic { width: 52px; height: 52px; } }
+/* the macOS theme, where there is room: the transport buttons in the middle and the volume upright at the side, filled
+   from the bottom like the iPhone's; basic.js drags it, the slider itself stays for the keyboard and screen readers */
+@container (min-height: 170px) and (min-width: 280px) {
+  body[data-theme="macos"] .w-media :is(.m-top, .m-progress, .m-controls) { margin-right: 66px; }
+  body[data-theme="macos"] .w-media .m-controls { justify-content: center; gap: clamp(4px, 4cqw, 28px); }
+  body[data-theme="macos"] .w-media.media-centered .m-progress { align-self: stretch; width: auto; }
+  body[data-theme="macos"] .w-media .m-swap { inset-inline-end: 76px; }
+  body[data-theme="macos"] .w-media .vol {
+    position: absolute; top: 16px; bottom: 16px; right: 16px; width: 50px; margin: 0; border-radius: 18px; overflow: hidden; touch-action: none; cursor: ns-resize;
+    display: flex; align-items: flex-end; justify-content: center;
+    background: linear-gradient(to top, rgba(255, 255, 255, .92) var(--p, 50%), rgba(255, 255, 255, .12) var(--p, 50%)); box-shadow: var(--rim);
+  }
+  body[data-theme="macos"] .w-media .vol:focus-within { outline: 2px solid var(--accent, #fff); }
+  body[data-theme="macos"] .w-media .vol.held { outline: 0; }
+  body[data-theme="macos"] .w-media .volr { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  body[data-theme="macos"] .w-media .vol-val { display: none; }
+  body[data-theme="macos"] .w-media .mute { position: relative; width: 50px; height: 50px; background: none; mix-blend-mode: difference; }
+  body[data-theme="macos"] .w-media.muted-on .i-mute { color: inherit; }
+  body[data-theme="macos"] .w-media.muted-on .vol { --p: 0% !important; }
+  body[data-theme="macos"] .w-media.volume-unavailable .vol { opacity: .35; pointer-events: none; }
+}
 
 /* Preserve physical transport order and isolate measurements from surrounding RTL labels. */
 [dir="rtl"] :where(.m-controls, .t-val, .g-val, .s-main, .s-main .multi b, .gd-big, .m-row > span:last-child, .wx-temp, .fc-v, .wc-t) {
