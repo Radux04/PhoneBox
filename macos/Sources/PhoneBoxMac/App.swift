@@ -98,6 +98,7 @@ struct PhoneBoxMac: App {
 
     var body: some Scene {
         MenuBarExtra("PhoneBox", systemImage: "iphone") { MenuContent(agent: agent) }
+        Window("Gestore pagine", id: "editor") { EditorView() }.defaultSize(width: 1180, height: 600).keyboardShortcut(nil).defaultLaunchBehavior(.suppressed)
         Settings { SettingsView(agent: agent) }
     }
 }
@@ -105,10 +106,12 @@ struct PhoneBoxMac: App {
 private struct MenuContent: View {
     @ObservedObject var agent: Agent
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Text(agent.status)
         Divider()
+        Button("Gestore pagine…") { NSApp.activate(); openWindow(id: "editor") }
         Button("Impostazioni…") { NSApp.activate(); openSettings() }
         Button("Apri configurazione…") { NSWorkspace.shared.open(Paths.config) }
         Toggle("Apri al login", isOn: Binding(get: { agent.loginOn }, set: { _ in agent.toggleLogin() }))

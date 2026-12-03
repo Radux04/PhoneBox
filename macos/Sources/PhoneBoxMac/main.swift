@@ -4,6 +4,11 @@ if CommandLine.arguments.contains("--hook") { HookSocket.client() }
 else if CommandLine.arguments.contains("--self-test") { selfTest() } else { PhoneBoxMac.main() }
 
 func selfTest() {
+    let a = Layout.Cell(x: 0, y: 0, w: 6, h: 4), b = Layout.Cell(x: 6, y: 0, w: 6, h: 6)
+    precondition(Layout.fits(b, among: [a]) && !Layout.fits(Layout.Cell(x: 5, y: 3, w: 2, h: 2), among: [a]) && !Layout.fits(Layout.Cell(x: 10, y: 0, w: 3, h: 1), among: []))
+    precondition(Layout.place(6, 4, min: (2, 1), among: [a, b]) == Layout.Cell(x: 0, y: 4, w: 6, h: 2)) // shrunk into what is left
+    precondition(Layout.place(3, 2, min: (2, 2), among: [Layout.Cell(x: 0, y: 0, w: 12, h: 6)]) == nil)
+    precondition(Layout.freeId(["w1", "w3"], "w") == "w2")
     let found = Data(#"{"results":[{"trackName":"Song","artistName":"Other","artworkUrl100":"https://a.mzstatic.com/x/100x100bb.jpg"},{"trackName":"Song","artistName":"Béa","collectionName":"Live","artworkUrl100":"https://a.mzstatic.com/l/100x100bb.jpg"},{"trackName":"song","artistName":"Bea","collectionName":"LP","artworkUrl100":"https://a.mzstatic.com/y/100x100bb.jpg"}]}"#.utf8)
     precondition(Media.bestArt(found, "Song", "Bea", "LP")?.absoluteString == "https://a.mzstatic.com/y/600x600bb.jpg")
     precondition(Media.bestArt(found, "Song", "Nobody", "LP") == nil)

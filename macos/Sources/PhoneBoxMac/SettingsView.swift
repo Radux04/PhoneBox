@@ -24,6 +24,7 @@ private struct PagesView: View {
     struct Row: Identifiable { let id: String, title: String; var enabled: Bool }
     @StateObject private var rows = Box<[Row]>([])
     @StateObject private var error = Box<String?>(nil)
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -53,12 +54,14 @@ private struct PagesView: View {
                         }
                     }
                 }.fixedSize()
+                Button("Modifica widget…") { openWindow(id: "editor") }
                 Text("Frecce o trascinamento per riordinare, spunta tolta per nascondere").foregroundStyle(.secondary)
             }
             if let error = error.v { Text(error).foregroundStyle(.red) }
         }
         .padding()
         .onAppear(perform: load)
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in load() }
     }
     private func load() {
         rows.v = Config.pages(Config.json() ?? [:]).map { Row(id: $0["id"] as? String ?? "", title: "\($0["icon"] as? String ?? "") \($0["title"] as? String ?? "")", enabled: $0["enabled"] as? Bool != false) }
