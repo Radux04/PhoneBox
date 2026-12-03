@@ -132,6 +132,8 @@ final class EditorModel: ObservableObject {
 }
 
 struct EditorView: View {
+    let server: Server
+    @AppStorage("editorPreview") private var preview = true
     @StateObject private var model = EditorModel()
 
     var body: some View {
@@ -139,7 +141,7 @@ struct EditorView: View {
             PageList(model: model).navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 300)
         } detail: {
             VStack(spacing: 12) {
-                Canvas12(model: model).frame(maxWidth: .infinity, maxHeight: .infinity)
+                Canvas12(model: model, server: preview ? server : nil).frame(maxWidth: .infinity, maxHeight: .infinity)
                 if let e = model.error { Label(e, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
                 Text("Trascina per spostare, l'angolo in basso a destra per ridimensionare. Le modifiche si salvano da sole.").font(.caption).foregroundStyle(.secondary)
             }
@@ -154,6 +156,7 @@ struct EditorView: View {
                     }.pickerStyle(.segmented)
                 }
                 ToolbarItemGroup(placement: .primaryAction) {
+                    Toggle("Anteprima", systemImage: "eye", isOn: $preview).help("Mostra il pannello vero con i dati di questo Mac")
                     Button("Annulla modifica", systemImage: "arrow.uturn.backward") { model.undo() }.disabled(!model.canUndo)
                     Button("Elimina widget", systemImage: "trash") { model.removeWidget() }.disabled(model.widget == nil)
                     Menu("Aggiungi widget", systemImage: "plus") {
@@ -218,11 +221,14 @@ private struct PageList: View {
 
 private struct Canvas12: View {
     @ObservedObject var model: EditorModel
+    /// For the live preview; nil when it is off.
+    let server: Server?
     var body: some View {
         GeometryReader { geo in
             let cw = geo.size.width / CGFloat(Layout.cols), ch = geo.size.height / CGFloat(model.screen.rows)
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.black).onTapGesture { model.widgetId = nil }
+                if let server { PanelPreview(server: server, pages: model.pages, pageId: model.pageId, screen: model.screen).allowsHitTesting(false).accessibilityHidden(true) }
                 Path { p in
                     for i in 1..<Layout.cols { p.move(to: .init(x: CGFloat(i) * cw, y: 0)); p.addLine(to: .init(x: CGFloat(i) * cw, y: geo.size.height)) }
                     for i in 1..<model.screen.rows { p.move(to: .init(x: 0, y: CGFloat(i) * ch)); p.addLine(to: .init(x: geo.size.width, y: CGFloat(i) * ch)) }
@@ -231,6 +237,7 @@ private struct Canvas12: View {
                     if let w = model.widgets.first(where: { EditorModel.id($0) == id }) { tile(w, id, cw, ch) }
                 }
             }
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .coordinateSpace(name: "grid")
         }
         .aspectRatio(model.screen.aspect, contentMode: .fit)
@@ -240,6 +247,7 @@ private struct Canvas12: View {
         let saved = Layout.cell(w), dragging = model.drag?.id == id
         let c = dragging ? model.drag!.cell : saved
         let ok = !dragging || model.fits(id, c), selected = model.widgetId == id
+        let plain = server == nil || dragging // the preview draws the widget itself
         func gesture(_ target: @escaping (Int, Int) -> Layout.Cell) -> some Gesture {
             DragGesture(minimumDistance: 3, coordinateSpace: .named("grid"))
                 .onChanged { g in
@@ -252,9 +260,9 @@ private struct Canvas12: View {
                 }
         }
         return RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(LinearGradient(colors: [.white.opacity(selected ? 0.3 : 0.18), .white.opacity(0.05), .white.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .fill(LinearGradient(colors: [.white.opacity(selected ? 0.3 : 0.18), .white.opacity(0.05), .white.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing).opacity(plain ? 1 : 0.001))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(ok ? (selected ? Color.accentColor : .white.opacity(0.2)) : .red, lineWidth: selected ? 2 : 1))
-            .overlay(Text(label(w["type"] as? String ?? "")).font(.callout).foregroundStyle(.white).multilineTextAlignment(.center).padding(4))
+            .overlay(Text(plain ? label(w["type"] as? String ?? "") : "").font(.callout).foregroundStyle(.white).multilineTextAlignment(.center).padding(4))
             .overlay(alignment: .bottomTrailing) {
                 Image(systemName: "arrow.down.right").font(.caption2).foregroundStyle(.white.opacity(0.7)).frame(width: 22, height: 22).contentShape(Rectangle())
                     .highPriorityGesture(gesture { dx, dy in

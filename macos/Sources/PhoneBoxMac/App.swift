@@ -9,7 +9,7 @@ final class Agent: NSObject, NSApplicationDelegate, ObservableObject {
     @Published var wifiStatus = ""
     @Published var loginOn = SMAppService.mainApp.status == .enabled
     private let stats = Stats()
-    private lazy var server = Server(stats: stats)
+    private(set) lazy var server = Server(stats: stats)
     private var usb: UsbLink?
     private var signals: [DispatchSourceSignal] = []
     private let screen = ScreenWatch()
@@ -104,7 +104,7 @@ struct PhoneBoxMac: App {
 
     var body: some Scene {
         MenuBarExtra("PhoneBox", systemImage: "iphone") { MenuContent(agent: agent) }
-        Window("Gestore pagine", id: "editor") { EditorView() }.defaultSize(width: 1240, height: 680).keyboardShortcut(nil).defaultLaunchBehavior(.suppressed)
+        Window("Gestore pagine", id: "editor") { EditorView(server: agent.server) }.defaultSize(width: 1240, height: 680).keyboardShortcut(nil).defaultLaunchBehavior(.suppressed)
         Settings { SettingsView(agent: agent) }
     }
 }

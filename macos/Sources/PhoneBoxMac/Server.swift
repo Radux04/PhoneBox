@@ -181,17 +181,14 @@ final class Server {
         let parts = r.path.split(separator: "/").map(String.init).dropFirst() // without "api"
         let p = Array(parts)
         guard r.path.hasPrefix("/api/"), let head = p.first else { return reply(c, 404, ["error": "not supported"]) }
+        if r.method == "GET", read(r, head, p, { self.reply(c, $0, $1, $2) }) { return }
         switch (r.method, head, p.count) {
-        case ("GET", "state", 1):
-            // ?ev=: what the panel polls with when its stream is down
-            reply(c, 200, state(events: Int(r.query["ev"] ?? "").map { push.since($0) } ?? []))
         case ("GET", "stream", 1): stream(c, r, via)
         case ("GET", "config", 1):
             guard let config = Config.json() else { return reply(c, 500, ["error": "config.json is not valid JSON"]) }
             reply(c, 200, ["version": Config.version, "config": Config.forPhone(config, Screen.of(r.headers))])
         case ("GET", "pair", 1) where via == .usb: reply(c, 200, Wifi.enabled ? pairing : ["enabled": false, "pc": host])
         case ("POST", "phone", 2) where p[1] == "battery": reply(c, 200, [:])
-        case ("GET", "media", 1): reply(c, 200, ["media": media.snapshot(wanted: true) ?? NSNull()])
         case ("POST", "media", 2):
             media.control(p[1], ms: r.query["ms"].flatMap { Int($0) }) { [weak self] ok in
                 guard let self else { return }
@@ -209,8 +206,6 @@ final class Server {
         case ("POST", "run", 2):
             if r.query["hold"] == "true" || r.query["value"] != nil { return reply(c, 400, ["error": "not supported"]) }
             work.async { let error = Shortcuts.execute(p[1]); self.reply(c, error == nil ? 200 : 500, error.map { ["error": $0] } ?? ["ok": true]) }
-        case ("GET", "procs", 1): work.async { self.reply(c, 200, self.processes.groups(top: Int(r.query["top"] ?? "") ?? 40)) }
-        case ("GET", "procs", 2) where p[1] == "detail": work.async { self.reply(c, 200, self.processes.detail(r.query["name"] ?? "")) }
         case ("POST", "procs", 2) where p[1] == "kill":
             guard Config.allowKill(Screen.of(r.headers)) else { return reply(c, 403, ["killed": 0, "failed": 0, "error": "Terminating processes is disabled in the settings"]) }
             let pid = r.query["pid"]
@@ -221,19 +216,9 @@ final class Server {
             }
         case ("GET", "approvals", 1): reply(c, 200, approvals.snapshot)
         case ("POST", "approvals", 2): reply(c, approvals.decide(p[1], r.query["decision"] ?? "") ? 200 : 404, [:])
-        case ("GET", "quotas", 1): work.async { self.reply(c, 200, self.quotas.snapshot()) }
-        case ("GET", "calendar", 1): work.async { self.reply(c, 200, self.calendars.snapshot()) }
-        case ("GET", "art", 1):
-            if let jpeg = media.artwork { reply(c, 200, jpeg, "image/jpeg") } else { reply(c, 404, ["error": "no artwork"]) }
-        case ("GET", "shortcuts", 2) where p[1] == "icon":
-            let id = r.query["id"] ?? "", uploaded = r.query["upload"] == "true" // there are no uploads here
-            DispatchQueue.main.async { if !uploaded, let png = ShortcutIcons.png(id) { self.reply(c, 200, png, "image/png") } else { self.reply(c, 404, [:]) } }
-        case ("GET", "batteries", 1): work.async { self.reply(c, 200, ["devices": self.batteries.snapshot()]) }
-        case ("GET", "work", 1): work.async { self.reply(c, 200, Self.workFeed()) }
         case ("POST", "widget", 4) where p[3] == "note":
             let (code, body) = Config.setNote(page: p[1], widget: p[2], text: r.query["text"], version: r.query["version"], screen: Screen.of(r.headers))
             reply(c, code, body)
-        case ("GET", "push", 1): reply(c, 200, push.snapshot)
         case ("POST", "push", 2), ("PUT", "push", 2):
             guard let value = r.value() else { return reply(c, 400, ["error": "invalid JSON"]) }
             let error = push.set(p[1], value, ttl: Int(r.query["ttl"] ?? ""))
@@ -248,6 +233,40 @@ final class Server {
             reply(c, 200, push.emit("goto", ["next", "prev"].contains(p[1]) ? ["step": p[1]] : ["page": p[1]]))
         default: reply(c, 404, ["error": "not supported"])
         }
+    }
+
+    /// The editor's preview: reads only, and it does not count as a connected phone.
+    func preview(_ r: Request, _ answer: @escaping (Int, Data, String) -> Void) {
+        queue.async {
+            let p = Array(r.path.split(separator: "/").map(String.init).dropFirst())
+            guard r.path.hasPrefix("/api/"), let head = p.first, self.read(r, head, p, answer) else { return answer(404, Data("{}".utf8), "application/json") }
+        }
+    }
+
+    /// The requests that change nothing; false for any other.
+    private func read(_ r: Request, _ head: String, _ p: [String], _ answer: @escaping (Int, Data, String) -> Void) -> Bool {
+        func reply(_ code: Int, _ body: [String: Any]) { answer(code, Self.encode(body), "application/json; charset=utf-8") }
+        func reply(_ code: Int, _ data: Data, _ type: String) { answer(code, data, type) }
+        switch (head, p.count) {
+        case ("state", 1):
+            // ?ev=: what the panel polls with when its stream is down
+            reply(200, state(events: Int(r.query["ev"] ?? "").map { push.since($0) } ?? []))
+        case ("media", 1): reply(200, ["media": media.snapshot(wanted: true) ?? NSNull()])
+        case ("procs", 1): work.async { reply(200, self.processes.groups(top: Int(r.query["top"] ?? "") ?? 40)) }
+        case ("procs", 2) where p[1] == "detail": work.async { reply(200, self.processes.detail(r.query["name"] ?? "")) }
+        case ("quotas", 1): work.async { reply(200, self.quotas.snapshot()) }
+        case ("calendar", 1): work.async { reply(200, self.calendars.snapshot()) }
+        case ("art", 1):
+            if let jpeg = media.artwork { reply(200, jpeg, "image/jpeg") } else { reply(404, ["error": "no artwork"]) }
+        case ("shortcuts", 2) where p[1] == "icon":
+            let id = r.query["id"] ?? "", uploaded = r.query["upload"] == "true" // there are no uploads here
+            DispatchQueue.main.async { if !uploaded, let png = ShortcutIcons.png(id) { reply(200, png, "image/png") } else { reply(404, [:]) } }
+        case ("batteries", 1): work.async { reply(200, ["devices": self.batteries.snapshot()]) }
+        case ("work", 1): work.async { reply(200, Self.workFeed()) }
+        case ("push", 1): reply(200, push.snapshot)
+        default: return false
+        }
+        return true
     }
 
     private static func workFeed() -> [String: Any] { ["sessions": Sessions.snapshot(), "github": NSNull()] }

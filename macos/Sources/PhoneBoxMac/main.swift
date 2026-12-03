@@ -36,6 +36,10 @@ func selfTest() {
     func tall(_ c: [String: Any], _ s: Screen) -> Bool { (Config.forPhone(c, s)["display"] as? [String: Any])?["tabletRows"] as? Bool == true }
     precondition(shown(two, .ipad) == "t" && tall(two, .ipad) && shown(two, .phone) == "p" && !tall(two, .phone))
     precondition(shown(["pages": [["id": "p"]]], .ipad) == "p" && !tall(["pages": [["id": "p"]]], .ipad))
+    let www = URL(fileURLWithPath: "/a/www")
+    precondition(PanelPreview.asset("/www/widgets/pc.js", in: www)?.path == "/a/www/widgets/pc.js" && PanelPreview.asset("/www/../x", in: www) == nil && PanelPreview.asset("/x", in: www) == nil)
+    let seen = PanelPreview.message(two, [["id": "a"], ["id": "b", "enabled": false]], "b", .ipad), seenPages = (seen["config"] as? [String: Any])?["pages"] as? [[String: Any]]
+    precondition(seen["page"] as? Int == 1 && seenPages?.last?["enabled"] as? Bool == true && seenPages?.first?["id"] as? String == "a")
     precondition(Layout.freeId(["w1", "w3"], "w") == "w2")
     let found = Data(#"{"results":[{"trackName":"Song","artistName":"Other","artworkUrl100":"https://a.mzstatic.com/x/100x100bb.jpg"},{"trackName":"Song","artistName":"Béa","collectionName":"Live","artworkUrl100":"https://a.mzstatic.com/l/100x100bb.jpg"},{"trackName":"song","artistName":"Bea","collectionName":"LP","artworkUrl100":"https://a.mzstatic.com/y/100x100bb.jpg"}]}"#.utf8)
     precondition(Media.bestArt(found, "Song", "Bea", "LP")?.absoluteString == "https://a.mzstatic.com/y/600x600bb.jpg")
