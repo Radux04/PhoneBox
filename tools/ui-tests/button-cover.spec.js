@@ -145,3 +145,12 @@ test('a hidden label leaves only the picture or icon, and the button keeps a nam
   // a shortcut saved without a label is named by its id
   await expect(key(2)).toHaveAttribute('aria-label', 'blank');
 });
+
+test('the text size option scales the name only', async ({ page }) => {
+  const at = (x, options) => ({ x, y: 0, w: 4, h: 6, options: { id: 'lamp', ...options } });
+  const keys = await open(page, [at(0, {}), at(4, { labelSize: 200 })]);
+  const size = (i, part) => keys(i).locator(part).evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  await expect(keys(1).locator('.k-label')).toBeVisible();
+  expect(await size(1, '.k-label')).toBeCloseTo(2 * await size(0, '.k-label'), 1);
+  expect(await size(1, '.k-icon')).toBeCloseTo(await size(0, '.k-icon'), 1);
+});

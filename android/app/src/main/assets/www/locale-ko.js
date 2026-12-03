@@ -1732,6 +1732,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Show the dial": "다이얼 보기",
       "Show the feed's name": "피드 이름 보이기",
       "Show the label": "라벨 보이기",
+      "Text size (%)": "글자 크기 (%)",
       "Show the location": "위치 보기",
       "Show the scene buttons": "장면 단추 보이기",
       "Show the search box": "검색 상자 보이기",

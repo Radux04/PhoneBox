@@ -1136,7 +1136,7 @@ W.shortcuts = {
       return {};
     }
     const cols = Math.min(8, Math.max(1, o.columns || 4));
-    const grid = h('div', 'deck-grid', ...list.map(keyButton));
+    const grid = h('div', 'deck-grid', ...list.map((s) => keyButton(s, { labelSize: o.labelSize })));
     grid.style.gridTemplateColumns = `repeat(${Math.min(cols, list.length)}, 1fr)`;
     grid.style.gridTemplateRows = `repeat(${Math.ceil(list.length / cols)}, 1fr)`;
     box.append(grid);
@@ -1148,7 +1148,7 @@ W.button = {
   bare: true, needs: ['state'],
   create(box, { o }) {
     const s = (cfg.shortcuts || []).find((x) => x.id === o.id) || (cfg.shortcuts || [])[0];
-    box.append(s ? keyButton(s, { cover: o.cover === true, label: o.showLabel !== false }) : h('div', 'empty', t('w.pickShortcut')));
+    box.append(s ? keyButton(s, { cover: o.cover === true, label: o.showLabel !== false, labelSize: o.labelSize }) : h('div', 'empty', t('w.pickShortcut')));
     return { update: () => applyToggles(box) };
   },
 };

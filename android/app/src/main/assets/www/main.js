@@ -839,7 +839,7 @@ const ICON_SIZE_CLASSES = [...ICON_SIZES].map((z) => 'k-isz-' + z);
 
 /** A shortcut key. The Big button's options: with `cover`, a picture the user uploaded becomes the key's background
  *  instead of the centred icon; without `label`, the key shows no name (screen readers still get it). */
-export function keyButton(s, { cover = false, label = true } = {}) {
+export function keyButton(s, { cover = false, label = true, labelSize = 100 } = {}) {
   const icon = h('span', 'k-icon', s.icon ? rich(s.icon) : '•');
   const b = h('button', 'key' + (s.toggle ? ' toggle' : '') + (s.cycle ? ' cycle' : '') + (label ? '' : ' k-nolabel'), icon, h('span', 'k-label', s.label));
   // The agent accepts a blank label, and a filled key hides its icon, so the id keeps the button named when no text
@@ -847,6 +847,9 @@ export function keyButton(s, { cover = false, label = true } = {}) {
   const name = String(s.label || '').trim();
   if (!label || !name) b.setAttribute('aria-label', name || s.id);
   b.style.setProperty('--k', s.color || '#6b7280');
+  const scale = Math.min(300, Math.max(50, Number(labelSize) || 100)) / 100;
+  // shortcut: it replaces the widget's own font scale on the name, multiply the two if someone sets both
+  if (scale !== 1) { b.classList.add('k-lbl-sized'); b.querySelector('.k-label').style.setProperty('--widget-font-scale', String(scale)); }
   if (ICON_SIZES.has(s.iconSize)) b.classList.add('k-isz-' + s.iconSize);
   b.dataset.id = s.id;
   b._cover = cover;
@@ -2492,7 +2495,7 @@ export function onScroll() {
   curPage = p;
   if (prev >= 0 && pagePaused) setPagePaused(false, { feedback: false, resume: false });
   updateDots();
-  flashTitle();
+  if (prev >= 0) flashTitle(); // not when the layout was only rebuilt (-1): the page is the same
   setActive();
   if (sheet) closeSheet();
   if (pageOf('procs')) loadProcs();
