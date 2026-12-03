@@ -2,11 +2,6 @@
 const { test, expect } = require('@playwright/test');
 
 test('the upright volume follows the finger', async ({ page }) => {
-  const levels = [];
-  await page.route((url) => url.pathname.endsWith('/agent/api/volume'), (route) => {
-    levels.push(Number(new URL(route.request().url()).searchParams.get('level')));
-    return route.fulfill({ json: { volume: levels.at(-1), muted: false } });
-  });
   await page.addInitScript(() => localStorage.setItem('pb-demo-config', JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: [], display: { language: 'en', theme: 'macos' },
     pages: [{ id: 'p', title: 'P', widgets: [{ id: 'm', type: 'media', x: 0, y: 0, w: 8, h: 6, options: {} }] }],
@@ -15,6 +10,17 @@ test('the upright volume follows the finger', async ({ page }) => {
   await expect(page.locator('.w-media')).toBeVisible();
   await expect(page.locator('.w-media .volr')).toBeEnabled();
   await page.evaluate(() => { document.body.dataset.theme = 'macos'; document.body.classList.add('apple'); });
+  // the demo replaces window.fetch, so page.route does not see the volume requests
+  await page.evaluate(() => {
+    const demo = window.fetch;
+    window.__levels = [];
+    window.fetch = (input, init) => {
+      const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+      if (url.pathname.endsWith('/api/volume') && url.searchParams.has('level')) window.__levels.push(Number(url.searchParams.get('level')));
+      return demo(input, init);
+    };
+  });
+  const levels = () => page.evaluate(() => window.__levels);
   const side = page.locator('.w-media .vol'), box = await side.boundingBox();
   expect(box.height).toBeGreaterThan(box.width * 2);
   const before = Number(await page.locator('.w-media .volr').inputValue());
@@ -23,8 +29,8 @@ test('the upright volume follows the finger', async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + dir * box.height * 0.2, { steps: 5 });
   await page.mouse.up();
-  await expect.poll(() => levels.length).toBeGreaterThan(0);
-  expect(Math.abs(levels.at(-1) - (before - dir * 20))).toBeLessThanOrEqual(1);
+  await expect.poll(async () => (await levels()).length).toBeGreaterThan(0);
+  expect(Math.abs((await levels()).at(-1) - (before - dir * 20))).toBeLessThanOrEqual(1);
 });
 
 test('the icon size option scales the buttons', async ({ page }) => {
