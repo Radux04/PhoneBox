@@ -73,14 +73,14 @@ final class Media {
             let out = NSAppleScript(source: "with timeout of 2 seconds\ntell application \"Music\" to return data of artwork 1 of current track\nend timeout")?.executeAndReturnError(&error)
             store(out?.data)
             // streamed tracks often have no cover in Music at all
-            if out?.data.isEmpty != false, tries == 3, UserDefaults.standard.bool(forKey: "artSearch") { Self.searchArt(m, store) }
+            if out?.data.isEmpty != false, [2, 6, 12].contains(tries), UserDefaults.standard.bool(forKey: "artSearch") { Self.searchArt(m, store) }
         } else if let url = Self.script("Spotify", "return artwork url of current track").flatMap(URL.init(string:)), Self.artHost(url) {
             URLSession.shared.dataTask(with: URLRequest(url: url, timeoutInterval: 5)) { data, _, _ in store(data) }.resume()
         }
     }
     private static let web = URLSession(configuration: .ephemeral)
 
-    /// Asks the iTunes Search API with the track's title and artist, once per track and only while switched on.
+    /// Asks the iTunes Search API with the track's title and artist, at most three times per track (a search can fail) and only while switched on.
     private static func searchArt(_ m: [String: Any], _ store: @escaping (Data?) -> Void) {
         let title = m["title"] as? String ?? "", artist = m["artist"] as? String ?? "", album = m["album"] as? String ?? ""
         guard !title.isEmpty, !artist.isEmpty else { return }

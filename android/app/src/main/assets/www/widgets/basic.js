@@ -122,7 +122,12 @@ W.media = {
     };
     let artId = -1, volTimer = 0, volumeRelease = 0;
     img.addEventListener('load', () => { img.classList.add('on'); setArtColor(averageColor(img)); });
-    img.addEventListener('error', () => img.classList.remove('on'));
+    img.addEventListener('error', () => {
+      img.classList.remove('on');
+      // one more try: the request may have met a computer that was just coming back
+      const failed = img.src;
+      if (failed.includes('/art?id=') && !failed.endsWith('&retry=1')) setTimeout(() => { if (img.src === failed) img.src = failed + '&retry=1'; }, 5000);
+    });
     box.querySelectorAll('[data-media]').forEach((btn) => btn.addEventListener('click', async () => {
       haptic();
       const action = btn.dataset.media;
