@@ -29,114 +29,108 @@
   <a href="docs/README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Turn an old Android phone into a desk panel for your computer.</b><br>
-PC stats, AI coding sessions, music and touch controls over USB or Wi-Fi.<br>
-Windows, Linux and macOS. No root, PhoneBox account or cloud service required.</p>
+<p align="center"><b>Turn an iPad, an iPhone or an old Android phone into a desk panel for your Mac.</b><br>
+Mac stats, Claude Code sessions and quotas, music and touch controls, over Wi-Fi or USB.<br>
+No root, PhoneBox account or cloud service required.</p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Try the live demo</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Download</b></a> ·
-  <a href="#quick-start"><b>Quick start</b></a>
+  <a href="https://github.com/Radux04/PhoneBox/releases"><b>Download for Mac</b></a> ·
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#windows-and-linux"><b>Windows and Linux</b></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml"><img src="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/ersinkoc/phonebox?label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-.NET%2010-512bd4" alt="Windows, Linux, macOS; .NET 10">
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS and iPadOS 15+">
   <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
-<p align="center"><img src="docs/hero-0.6.png" width="900" alt="PhoneBox on three phones showing automation, home and planner pages"><br>
-<sub>Example layouts with demo data.</sub></p>
+This repository is based on [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). It adds a **native Mac app**, an
+**iPad layout** and a **macOS look** for the panel, and keeps the original agent for Windows, Linux and macOS with its
+**142 widgets** and **30 templates**.
 
-PhoneBox pairs a full-screen **Android app** with a small **desktop agent**. Build your panel in a browser-based
-visual editor: **142 widgets**, **30 templates**, multiple pages and a live preview. Connect several phones with
-their own layouts, or switch one phone between paired computers.
+## What is new here
 
-## What you can do
+### A native Mac app
 
-| Use it for | What appears on the phone |
-|---|---|
-| **PC monitoring** | CPU, GPU, RAM, disks, network and ping; charts, GPU details and process controls |
-| **AI coding** | Claude, Codex and Antigravity quotas, reset times and burn-rate forecasts; local Claude Code, Codex and OpenCode sessions (native and inside WSL); GitHub reviews and CI status |
-| **Touch controls** | App and URL shortcuts, key combinations and macros; application audio, microphone, media, OBS and system controls through [Control Deck](docs/CONTROL-DECK.md) |
-| **Everyday use** | Now Playing, internet radio, clocks, weather, calendars, notes, checklists, pomodoro and timers |
-| **Automation** | Webhook values and notifications, Home Assistant controls and rules that react to activity on the computer |
+- A small menu bar app in Swift that replaces the .NET agent on the Mac. Its interface is in Italian.
+- **Page editor with a live preview:** drag and resize widgets, with separate pages for a phone (12 × 6) and an iPad (12 × 10).
+- **Settings window:** page order, panel theme, shortcuts, pairing, quotas, approvals, calendar and album art.
+- **Signed updates:** it installs a package only if the release key signed it.
+- **Little background work:** readings stop while no panel is connected. With one iPad and Music playing, on an M1, the app used 2.1% of one core (one 60-second measurement).
 
-Tap an AI session for its model, timing and token details. Opt in to Codex, Claude Code or OpenCode permission prompts
-to answer **Allow**, **Deny** (and **Always allow** for OpenCode) from the phone. Optional
-[CodexBar integration](docs/GUIDE.md#widgets) adds quota providers and a cost overview.
+### A panel that looks at home next to a Mac
 
-<p align="center"><a href="docs/tour-0.6.mp4"><img src="docs/tour-0.6.gif" width="780" alt="PhoneBox tour showing notifications, a Claude Code permission prompt and automatic page switching"></a><br>
-<sub>A tour with demo data: notifications, permission prompts and automatic page switching. <a href="docs/tour-0.6.mp4">Watch the MP4</a></sub></p>
+- **macOS theme:** black background and Liquid Glass-style tiles, shown only while a Mac is connected.
+- **Dock widget:** the Mac's open apps with their icons. A dot marks the app in front, and a tap brings an app forward.
+- **Shortcuts with real app icons**, and options for the text and icon size.
+- **Music and Spotify** with cover art, seeking and volume. Missing covers can be looked up on iTunes (off by default).
+- **Claude Code:** quotas with reset times and forecasts, running sessions, and permission prompts answered from the panel.
+- **Follow the Mac's screen:** the panel goes dark when the Mac locks, sleeps or starts its screen saver, and lights up again after (off by default).
+
+### iPad and iPhone
+
+- **Music controls like Apple's Music:** centred transport buttons, an upright volume bar, the system's own icons and press animations. The buttons' size is an option of the widget.
+- **No toolbar on the iPad:** the page dots have a strip of their own at the top.
 
 ## Quick start
 
-You need an **Android 5+ phone** (Android 6 or later recommended) and a supported computer. USB uses a data cable and USB debugging; Wi-Fi pairing
-works without either. Release agents include .NET, so you do not need to install the runtime.
+You need a **Mac with macOS 15 or later** and an iPad, iPhone or Android phone.
 
-### 1. Install the desktop agent
+### 1. Install the Mac app
 
-**Windows 10/11 x64 or Windows 11 ARM64** — paste into a normal PowerShell window:
+1. Download the zip from the [releases](https://github.com/Radux04/PhoneBox/releases) and check its SHA-256.
+2. Unzip it, move **PhoneBox Native.app** to Applications and open it.
+3. The app is **not notarized** (ad-hoc signature), so macOS blocks it at first. Allow it in **System Settings › Privacy & Security › Open Anyway**.
+
+The Intel build is compiled but has never been run. To build from source, with the Xcode command line tools:
+
+```sh
+macos/build-app.sh
+open "dist/PhoneBox Native.app"
+```
+
+### 2. Connect a device
+
+| iPad or iPhone | Android phone |
+|---|---|
+| Build the app with Xcode: see [ios/PhoneBox](ios/PhoneBox/README.md). It has no releases. | Install [adb](https://developer.android.com/tools/adb) (`brew install --cask android-platform-tools`). Build the app from this repository's sources to get the new panel features. |
+| In the Mac app's settings, turn on **Consenti il collegamento via Wi-Fi** (allow Wi-Fi), choose **Associa un dispositivo…** (pair a device) and scan the code. | Turn on **Developer options → USB debugging**, connect a data cable and accept the prompt on the phone. Wi-Fi pairing works too. |
+
+With a free Apple developer account, an app installed on an iPad or iPhone stops opening after 7 days and has to be installed again.
+
+### 3. Make it yours
+
+In the menu bar, open **PhoneBox › Gestore pagine…** (page manager), choose the phone or the iPad, add widgets and save.
+
+### What the Mac app does not do yet
+
+Docker, OBS, Home Assistant, Discord and the other integrations below belong to the .NET agent. The Mac app offers
+only the widgets it can feed. Use one of the two on a Mac.
+
+## Windows and Linux
+
+The original agent also runs on macOS. It is maintained in [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox), and
+these commands install that project's releases, without the features above.
+
+**Windows 10/11 x64 or Windows 11 ARM64**, in a normal PowerShell window:
 
 ```powershell
 irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.ps1 | iex
 ```
 
-**Linux or macOS** — run as your own user:
+**Linux or macOS**, as your own user:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | bash
 ```
 
-Setup downloads the latest release, checks its SHA-256 checksum, offers missing dependencies and start-at-login,
-and opens the settings at <http://127.0.0.1:8765>. It can also install the Android app over USB.
-Run setup again to update or repair the installation while keeping settings and pairings.
+Read the scripts before running them: [Windows](setup.ps1) · [Linux/macOS](setup.sh). The
+[installation guide](docs/SETUP.md) covers options, other ways to install, Wi-Fi, Tailscale and troubleshooting.
 
-> **Windows signing:** release agents are still unsigned: SignPath Foundation accepted PhoneBox and test signing works, and releases are signed once its release certificate is issued.
-> SmartScreen or antivirus software may warn or block them. See the [code signing policy](#code-signing-policy)
-> and [installation warnings](docs/SETUP.md#quick-start). USB debugging should be authorized only on computers you trust.
-
-Read the scripts before running them: [Windows](setup.ps1) · [Linux/macOS](setup.sh).
-The [installation guide](docs/SETUP.md) covers options, dependencies, install paths, troubleshooting and uninstalling.
-
-### 2. Connect the phone
-
-| USB | Wi-Fi only |
-|---|---|
-| Enable **Developer options → USB debugging**, connect a data cable and accept the phone's authorization prompt. Let setup install the app, or use **Settings → General → Install the phone app**. | Install the APK from the [latest release](https://github.com/ersinkoc/phonebox/releases/latest). Wi-Fi is off by default: open the settings page (tray icon, or `http://127.0.0.1:8765`), turn on **General → Wi-Fi & Tailscale → Let the phone connect without the USB cable**, click **Save**, then **Restart to apply** at the top. Choose **Pair a phone over Wi-Fi**, scan the pairing QR code and confirm the matching check code. |
-| Wakes and opens the panel on connection; supports app updates over adb. | No adb or developer options needed; install app updates manually unless you later configure USB. |
-
-The phone app is not in any app store; it comes only from this repository's releases. It runs on Android 5.0 and
-newer. An experimental iOS companion (SwiftUI, built from source with Xcode) is documented in
-[ios/PhoneBox](ios/PhoneBox/README.md); it has no releases and does not implement the Android-only panel features.
-
-For automatic USB/Wi-Fi fallback, enable Wi-Fi and connect the phone over USB once.
-[Connection details and Tailscale setup →](docs/SETUP.md#wi-fi--tailscale)
-
-### 3. Make it yours
-
-Open <http://127.0.0.1:8765> (or double-click the Windows tray icon). Under **Pages**, choose a template, drag and
-resize widgets, then **Save**. Use **Live preview** to see unsaved edits with live data.
-Swipe, tap the page dots or use the phone's volume keys to move between pages.
-
-<details>
-<summary><b>Other installation methods</b></summary>
-
-- **Manual download:** unzip the agent for your system from the [release page](https://github.com/ersinkoc/phonebox/releases/latest)
-  and run it. Install the APK on the phone. Checksums and build provenance accompany the release assets.
-- **Scoop (Windows):**
-
-  ```powershell
-  scoop bucket add phonebox https://github.com/ersinkoc/phonebox
-  scoop install main/adb phonebox/phonebox
-  ```
-
-- **From source:** see the [installation guide](docs/SETUP.md#other-ways-to-install) and [development guide](docs/DEVELOPMENT.md).
-- **winget:** manifests are prepared in [packaging/winget](packaging/winget); see the installation guide for details.
-
-</details>
+The sections from here on describe the original agent unless they say otherwise.
 
 ## Pages & templates
 
@@ -197,7 +191,11 @@ before you install it.
 
 ## Security & privacy
 
-The desktop settings server listens on `127.0.0.1:8765`. USB reaches the agent through `adb reverse` on a loopback
+**Native Mac app:** Wi-Fi access, Claude quotas, approvals, the calendar and the iTunes cover search are off until you turn them
+on. Wi-Fi opens port 8766 on every interface, with TLS, a pinned certificate and a paired key. Shortcuts run by ID, never
+through a shell, and their commands stay on the Mac.
+
+**Original agent:** The desktop settings server listens on `127.0.0.1:8765`. USB reaches the agent through `adb reverse` on a loopback
 port of its own, over TLS pinned like Wi-Fi, with a key the phone app makes and the agent reads over adb.
 Optional Wi-Fi uses HTTPS on port 8766 with a pinned certificate and a paired key. Settings and pairing endpoints
 stay local. The phone requests configured actions by ID; commands and integration credentials stay on the computer.
@@ -210,7 +208,8 @@ Read the [security details](docs/GUIDE.md#security--privacy). To report a vulner
 
 ## Development
 
-The agent uses **.NET 10**; the Android app uses **Kotlin and a WebView** with plain JavaScript widgets. The
+The native Mac app is a Swift package in [macos](macos); `macos/build-app.sh` builds it and runs its self-test.
+The original agent uses **.NET 10**; the Android app uses **Kotlin and a WebView** with plain JavaScript widgets. The
 optional iOS app is SwiftUI + `WKWebView` and reuses the Android panel assets; see
 [ios/PhoneBox/README.md](ios/PhoneBox/README.md).
 For Android builds, install **JDK 17** and **Android SDK Platform 35** (the SDK the app is built with; the app itself
