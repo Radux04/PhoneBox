@@ -1,9 +1,23 @@
+import CryptoKit
 import Foundation
 
 if CommandLine.arguments.contains("--hook") { HookSocket.client() }
 else if CommandLine.arguments.contains("--self-test") { selfTest() } else { PhoneBoxMac.main() }
 
 func selfTest() {
+    let signer = Curve25519.Signing.PrivateKey(), pack = Data("zip".utf8)
+    let pub = signer.publicKey.rawRepresentation.base64EncodedString()
+    let sig = Data(try! signer.signature(for: Updater.message(pack, "1.2.0")).base64EncodedString().utf8)
+    precondition(Updater.verify(pack, signature: sig, version: "1.2.0", key: pub))
+    precondition(!Updater.verify(pack, signature: sig, version: "1.3.0", key: pub) && !Updater.verify(Data("zap".utf8), signature: sig, version: "1.2.0", key: pub))
+    precondition(!Updater.verify(pack, signature: sig, version: "1.2.0", key: Updater.publicKey) && !Updater.verify(pack, signature: Data(), version: "1.2.0", key: pub))
+    func release(_ v: String, _ draft: Bool = false, host: String = "https://github.com/Radux04/PhoneBox/releases/download/", sig: Bool = true) -> [String: Any] {
+        let n = "PhoneBox-Native-\(v)-macos.zip"
+        return ["tag_name": "mac-v" + v, "draft": draft, "assets": (sig ? [n, n + ".sig"] : [n]).map { ["name": $0, "browser_download_url": host + "mac-v\(v)/" + $0] }]
+    }
+    func offered(_ list: [[String: Any]]) -> String? { Updater.offer(try! JSONSerialization.data(withJSONObject: list), current: "0.9.0")?.version }
+    precondition(offered([release("0.10.0"), release("0.9.1"), release("2.0.0", true), release("3.0.0", sig: false), release("4.0.0", host: "https://evil.example/")]) == "0.10.0")
+    precondition(offered([release("0.9.0"), release("0.8.9"), ["tag_name": "v9.0.0"], ["tag_name": "mac-v1.x.0"]]) == nil)
     let a = Layout.Cell(x: 0, y: 0, w: 6, h: 4), b = Layout.Cell(x: 6, y: 0, w: 6, h: 6)
     precondition(Layout.fits(b, among: [a]) && !Layout.fits(Layout.Cell(x: 5, y: 3, w: 2, h: 2), among: [a]) && !Layout.fits(Layout.Cell(x: 10, y: 0, w: 3, h: 1), among: []))
     precondition(Layout.place(6, 4, min: (2, 1), among: [a, b]) == Layout.Cell(x: 0, y: 4, w: 6, h: 2)) // shrunk into what is left

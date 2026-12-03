@@ -12,6 +12,8 @@ final class Agent: NSObject, NSApplicationDelegate, ObservableObject {
     private lazy var server = Server(stats: stats)
     private var usb: UsbLink?
     private var signals: [DispatchSourceSignal] = []
+    let updater = Updater()
+    @Published var updateStatus = ""
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         for number in [SIGTERM, SIGINT] {
@@ -21,6 +23,8 @@ final class Agent: NSObject, NSApplicationDelegate, ObservableObject {
             source.resume()
             signals.append(source)
         }
+        updater.onStatus = { [weak self] text in self?.updateStatus = text; if !text.isEmpty { NSLog("PhoneBox: %@", text) } }
+        updater.start()
         do {
             try Config.prepare()
             try HookSocket.serve(server.approvals)
@@ -114,6 +118,10 @@ private struct MenuContent: View {
         Button("Gestore pagine…") { NSApp.activate(); openWindow(id: "editor") }
         Button("Impostazioni…") { NSApp.activate(); openSettings() }
         Button("Apri configurazione…") { NSWorkspace.shared.open(Paths.config) }
+        Button("Cerca aggiornamenti…") { agent.updater.check(quiet: false) }
+        Toggle("Aggiorna automaticamente", isOn: Binding(get: { agent.flag("autoUpdate") }, set: { agent.set("autoUpdate", $0) }))
+        Text(agent.updateStatus.isEmpty ? "Versione \(Updater.current)" : agent.updateStatus)
+        Divider()
         Toggle("Apri al login", isOn: Binding(get: { agent.loginOn }, set: { _ in agent.toggleLogin() }))
         Divider()
         Button("Esci") { NSApp.terminate(nil) }
