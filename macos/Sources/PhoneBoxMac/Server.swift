@@ -288,7 +288,8 @@ final class Server {
         return body
     }
 
-    private static func encode(_ body: Any) -> Data { JSONSerialization.isValidJSONObject(body) ? (try? JSONSerialization.data(withJSONObject: body)) ?? Data("{}".utf8) : Data("{}".utf8) }
+    /// Sorted keys: a dictionary's own order changes every time, and the panel rebuilds its pages when the config's text differs.
+    static func encode(_ body: Any) -> Data { JSONSerialization.isValidJSONObject(body) ? (try? JSONSerialization.data(withJSONObject: body, options: .sortedKeys)) ?? Data("{}".utf8) : Data("{}".utf8) }
 
     private func reply(_ c: NWConnection, _ code: Int, _ body: [String: Any]) {
         reply(c, code, Self.encode(body), "application/json; charset=utf-8")

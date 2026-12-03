@@ -42,6 +42,8 @@ func selfTest() {
     precondition(seen["page"] as? Int == 1 && seenPages?.last?["enabled"] as? Bool == true && seenPages?.first?["id"] as? String == "a")
     let docked: [String: Any] = ["pages": [["id": "p", "enabled": false, "widgets": [["type": "dock"]]]], "ipadPages": [["id": "t", "widgets": [["type": "dock"]]]]]
     precondition(Config.shows("dock", docked, .ipad) && !Config.shows("dock", docked, .phone)) // a hidden page does not count
+    let keyed: [String: Any] = ["shortcuts": [["id": "a", "label": "A", "icon": "x", "color": "y"]], "pages": [["id": "p", "title": "t", "icon": "i", "widgets": [["id": "w", "type": "note", "options": ["a": 1, "b": 2, "c": 3]]]]]]
+    precondition(Set((0..<20).map { _ in Server.encode(Config.forPhone(keyed)) }).count == 1) // the same settings are the same bytes
     precondition(Layout.freeId(["w1", "w3"], "w") == "w2")
     let found = Data(#"{"results":[{"trackName":"Song","artistName":"Other","artworkUrl100":"https://a.mzstatic.com/x/100x100bb.jpg"},{"trackName":"Song","artistName":"Béa","collectionName":"Live","artworkUrl100":"https://a.mzstatic.com/l/100x100bb.jpg"},{"trackName":"song","artistName":"Bea","collectionName":"LP","artworkUrl100":"https://a.mzstatic.com/y/100x100bb.jpg"}]}"#.utf8)
     precondition(Media.bestArt(found, "Song", "Bea", "LP")?.absoluteString == "https://a.mzstatic.com/y/600x600bb.jpg")
