@@ -2,13 +2,21 @@
 const { test, expect } = require('@playwright/test');
 
 test('the Dock shows the open apps and brings one forward', async ({ page }) => {
-  const opened = [];
-  let front = 'a.one';
-  await page.route((url) => url.pathname.startsWith('/agent/api/dock') || url.pathname.startsWith('/panel/agent/api/dock'), (route) => {
-    const url = new URL(route.request().url());
-    if (url.pathname.endsWith('/icon')) return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>' });
-    if (url.pathname.endsWith('/open')) { front = url.searchParams.get('id'); opened.push(front); return route.fulfill({ json: { ok: true } }); }
-    return route.fulfill({ json: { apps: ['one', 'two'].map((n) => ({ id: 'a.' + n, name: n, active: front === 'a.' + n, hidden: false })) } });
+  // the demo replaces window.fetch, so the dock's requests never reach page.route: answer them before the demo does
+  await page.addInitScript(() => {
+    const native = window.fetch;
+    let demo = null, front = 'a.one';
+    window.__opened = [];
+    const json = (body) => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
+    const dock = async (input, init) => {
+      const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+      const path = url.pathname.slice(Math.max(0, url.pathname.indexOf('/api/')));
+      if (path === '/api/dock/icon') return new Response('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>', { headers: { 'Content-Type': 'image/svg+xml' } });
+      if (path === '/api/dock/open') { front = url.searchParams.get('id'); window.__opened.push(front); return json({ ok: true }); }
+      if (path === '/api/dock') return json({ apps: ['one', 'two'].map((n) => ({ id: 'a.' + n, name: n, active: front === 'a.' + n, hidden: false })) });
+      return demo(input, init);
+    };
+    Object.defineProperty(window, 'fetch', { configurable: true, get: () => (demo ? dock : native), set: (f) => { demo = f; } });
   });
   await page.addInitScript(() => localStorage.setItem('pb-demo-config', JSON.stringify({
     night: { enabled: false }, rules: [], shortcuts: [],
@@ -20,5 +28,5 @@ test('the Dock shows the open apps and brings one forward', async ({ page }) => 
   await expect(apps.nth(0)).toHaveClass(/\bon\b/);
   await apps.nth(1).click();
   await expect(apps.nth(1)).toHaveClass(/\bon\b/);
-  expect(opened).toEqual(['a.two']);
+  expect(await page.evaluate(() => window.__opened)).toEqual(['a.two']);
 });
