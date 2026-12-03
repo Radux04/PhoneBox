@@ -332,6 +332,24 @@ class AgentLink(private val context: Context) {
     /** An open stream: its [route], the [reply] and which computer answered ([computer]: the certificate it was pinned to). */
     class Stream(val route: Route, val reply: Reply, val computer: String)
 
+    @Volatile private var wifiPanelStream: java.io.Closeable? = null
+    @Volatile private var lastUsbAnswer = 0L
+
+    /** USB just answered but not this time, and Wi-Fi leads to another computer: its data must not mix into the panel. */
+    private fun holdForUsb(): Boolean {
+        val pin = UsbKey.pin(context) ?: return false
+        return mustHoldForUsb(pin, activePc()?.id, android.os.SystemClock.elapsedRealtime(), lastUsbAnswer)
+    }
+
+    /** USB answers: a panel stream still open over Wi-Fi to another computer ends now and reconnects over USB. */
+    private fun usbAnswered() {
+        lastUsbAnswer = android.os.SystemClock.elapsedRealtime()
+        val old = wifiPanelStream ?: return
+        if (activePc()?.id == UsbKey.pin(context)) return
+        wifiPanelStream = null
+        try { background.execute { try { old.close() } catch (_: Exception) {} } } catch (_: java.util.concurrent.RejectedExecutionException) {}
+    }
+
     /**
      * Opens a long-lived GET (the live stream) over the best route; null when the PC is unreachable. [readTimeoutMs]: how
      * long a silent stream may stay open before the read gives up (the panel's stream sends every second). [resumeFor]: the
@@ -347,16 +365,20 @@ class AgentLink(private val context: Context) {
                 val attempt = Stream(Route.USB, reply, pin)
                 if (reply.code == 200 || path != "/api/bridge/stream" || wifiPc == null || wifiPc.id == pin) {
                     route = Route.USB
+                    if (reply.code == 200) lastUsbAnswer = android.os.SystemClock.elapsedRealtime()
+                    if (path == "/api/stream") wifiPanelStream = null
                     return attempt
                 }
                 usbRefusal = attempt
             }
         }
+        if (path == "/api/stream" && holdForUsb()) return null
         if (wifiPc != null) {
             val reply = wifi("GET", path, readTimeoutMs, null, null, target = wifiPc, headers = resume(wifiPc.id))
             if (reply != null) {
                 usbRefusal?.reply?.body?.close()
                 route = Route.WIFI
+                if (path == "/api/stream") wifiPanelStream = reply.body
                 return Stream(Route.WIFI, reply, wifiPc.id)
             }
         }
@@ -399,10 +421,11 @@ class AgentLink(private val context: Context) {
         // the panel's deadline, so USB gets that deadline minus the usual 4 s (never less than 4 s itself)
         usb(method, pathAndQuery, usbReadTimeout(readTimeoutMs), body, contentType)?.let {
             route = Route.USB
+            usbAnswered()
             maybePair()
             return it
         }
-        wifi(method, pathAndQuery, readTimeoutMs, body, contentType)?.let {
+        if (!holdForUsb()) wifi(method, pathAndQuery, readTimeoutMs, body, contentType)?.let {
             route = Route.WIFI
             maybeRefreshMacs()
             return it
@@ -975,6 +998,11 @@ class AgentLink(private val context: Context) {
 
         /** The pairing lock of every AgentLink (see [pcsLock]). */
         private val PAIRING_LOCK = Any()
+
+        /** How long after USB's last answer Wi-Fi to a different computer stays unused. */
+        private const val USB_HOLD_MS = 6_000L
+        internal fun mustHoldForUsb(usbPin: String, wifiId: String?, now: Long, lastUsbAnswer: Long): Boolean =
+            wifiId != null && wifiId != usbPin && lastUsbAnswer > 0 && now - lastUsbAnswer < USB_HOLD_MS
         private var search: Pair<String, java.util.concurrent.FutureTask<String?>>? = null
         private val backOff = SearchBackOff()
 
