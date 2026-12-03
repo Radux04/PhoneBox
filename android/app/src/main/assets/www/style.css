@@ -530,26 +530,88 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 @container (max-width: 250px) { .w-media .vol-val { display: none; } }
 @container (max-width: 224px) { .w-media .vol { display: none; } }
 @container (min-height: 230px) and (min-width: 420px) { .w-media .ic.play { width: 62px; height: 62px; } .w-media .ic { width: 52px; height: 52px; } }
-/* the macOS theme, where there is room: the transport buttons in the middle and the volume upright at the side, filled
-   from the bottom like the iPhone's; basic.js drags it, the slider itself stays for the keyboard and screen readers */
+/* the buttons' size, an option of the widget */
+.w-media.ctl-sized [data-media] { width: calc(44px * var(--ctl)); height: calc(44px * var(--ctl)); }
+.w-media.ctl-sized [data-media] svg { width: calc(24px * var(--ctl)); height: calc(24px * var(--ctl)); }
+.w-media.ctl-sized .ic.play { width: calc(50px * var(--ctl)); height: calc(50px * var(--ctl)); }
+.w-media.ctl-sized .ic.play svg { width: calc(26px * var(--ctl)); height: calc(26px * var(--ctl)); }
+@container (min-height: 230px) and (min-width: 420px) {
+  .w-media.ctl-sized [data-media] { width: calc(52px * var(--ctl)); height: calc(52px * var(--ctl)); }
+  .w-media.ctl-sized .ic.play { width: calc(62px * var(--ctl)); height: calc(62px * var(--ctl)); }
+}
+/* the macOS theme in the iOS app, where there is room: the transport buttons in the middle and the volume upright beside the cover, above the
+   progress bar, filled from the bottom like the iPhone's; basic.js drags it, the slider itself stays for the keyboard and screen readers */
 @container (min-height: 170px) and (min-width: 280px) {
-  body[data-theme="macos"] .w-media :is(.m-top, .m-progress, .m-controls) { margin-right: 66px; }
-  body[data-theme="macos"] .w-media .m-controls { justify-content: center; gap: clamp(4px, 4cqw, 28px); }
-  body[data-theme="macos"] .w-media.media-centered .m-progress { align-self: stretch; width: auto; }
-  body[data-theme="macos"] .w-media .m-swap { inset-inline-end: 76px; }
-  body[data-theme="macos"] .w-media .vol {
-    position: absolute; top: 16px; bottom: 16px; right: 16px; width: 50px; margin: 0; border-radius: 18px; overflow: hidden; touch-action: none; cursor: ns-resize;
+  body.apple[data-theme="macos"] .w-media .m-top { margin-right: 48px; }
+  body.apple[data-theme="macos"] .w-media .m-controls { justify-content: center; gap: clamp(4px, 4cqw, 28px); }
+  body.apple[data-theme="macos"] .w-media.media-centered .m-progress { align-self: stretch; width: auto; }
+  body.apple[data-theme="macos"] .w-media .m-swap { inset-inline-end: 60px; }
+  body.apple[data-theme="macos"] .w-media .vol {
+    /* the bottom: the card's padding, the buttons (--m-play) and the progress bar with its times */
+    position: absolute; top: clamp(8px, 4cqh, 16px); bottom: calc(clamp(8px, 4cqh, 16px) + var(--m-play, 50px) * var(--ctl, 1) + 46px); max-height: 180px; margin: auto 0 0; right: 16px; width: 34px; border-radius: 13px; overflow: hidden; touch-action: none; cursor: ns-resize;
     display: flex; align-items: flex-end; justify-content: center;
     background: linear-gradient(to top, rgba(255, 255, 255, .92) var(--p, 50%), rgba(255, 255, 255, .12) var(--p, 50%)); box-shadow: var(--rim);
   }
-  body[data-theme="macos"] .w-media .vol:focus-within { outline: 2px solid var(--accent, #fff); }
-  body[data-theme="macos"] .w-media .vol.held { outline: 0; }
-  body[data-theme="macos"] .w-media .volr { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
-  body[data-theme="macos"] .w-media .vol-val { display: none; }
-  body[data-theme="macos"] .w-media .mute { position: relative; width: 50px; height: 50px; background: none; mix-blend-mode: difference; }
-  body[data-theme="macos"] .w-media.muted-on .i-mute { color: inherit; }
-  body[data-theme="macos"] .w-media.muted-on .vol { --p: 0% !important; }
-  body[data-theme="macos"] .w-media.volume-unavailable .vol { opacity: .35; pointer-events: none; }
+  body.apple[data-theme="macos"] .w-media .vol:focus-within { outline: 2px solid var(--accent, #fff); }
+  body.apple[data-theme="macos"] .w-media .vol.held { outline: 0; }
+  body.apple[data-theme="macos"] .w-media .volr { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  body.apple[data-theme="macos"] .w-media .vol-val { display: none; }
+  body.apple[data-theme="macos"] .w-media .mute { position: relative; width: 34px; height: 34px; background: none; mix-blend-mode: difference; }
+  body.apple[data-theme="macos"] .w-media.muted-on .i-mute { color: inherit; }
+  body.apple[data-theme="macos"] .w-media.muted-on .vol { --p: 0% !important; }
+  body.apple[data-theme="macos"] .w-media.volume-unavailable .vol { opacity: .35; pointer-events: none; }
+}
+@container (min-height: 230px) and (min-width: 420px) { body.apple[data-theme="macos"] .w-media .vol { --m-play: 62px; } }
+
+/* its buttons, like Apple's Music: bare glyphs, a disc that flashes under the finger, play and pause that
+   change into each other, skip arrows that run on, and a cover that steps back while paused */
+.w-media .ap { display: none; }
+body.apple[data-theme="macos"] .w-media .ic > svg { display: none; }
+body.apple[data-theme="macos"] .w-media .ap { display: block; grid-area: 1 / 1; }
+body.apple[data-theme="macos"] .w-media :is(.ap-play, .ap-pause, .ap-vol, .ap-skip i) { background: currentColor; -webkit-mask: var(--sym) center / contain no-repeat; mask: var(--sym) center / contain no-repeat; }
+body.apple[data-theme="macos"] .w-media .ap-play, body.apple[data-theme="macos"] .w-media .ap-skip i { --sym: var(--sym-play); }
+body.apple[data-theme="macos"] .w-media .ap-pause { --sym: var(--sym-pause); }
+body.apple[data-theme="macos"] .w-media .ic { position: relative; background: none; box-shadow: none; color: var(--text); transition: none; }
+body.apple[data-theme="macos"] .w-media .ic:active { transform: none; background: none; }
+body.apple[data-theme="macos"] .w-media [data-media]::before {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; background: rgba(255, 255, 255, .18);
+  opacity: 0; transform: scale(.75); transition: opacity .45s ease-out, transform .45s ease-out;
+}
+body.apple[data-theme="macos"] .w-media [data-media]:active::before { opacity: 1; transform: scale(1); transition-duration: .08s; }
+body.apple[data-theme="macos"] .w-media [data-media] .ap { transition: transform .4s cubic-bezier(.3, 1.7, .5, 1), opacity .22s, filter .22s; }
+body.apple[data-theme="macos"] .w-media [data-media]:active .ap { transform: scale(.8); transition-duration: .1s; }
+body.apple[data-theme="macos"] .w-media .ic.play .ap { width: calc(36px * var(--ctl, 1)); height: calc(36px * var(--ctl, 1)); }
+body.apple[data-theme="macos"] .w-media:not(.playing) .ap-pause, body.apple[data-theme="macos"] .w-media.playing .ap-play { opacity: 0; transform: scale(.35) !important; filter: blur(4px); }
+/* three of the play triangle: two show, the third comes in while a skip runs */
+body.apple[data-theme="macos"] .w-media .ap-skip { position: relative; width: 38px; height: 24px; zoom: var(--ctl, 1); }
+body.apple[data-theme="macos"] .w-media [data-media="prev"] .ap-skip { rotate: 180deg; }
+body.apple[data-theme="macos"] .w-media .ap-skip i { position: absolute; top: 0; left: 0; width: 20px; height: 24px; }
+body.apple[data-theme="macos"] .w-media .ap-skip .c { left: 18px; }
+body.apple[data-theme="macos"] .w-media .ap-skip .a { opacity: 0; }
+body.apple[data-theme="macos"] .w-media .go .ap-skip .a { animation: ap-in .42s cubic-bezier(.25, 1.2, .4, 1); }
+body.apple[data-theme="macos"] .w-media .go .ap-skip .b { animation: ap-run .42s cubic-bezier(.25, 1.2, .4, 1); }
+body.apple[data-theme="macos"] .w-media .go .ap-skip .c { animation: ap-out .42s ease-out; }
+@keyframes ap-in { from { opacity: 0; transform: translateX(-8px) scale(.2); } to { opacity: 1; transform: none; } }
+@keyframes ap-run { from { transform: none; } to { transform: translateX(18px); } }
+@keyframes ap-out { from { opacity: 1; transform: none; } 70%, to { opacity: 0; transform: translateX(8px) scale(.2); } }
+body.apple[data-theme="macos"] .w-media .ap-vol { --sym: var(--sym-vol3); width: 24px; height: 18px; -webkit-mask-position: left center; mask-position: left center; }
+body.apple[data-theme="macos"] .w-media .vol[data-level="0"] .ap-vol { --sym: var(--sym-vol0); }
+body.apple[data-theme="macos"] .w-media .vol[data-level="1"] .ap-vol { --sym: var(--sym-vol1); }
+body.apple[data-theme="macos"] .w-media .vol[data-level="2"] .ap-vol { --sym: var(--sym-vol2); }
+body.apple[data-theme="macos"] .w-media.muted-on .vol .ap-vol { --sym: var(--sym-mute) !important; }
+body.apple[data-theme="macos"] .w-media .vol { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+body.apple[data-theme="macos"] .w-media .vol.held { transform: scale(1.06, 1.03); }
+/* the progress bar: no knob, thicker while it is held */
+body.apple[data-theme="macos"] .w-media .bar::before, body.apple[data-theme="macos"] .w-media .fill { height: 6px; border-radius: 6px; transition: height .25s ease-out; }
+body.apple[data-theme="macos"] .w-media .fill { opacity: .85; }
+body.apple[data-theme="macos"] .w-media .fill::after { display: none; }
+body.apple[data-theme="macos"] .w-media .bar.scrubbing::before, body.apple[data-theme="macos"] .w-media .bar.scrubbing .fill, body.apple[data-theme="macos"] .w-media .bar:focus-visible .fill { height: 12px; opacity: 1; }
+body.apple[data-theme="macos"] .w-media .art.on + .art-ph { opacity: 0; }
+body.apple[data-theme="macos"] .w-media .art-wrap { transition: transform .5s cubic-bezier(.3, 1.5, .5, 1), box-shadow .5s; }
+body.apple[data-theme="macos"] .w-media:not(.playing) .art-wrap { transform: scale(.86); box-shadow: 0 3px 10px rgba(0, 0, 0, .35); }
+@media (prefers-reduced-motion: reduce) {
+  body.apple[data-theme="macos"] .w-media :is(.art-wrap, .vol, .bar, .fill, .ap, [data-media]) { transition: none !important; }
+  body.apple[data-theme="macos"] .w-media .go .ap-skip i { animation: none !important; }
 }
 
 /* Preserve physical transport order and isolate measurements from surrounding RTL labels. */

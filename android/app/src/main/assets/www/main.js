@@ -73,6 +73,11 @@ export const PREVIEW = new URLSearchParams(location.search).has('preview') && wi
 
 // The iPad app has no toolbar: its options button floats over a strip at the top, where the page dots then go too.
 if (window.__phoneboxTopStrip || (PREVIEW && new URLSearchParams(location.search).has('topstrip'))) document.body.classList.add('top-strip');
+// Apple's own symbols, drawn by the system the panel runs on (the iOS app; the Mac editor's iPad preview): never shipped here.
+if (window.__phoneboxSymbols && (!PREVIEW || document.body.classList.contains('top-strip'))) {
+  for (const [name, png] of Object.entries(window.__phoneboxSymbols)) document.body.style.setProperty('--sym-' + name, `url(data:image/png;base64,${png})`);
+  document.body.classList.add('apple');
+}
 
 /** Used until the agent has sent its settings once (first start without a connection). */
 export const FALLBACK_PAGES = [{
@@ -1099,6 +1104,7 @@ export function averageColor(img) {
 export const setAmbient = (rgb) => document.documentElement.style.setProperty('--ambient', (artTint && rgb) || DEFAULT_AMBIENT);
 
 /** The empty media card. A function, not a constant: its texts are translated when the widget is built. */
+// the .ap icons show Apple's symbols in the iOS app's macOS theme (style.css); elsewhere they stay hidden
 export const mediaHtml = () => `
   <button class="m-swap" hidden aria-label="${t('w.mediaSwitch')}" title="${t('w.mediaSwitch')}" data-i18n-aria="w.mediaSwitch" data-i18n-title="w.mediaSwitch"><svg class="sw-pc" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zm5 13h8v2H8z"/></svg><svg class="sw-ph" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm4 17a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg></button>
   <div class="m-top">
@@ -1107,14 +1113,16 @@ export const mediaHtml = () => `
   </div>
   <div class="m-progress"><div class="bar" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0"><div class="fill"></div><div class="scrub-tip" aria-hidden="true">0:00</div></div><div class="times"><span class="m-pos">0:00</span><span class="m-dur">0:00</span></div></div>
   <div class="m-controls">
-    <button class="ic" data-media="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+    <button class="ic" data-media="prev" aria-label="Previous"><i class="ap ap-skip"><i class="a"></i><i class="b"></i><i class="c"></i></i><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
     <button class="ic play" data-media="playpause" aria-label="Play/Pause">
+      <i class="ap ap-play"></i><i class="ap ap-pause"></i>
       <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
       <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
     </button>
-    <button class="ic" data-media="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+    <button class="ic" data-media="next" aria-label="Next"><i class="ap ap-skip"><i class="a"></i><i class="b"></i><i class="c"></i></i><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
     <div class="vol">
       <button class="ic sm mute" aria-label="Mute">
+        <i class="ap ap-vol"></i>
         <svg class="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
         <svg class="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12.6 3 2.2-2.2-1.4-1.4-2.2 2.2-2.2-2.2-1.4 1.4 2.2 2.2-2.2 2.2 1.4 1.4 2.2-2.2 2.2 2.2 1.4-1.4z"/></svg>
       </button>

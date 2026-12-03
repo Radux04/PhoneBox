@@ -112,6 +112,8 @@ W.media = {
   create(box, { o }) {
     box.innerHTML = mediaHtml();
     box.classList.toggle('media-centered', o.align === 'center');
+    const ctl = Math.min(200, Math.max(50, Number(o.iconSize) || 100)) / 100;
+    if (ctl !== 1) { box.classList.add('ctl-sized'); box.style.setProperty('--ctl', String(ctl)); }
     const q = (s) => box.querySelector(s);
     const img = q('.art'), vol = q('.volr');
     const sourceIcon = q('.m-source-icon');
@@ -131,6 +133,7 @@ W.media = {
     box.querySelectorAll('[data-media]').forEach((btn) => btn.addEventListener('click', async () => {
       haptic();
       const action = btn.dataset.media;
+      if (action !== 'playpause') { btn.classList.remove('go'); void btn.offsetWidth; btn.classList.add('go'); } // restarts the skip animation
       if (action === 'playpause' && media) {
         media.posMs = mediaPosMs(media);
         media.playing = !media.playing; // optimistic update
@@ -211,7 +214,7 @@ W.media = {
       seekTimer = setTimeout(() => endScrub(true), 350); // a run of key presses seeks once
     });
     const side = q('.vol');
-    const paintVol = (v) => { vol.style.setProperty('--p', v + '%'); side.style.setProperty('--p', v + '%'); q('.vol-val').textContent = v; };
+    const paintVol = (v) => { vol.style.setProperty('--p', v + '%'); side.style.setProperty('--p', v + '%'); side.dataset.level = Math.ceil(v / 34); q('.vol-val').textContent = v; };
     const cancelVolumeDrag = () => {
       clearTimeout(volTimer);
       clearTimeout(volumeRelease);

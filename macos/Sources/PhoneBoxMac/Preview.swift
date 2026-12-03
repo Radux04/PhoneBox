@@ -40,6 +40,7 @@ struct PanelPreview: NSViewRepresentable {
             let c = WKWebViewConfiguration()
             c.setURLSchemeHandler(self, forURLScheme: "phonebox")
             c.websiteDataStore = .nonPersistent()
+            c.userContentController.addUserScript(WKUserScript(source: "window.__phoneboxSymbols = \(Self.symbolsJSON());", injectionTime: .atDocumentStart, forMainFrameOnly: false))
             let w = Web(frame: .zero, configuration: c)
             w.navigationDelegate = self
             w.underPageBackgroundColor = .black
@@ -61,6 +62,18 @@ struct PanelPreview: NSViewRepresentable {
         addEventListener('message', (e) => { if (e.source === f.contentWindow && e.data?.type === 'phonebox-preview-ready') { ready = true; post(); } });
         </script>
         """
+
+        /// The same symbols the iOS app gives its panel (PanelView.swift); the panel uses them for the iPad only.
+        private static func symbolsJSON() -> String {
+            let names = ["play": "play.fill", "pause": "pause.fill", "vol0": "speaker.fill", "vol1": "speaker.wave.1.fill",
+                         "vol2": "speaker.wave.2.fill", "vol3": "speaker.wave.3.fill", "mute": "speaker.slash.fill"]
+            let symbols = names.compactMapValues { name -> String? in
+                let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 96, weight: .regular))
+                return image?.tiffRepresentation.flatMap { NSBitmapImageRep(data: $0)?.representation(using: .png, properties: [:]) }?.base64EncodedString()
+            }
+            guard symbols.count == names.count, let json = try? JSONSerialization.data(withJSONObject: symbols) else { return "null" }
+            return String(decoding: json, as: UTF8.self)
+        }
 
         func show(_ pages: [[String: Any]], _ pageId: String?, _ screen: Screen) {
             guard let config = Config.json() else { return }
