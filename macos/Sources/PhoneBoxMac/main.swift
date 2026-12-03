@@ -5,6 +5,11 @@ if CommandLine.arguments.contains("--hook") { HookSocket.client() }
 else if CommandLine.arguments.contains("--self-test") { selfTest() } else { PhoneBoxMac.main() }
 
 func selfTest() {
+    let watch = ScreenWatch()
+    watch.set(.saver, true); watch.set(.displays, true); watch.set(.saver, false)
+    precondition(ScreenWatch.off) // the displays still sleep
+    watch.set(.displays, false)
+    precondition(!ScreenWatch.off)
     let signer = Curve25519.Signing.PrivateKey(), pack = Data("zip".utf8)
     let pub = signer.publicKey.rawRepresentation.base64EncodedString()
     let sig = Data(try! signer.signature(for: Updater.message(pack, "1.2.0")).base64EncodedString().utf8)

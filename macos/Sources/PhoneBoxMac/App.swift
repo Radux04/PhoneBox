@@ -12,6 +12,7 @@ final class Agent: NSObject, NSApplicationDelegate, ObservableObject {
     private lazy var server = Server(stats: stats)
     private var usb: UsbLink?
     private var signals: [DispatchSourceSignal] = []
+    private let screen = ScreenWatch()
     let updater = Updater()
     @Published var updateStatus = ""
 
@@ -25,6 +26,7 @@ final class Agent: NSObject, NSApplicationDelegate, ObservableObject {
         }
         updater.onStatus = { [weak self] text in self?.updateStatus = text; if !text.isEmpty { NSLog("PhoneBox: %@", text) } }
         updater.start()
+        screen.start()
         do {
             try Config.prepare()
             try HookSocket.serve(server.approvals)

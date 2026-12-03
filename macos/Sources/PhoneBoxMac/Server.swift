@@ -255,7 +255,7 @@ final class Server {
     private func state(events: [[String: Any]] = []) -> [String: Any] {
         ["ts": Int(Date().timeIntervalSince1970 * 1000), "host": host, "os": "macos", "cfgVersion": Config.version, "pushVersion": push.version,
          "evSeq": push.seq, "events": events, "pc": stats.current ?? NSNull(), "media": media.snapshot(wanted: false) ?? NSNull(),
-         "audio": Audio.snapshot() ?? NSNull(), "rules": [Any](), "toggles": [String: Any](), "cycles": [String: Any]()]
+         "audio": Audio.snapshot() ?? NSNull(), "screenOff": ScreenWatch.off && UserDefaults.standard.bool(forKey: "followScreen"), "rules": [Any](), "toggles": [String: Any](), "cycles": [String: Any]()]
     }
 
     private static func encode(_ body: Any) -> Data { JSONSerialization.isValidJSONObject(body) ? (try? JSONSerialization.data(withJSONObject: body)) ?? Data("{}".utf8) : Data("{}".utf8) }
