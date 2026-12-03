@@ -100,19 +100,30 @@ class AgentLink(private val context: Context) {
         edit.apply()
     }
 
-    internal fun activePc(): Pc? = pcs.firstOrNull { it.id == activeId } ?: pcs.firstOrNull()
+    /** The computer chosen on the panel: no other is used, over USB or Wi-Fi, until another is chosen. Read from the store: every AgentLink sees a change. */
+    private var fixedId: String?
+        get() = prefs.getString("fixed", null)
+        set(value) = prefs.edit().putString("fixed", value).apply()
+    private fun usbAllowed(): Boolean = mayUseUsb(UsbKey.pin(context), fixedId)
+
+    internal fun activePc(): Pc? {
+        val fixed = fixedId
+        return if (fixed != null) pcs.firstOrNull { it.id == fixed } else pcs.firstOrNull { it.id == activeId } ?: pcs.firstOrNull()
+    }
     internal fun getPinnedFactory(pin: String): SSLSocketFactory = pinnedFactory(pin)
 
-    /** The paired computers for the panel: [{"id", "name", "active"}]. */
+    /** The paired computers for the panel: [{"id", "name", "active", "fixed"}]. */
     fun pcsJson(): String {
         val active = activePc()?.id
-        return JSONArray().apply { pcs.forEach { put(JSONObject().put("id", it.id).put("name", it.name).put("active", it.id == active)) } }.toString()
+        val fixed = fixedId
+        return JSONArray().apply { pcs.forEach { put(JSONObject().put("id", it.id).put("name", it.name).put("active", it.id == active).put("fixed", it.id == fixed)) } }.toString()
     }
 
-    /** Makes another paired computer the one used over Wi-Fi. */
+    /** Makes a paired computer the only one used, until another is chosen. */
     fun select(id: String): Boolean = synchronized(pcsLock) {
         if (pcs.none { it.id == id }) return false
         savePcs(pcs, id)
+        fixedId = id
         factory = null
         preferredHost = 0
         trackpadSocket.close()
@@ -121,6 +132,7 @@ class AgentLink(private val context: Context) {
 
     fun forget(id: String) = synchronized(pcsLock) {
         val rest = pcs.filter { it.id != id }
+        if (fixedId == id) fixedId = null
         savePcs(rest, if (activeId == id) rest.firstOrNull()?.id else activeId)
         // also when this instance's list no longer had it (another instance forgot it first)
         prefs.edit().remove(manualKey(id)).remove(foundKey(id)).apply()
@@ -337,6 +349,7 @@ class AgentLink(private val context: Context) {
 
     /** USB just answered but not this time, and Wi-Fi leads to another computer: its data must not mix into the panel. */
     private fun holdForUsb(): Boolean {
+        if (!usbAllowed()) return false
         val pin = UsbKey.pin(context) ?: return false
         return mustHoldForUsb(pin, activePc()?.id, android.os.SystemClock.elapsedRealtime(), lastUsbAnswer)
     }
@@ -428,8 +441,11 @@ class AgentLink(private val context: Context) {
         if (!holdForUsb()) wifi(method, pathAndQuery, readTimeoutMs, body, contentType)?.let {
             route = Route.WIFI
             maybeRefreshMacs()
+            // a computer plugged in while another is chosen is still added to the list, so it can be chosen
+            if (!usbAllowed()) maybePair()
             return it
         }
+        if (!usbAllowed()) maybePair()
         route = Route.NONE
         return Reply(503, "application/json", ByteArrayInputStream("""{"error":"offline"}""".toByteArray()))
     }
@@ -523,7 +539,7 @@ class AgentLink(private val context: Context) {
 
     private fun usb(method: String, pathAndQuery: String, readTimeout: Int, body: ByteArray?, contentType: String?,
                     headers: Map<String, String> = emptyMap(), pin: String? = UsbKey.pin(context)): Reply? = try {
-        if (pin == null || !usbWorthTrying(pin)) null
+        if (pin == null || !usbAllowed() || !usbWorthTrying(pin)) null
         else {
             val c = usbConnection(pathAndQuery, pin)
             c.connectTimeout = 400 // refused instantly when no adb reverse tunnel exists
@@ -813,7 +829,10 @@ class AgentLink(private val context: Context) {
                     // an older agent sends no list: keep the MACs already stored instead of forgetting them
                     val pc = Pc(fingerprint, name, (0 until hosts.length()).map { hosts.getString(it) }, j.getInt("port"), j.getString("token"),
                         reportedMacs ?: pcs.firstOrNull { it.id == fingerprint }?.macs ?: emptyList())
-                    savePcs(pcs.filter { it.id != pc.id && !(name.isNotEmpty() && it.name == name) } + pc, pc.id)
+                    // the chosen computer stays chosen, also when it has a new certificate (its entry is replaced by name)
+                    val fixed = fixedId
+                    if (fixed != null && fixed != pc.id && name.isNotEmpty() && pcs.any { it.id == fixed && it.name == name }) fixedId = pc.id
+                    savePcs(pcs.filter { it.id != pc.id && !(name.isNotEmpty() && it.name == name) } + pc, fixedId ?: pc.id)
                 }
             }
         } else if (name.isNotEmpty()) {
@@ -959,6 +978,7 @@ class AgentLink(private val context: Context) {
                     val pc = Pc(id, link.pc, hosts, j.optInt("port", link.port), j.getString("token"),
                         reportedMacs ?: pcs.firstOrNull { it.id == id }?.macs ?: emptyList())
                     savePcs(pcs.filter { it.id != pc.id } + pc, pc.id)
+                    if (fixedId != null) fixedId = pc.id // scanning its QR code chooses it
                     factory = null
                     preferredHost = 0
                 }
@@ -998,6 +1018,9 @@ class AgentLink(private val context: Context) {
 
         /** The pairing lock of every AgentLink (see [pcsLock]). */
         private val PAIRING_LOCK = Any()
+
+        /** With a chosen computer ([fixed]) the cable counts only when it leads to that one. */
+        internal fun mayUseUsb(usbPin: String?, fixed: String?): Boolean = fixed == null || fixed == usbPin
 
         /** How long after USB's last answer Wi-Fi to a different computer stays unused. */
         private const val USB_HOLD_MS = 6_000L

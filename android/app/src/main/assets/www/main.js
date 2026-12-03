@@ -2531,10 +2531,10 @@ export function openOverview() {
   const oc = $('ovConn');
   oc.hidden = PREVIEW || !bridge?.connectionSettings;
   oc.replaceChildren(icon('wifi', 'm'), t('status.wiFi'));
-  // several paired computers: switch between them here (a USB cable always wins)
+  // several paired computers: the one chosen here stays until another is chosen, also when a USB cable leads elsewhere
   const pcs = pairedPcs();
-  $('ovPcs').replaceChildren(...(pcs.length > 1 ? pcs.map((pc) => {
-    const b = h('button', 'ov-pc' + (pc.active ? ' on' : ''), icon('monitor', 'm'), pc.name || t('panel.computer'));
+  $('ovPcs').replaceChildren(...(pcs.length > 1 || pcs.some((pc) => !pc.active) ? pcs.map((pc) => {
+    const b = h('button', 'ov-pc' + (pc.active ? ' on' : ''), icon('monitor', 'm'), (pc.name || t('panel.computer')) + (pc.fixed ? ' 📌' : ''));
     b.addEventListener('click', (e) => { e.stopPropagation(); switchPc(pc); });
     return b;
   }) : []));
@@ -2547,9 +2547,9 @@ window.openOverview = openOverview;
 export function pairedPcs() {
   try { return bridge?.pcs ? JSON.parse(bridge.pcs()) : []; } catch (_) { return []; }
 }
-/** Makes another paired computer the one used over Wi-Fi; the app then reloads the panel from it. */
+/** Makes a paired computer the only one used (also the active one, to keep it); the app then reloads the panel from it. */
 export function switchPc(pc) {
-  if (!pc || pc.active || !bridge?.selectPc) return;
+  if (!pc || (pc.active && pc.fixed !== false) || !bridge?.selectPc) return;
   haptic(); toast(t('panel.switchingPc', { name: pc.name || t('panel.otherComputer') }));
   setTimeout(() => bridge.selectPc(pc.id), 300);
 }
