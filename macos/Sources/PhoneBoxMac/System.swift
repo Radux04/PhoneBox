@@ -1,0 +1,321 @@
+import AppKit
+import ImageIO
+import CoreAudio
+import AudioToolbox
+
+/// Volume and mute of the default output (CoreAudio, no helper process).
+enum Audio {
+    private static func output() -> AudioDeviceID? {
+        var id = AudioDeviceID(0), size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        var a = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+        return AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &a, 0, nil, &size, &id) == noErr && id != 0 ? id : nil
+    }
+    private static func address(_ selector: AudioObjectPropertySelector) -> AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(mSelector: selector, mScope: kAudioDevicePropertyScopeOutput, mElement: kAudioObjectPropertyElementMain)
+    }
+    private static func get<T>(_ id: AudioDeviceID, _ selector: AudioObjectPropertySelector, _ initial: T) -> T? {
+        var value = initial, size = UInt32(MemoryLayout<T>.size), a = address(selector)
+        return AudioObjectGetPropertyData(id, &a, 0, nil, &size, &value) == noErr ? value : nil
+    }
+    private static func set<T>(_ id: AudioDeviceID, _ selector: AudioObjectPropertySelector, _ value: T) -> Bool {
+        var value = value, a = address(selector)
+        var settable: DarwinBoolean = false
+        guard AudioObjectIsPropertySettable(id, &a, &settable) == noErr, settable.boolValue else { return false }
+        return AudioObjectSetPropertyData(id, &a, 0, nil, UInt32(MemoryLayout<T>.size), &value) == noErr
+    }
+    private static let volume = kAudioHardwareServiceDeviceProperty_VirtualMainVolume
+
+    static func snapshot() -> [String: Any]? {
+        guard let id = output() else { return nil }
+        let level = get(id, volume, Float32(0))
+        return ["volume": Int(((level ?? 0) * 100).rounded()), "muted": get(id, kAudioDevicePropertyMute, UInt32(0)) == 1, "canControl": level != nil]
+    }
+    static func set(level: Int) -> Bool { output().map { set($0, volume, Float32(min(100, max(0, level))) / 100) } ?? false }
+    static func step(_ delta: Int) -> Bool { snapshot().map { set(level: ($0["volume"] as? Int ?? 0) + delta) } ?? false }
+    static func toggleMute() -> Bool {
+        guard let id = output(), let muted = get(id, kAudioDevicePropertyMute, UInt32(0)) else { return false }
+        return set(id, kAudioDevicePropertyMute, UInt32(muted == 1 ? 0 : 1))
+    }
+}
+
+/// Now playing from Spotify or Music over AppleScript, only while one runs and a panel asks. macOS closed the system-wide
+/// now-playing API to other apps. NSAppleScript runs on the main thread; every call has a 2 s limit.
+final class Media {
+    private let lock = NSLock()
+    private var shown: (data: [String: Any], at: Date)?
+    private var asked = Date.distantPast
+    private var reading = false
+    // the id starts at the clock: a restarted agent must not reuse the id of a cover the panel still shows
+    private var art: (id: Int, key: String, jpeg: Data?) = (Int(Date().timeIntervalSince1970), "", nil)
+    private var artTries = 0
+
+    var artwork: Data? { lock.lock(); defer { lock.unlock() }; return art.jpeg }
+
+    /// The track's cover as a small JPEG. Music hands it over locally; Spotify only gives an address on its image host.
+    private func loadArt(_ m: [String: Any]) {
+        let app = m["app"] as? String ?? "", key = [app, m["title"], m["artist"], m["album"]].map { "\($0 ?? "")" }.joined(separator: "\n")
+        lock.lock()
+        let same = key == art.key
+        if !same { art = (art.id, key, nil); artTries = 0 }
+        // a streamed track's cover often arrives some seconds after the track itself
+        let wanted = !m.isEmpty && art.jpeg == nil && artTries < 15
+        if wanted { artTries += 1 }
+        lock.unlock()
+        if !wanted { return }
+        func store(_ data: Data?) {
+            guard let data, let jpeg = Self.jpeg(data) else { return }
+            lock.lock(); defer { lock.unlock() }
+            if art.key == key, art.jpeg == nil { art = (art.id + 1, key, jpeg) } // another track may have started
+        }
+        if app == "Music" {
+            var error: NSDictionary?
+            let out = NSAppleScript(source: "with timeout of 2 seconds\ntell application \"Music\" to return data of artwork 1 of current track\nend timeout")?.executeAndReturnError(&error)
+            store(out?.data)
+        } else if let url = Self.script("Spotify", "return artwork url of current track").flatMap(URL.init(string:)), Self.artHost(url) {
+            URLSession.shared.dataTask(with: URLRequest(url: url, timeoutInterval: 5)) { data, _, _ in store(data) }.resume()
+        }
+    }
+    static func artHost(_ url: URL) -> Bool { url.scheme == "https" && url.host == "i.scdn.co" && url.port == nil }
+    private static func jpeg(_ data: Data) -> Data? {
+        guard data.count < 40_000_000, let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 600]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.85])
+    }
+
+    private static func running() -> [(name: String, bundle: String)] {
+        [("Spotify", "com.spotify.client"), ("Music", "com.apple.Music")].filter { !NSRunningApplication.runningApplications(withBundleIdentifier: $0.1).isEmpty }
+    }
+    private static func script(_ app: String, _ body: String) -> String? {
+        var error: NSDictionary?
+        let source = "with timeout of 2 seconds\ntell application \"\(app)\"\n\(body)\nend tell\nend timeout"
+        return NSAppleScript(source: source)?.executeAndReturnError(&error).stringValue
+    }
+
+    /// The last reading; a new one starts when a widget asked for it.
+    func snapshot(wanted: Bool) -> [String: Any]? {
+        lock.lock(); defer { lock.unlock() }
+        if wanted { asked = Date() }
+        if !reading, Date().timeIntervalSince(asked) < 15, Date().timeIntervalSince(shown?.at ?? .distantPast) > 2 {
+            reading = true
+            DispatchQueue.main.async { self.read() }
+        }
+        guard let shown, Date().timeIntervalSince(shown.at) < 20, !shown.data.isEmpty else { return nil }
+        var m = shown.data
+        m["artId"] = art.jpeg == nil ? 0 : art.id
+        m["ageMs"] = Int(Date().timeIntervalSince(shown.at) * 1000)
+        return m
+    }
+
+    private func read() {
+        var best: [String: Any] = [:]
+        for app in Self.running() {
+            // Spotify gives the length in milliseconds, Music in seconds
+            let sep = "(character id 31)"
+            guard let out = Self.script(app.name, "if player state is stopped then return \"\"\nset t to current track\nreturn (name of t) & \(sep) & (artist of t) & \(sep) & (album of t) & \(sep) & (player state as text) & \(sep) & ((player position * 1000) as integer) & \(sep) & (((duration of t) \(app.name == "Music" ? "* 1000" : "* 1")) as integer)") else { continue }
+            guard let m = Self.parse(out, app.name) else { continue }
+            if best.isEmpty || (m["playing"] as? Bool == true && best["playing"] as? Bool != true) { best = m }
+        }
+        lock.lock(); shown = (best, Date()); reading = false; lock.unlock()
+        loadArt(best)
+    }
+
+    static func parse(_ out: String, _ app: String) -> [String: Any]? {
+        let f = out.components(separatedBy: "\u{1f}")
+        guard f.count == 6, !f[0].isEmpty else { return nil }
+        return ["app": app, "title": f[0], "artist": f[1], "album": f[2], "playing": f[3] == "playing", "posMs": Int(f[4]) ?? 0,
+                "durMs": Int(f[5]) ?? 0, "artId": 0, "canSeek": true, "playbackRate": 1.0]
+    }
+
+    func control(_ action: String, ms: Int?, done: @escaping (Bool) -> Void) {
+        let body: String
+        switch action {
+        case "playpause": body = "playpause"
+        case "next": body = "next track"
+        case "prev": body = "previous track"
+        case "seek": guard let ms, ms >= 0 else { return done(false) }; body = "set player position to \(Double(ms) / 1000)"
+        default: return done(false)
+        }
+        DispatchQueue.main.async {
+            let apps = Self.running()
+            self.lock.lock(); let name = self.shown?.data["app"] as? String; self.lock.unlock()
+            guard let app = apps.first(where: { $0.name == name }) ?? apps.first else { return done(false) }
+            var error: NSDictionary?
+            let script = NSAppleScript(source: "with timeout of 2 seconds\ntell application \"\(app.name)\" to \(body)\nend timeout")
+            script?.executeAndReturnError(&error)
+            self.read()
+            done(error == nil)
+        }
+    }
+}
+
+/// The real icon of the app a shortcut opens; builtins and plain commands keep their emoji.
+enum ShortcutIcons {
+    static func app(_ s: [String: Any]) -> URL? {
+        guard let cmd = s["cmd"] as? String else { return nil }
+        if cmd.hasPrefix("https://") || cmd.hasPrefix("http://") { return URL(string: cmd).flatMap { NSWorkspace.shared.urlForApplication(toOpen: $0) } }
+        if cmd == "/usr/bin/open" {
+            let args = s["args"] as? [String] ?? []
+            guard args.count > 1 else { return nil }
+            if args[0] == "-b" { return NSWorkspace.shared.urlForApplication(withBundleIdentifier: args[1]) }
+            return args[0] == "-a" ? find(args[1]) : nil
+        }
+        return cmd.range(of: ".app/").map { URL(fileURLWithPath: String(cmd[..<$0.lowerBound]) + ".app") }.flatMap(existing)
+    }
+    private static func existing(_ url: URL) -> URL? { FileManager.default.fileExists(atPath: url.path) ? url : nil }
+    private static func find(_ name: String) -> URL? {
+        if name.hasPrefix("/") { return existing(URL(fileURLWithPath: name)) }
+        let file = name.hasSuffix(".app") ? name : name + ".app"
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        // shortcut: the usual folders only, use Launch Services if apps elsewhere are needed
+        return ["/Applications", "/System/Applications", "/System/Applications/Utilities", "/Applications/Utilities", "/System/Library/CoreServices", home + "/Applications"]
+            .lazy.compactMap { existing(URL(fileURLWithPath: $0 + "/" + file)) }.first
+    }
+    /// Changes when the app is replaced.
+    static func revision(_ s: [String: Any]) -> Int? {
+        app(s).map { Int(((try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast).timeIntervalSince1970) }
+    }
+    static func png(_ id: String) -> Data? {
+        guard let s = Config.shortcuts().first(where: { $0["id"] as? String == id }), let url = app(s),
+              let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 256, pixelsHigh: 256, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                                         isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        NSWorkspace.shared.icon(forFile: url.path).draw(in: NSRect(x: 0, y: 0, width: 256, height: 256))
+        NSGraphicsContext.restoreGraphicsState()
+        return rep.representation(using: .png, properties: [:])
+    }
+}
+
+/// Runs a shortcut by id. Never through a shell; "args" is a list, so nothing is split or expanded.
+enum Shortcuts {
+    /// nil when it ran. The reason stays short: it goes to the phone and must not carry the command.
+    static func execute(_ id: String) -> String? {
+        guard let s = Config.shortcuts().first(where: { $0["id"] as? String == id }), let cmd = s["cmd"] as? String else { return "unknown shortcut" }
+        let failed = "The shortcut failed."
+        switch cmd {
+        case "builtin:mute": return Audio.toggleMute() ? nil : failed
+        case "builtin:monitor-off": return (try? run("/usr/bin/pmset", ["displaysleepnow"])) == nil ? failed : nil
+        case "builtin:lock":
+            // the only way to lock at once without a permission; private, so it is looked up and may be missing
+            guard let lib = dlopen("/System/Library/PrivateFrameworks/login.framework/login", RTLD_NOW), let f = dlsym(lib, "SACLockScreenImmediate") else { return failed }
+            typealias Lock = @convention(c) () -> Int32
+            return unsafeBitCast(f, to: Lock.self)() == 0 ? nil : failed
+        default: break
+        }
+        if cmd.hasPrefix("builtin:") { return "not supported" }
+        if cmd.hasPrefix("https://") || cmd.hasPrefix("http://") {
+            guard let url = URL(string: cmd) else { return failed }
+            return NSWorkspace.shared.open(url) ? nil : failed
+        }
+        guard cmd.hasPrefix("/") else { return failed }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: cmd)
+        p.arguments = s["args"] as? [String] ?? []
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        p.standardInput = FileHandle.nullDevice
+        do { try p.run(); return nil } catch { return failed }
+    }
+}
+
+/// Processes grouped by name, from ps (at most every 2 s, only while the phone asks).
+final class Processes {
+    struct Row { let pid: Int32, uid: UInt32, cpu: Double, mem: Double, name: String }
+    static let protected: Set<String> = ["kernel_task", "launchd", "WindowServer", "loginwindow", "Dock", "Finder", "SystemUIServer", "coreaudiod",
+                                         "mds", "mds_stores", "cfprefsd", "distnoted", "ControlCenter", "NotificationCenter", "PhoneBoxMac", "adb"]
+    private let lock = NSLock()
+    private var cached: (rows: [Row], at: Date) = ([], .distantPast)
+
+    static func parse(_ out: String, cores: Double) -> [Row] {
+        out.split(separator: "\n").compactMap { line in
+            let f = line.split(separator: " ", maxSplits: 4, omittingEmptySubsequences: true)
+            guard f.count == 5, let pid = Int32(f[0]), let uid = UInt32(f[1]), let cpu = Double(f[2]), let rss = Double(f[3]) else { return nil }
+            return Row(pid: pid, uid: uid, cpu: cpu / cores, mem: rss / 1024, name: (String(f[4]) as NSString).lastPathComponent)
+        }
+    }
+    func rows(fresh: Bool = false) -> [Row] {
+        lock.lock(); defer { lock.unlock() }
+        if fresh || Date().timeIntervalSince(cached.at) > 2 {
+            // ps prints decimals with the locale's comma otherwise
+            let out = (try? run("/usr/bin/env", ["LC_ALL=C", "/bin/ps", "-axo", "pid=,uid=,pcpu=,rss=,comm="])) ?? ""
+            cached = (Self.parse(out, cores: Double(ProcessInfo.processInfo.activeProcessorCount)), Date())
+        }
+        return cached.rows
+    }
+    static func locked(_ r: Row) -> Bool { r.uid != getuid() || r.pid == getpid() || protected.contains(r.name) }
+
+    func groups(top: Int) -> [String: Any] {
+        let all = rows()
+        let groups = Dictionary(grouping: all, by: \.name).map { name, list -> [String: Any] in
+            ["name": name, "title": name, "count": list.count, "cpu": (list.reduce(0) { $0 + $1.cpu } * 10).rounded() / 10,
+             "memMb": list.reduce(0) { $0 + $1.mem }.rounded(), "locked": list.contains(where: Self.locked), "hasIcon": false]
+        }.sorted { ($0["cpu"] as! Double, $0["memMb"] as! Double) > ($1["cpu"] as! Double, $1["memMb"] as! Double) }
+        return ["total": all.count, "groupCount": groups.count, "groups": Array(groups.prefix(min(200, max(1, top))))]
+    }
+    func detail(_ name: String) -> [String: Any] {
+        let list = rows().filter { $0.name == name }
+        return ["name": name, "title": name, "locked": list.contains(where: Self.locked),
+                "instances": list.map { ["pid": Int($0.pid), "cpu": ($0.cpu * 10).rounded() / 10, "memMb": $0.mem.rounded(), "locked": Self.locked($0)] as [String: Any] }]
+    }
+    /// SIGTERM, so the app can save. Looked up afresh: a pid may have been reused since the list was shown.
+    func end(name: String?, pid: Int32?) -> [String: Any] {
+        let list = rows(fresh: true).filter { pid != nil ? $0.pid == pid : $0.name == name }
+        let allowed = list.filter { !Self.locked($0) }
+        let ended = allowed.filter { kill($0.pid, SIGTERM) == 0 }.count
+        var r: [String: Any] = ["killed": ended, "failed": list.count - ended]
+        if ended == 0 { r["error"] = list.isEmpty ? "not running" : "protected" }
+        return r
+    }
+}
+
+/// Batteries of Bluetooth devices. system_profiler is slow, so a reading is kept for two minutes.
+final class Batteries {
+    private let lock = NSLock()
+    private var cached: (list: [[String: Any]], at: Date) = ([], .distantPast)
+
+    func snapshot() -> [[String: Any]] {
+        lock.lock(); defer { lock.unlock() }
+        if Date().timeIntervalSince(cached.at) > 120 {
+            let out = (try? run("/usr/sbin/system_profiler", ["SPBluetoothDataType", "-json"], timeout: 10)) ?? ""
+            cached = (Self.parse(Data(out.utf8)), Date())
+        }
+        return cached.list
+    }
+    static func parse(_ data: Data) -> [[String: Any]] {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let sections = root["SPBluetoothDataType"] as? [[String: Any]] else { return [] }
+        return sections.flatMap { $0["device_connected"] as? [[String: Any]] ?? [] }.flatMap { $0 }.compactMap { name, value in
+            guard let d = value as? [String: Any] else { return nil }
+            let levels = ["device_batteryLevelMain", "device_batteryLevelLeft", "device_batteryLevelRight"].compactMap { key in
+                (d[key] as? String).flatMap { Int($0.trimmingCharacters(in: CharacterSet(charactersIn: "% "))) }
+            }
+            return levels.min().map { ["name": name, "level": $0, "kind": kind(name)] }
+        }
+    }
+    private static func kind(_ name: String) -> String {
+        let n = name.lowercased()
+        if ["airpods", "buds", "headphone", "headset", "beats", "bose", "jabra"].contains(where: n.contains) { return "headphones" }
+        if ["mouse", "trackpad"].contains(where: n.contains) { return "mouse" }
+        if n.contains("keyboard") { return "keyboard" }
+        return "other"
+    }
+}
+
+/// Running Claude Code sessions, from the status files it writes. Only the folder name and the status leave the Mac:
+/// session names can come from prompts.
+enum Sessions {
+    static func snapshot() -> [[String: Any]] {
+        let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".claude/sessions")
+        let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        return files.filter { $0.pathExtension == "json" }.compactMap { url in
+            guard let data = try? Data(contentsOf: url), let r = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let pid = r["pid"] as? Int, pid > 0, let pid32 = Int32(exactly: pid), kill(pid32, 0) == 0 else { return nil }
+            let project = ((r["cwd"] as? String ?? "") as NSString).lastPathComponent
+            var s: [String: Any] = ["id": "claude:" + (r["sessionId"] as? String ?? String(pid)), "tool": "claude", "name": project, "project": project,
+                                    "status": r["status"] as? String ?? "idle", "since": r["statusUpdatedAt"] ?? r["updatedAt"] ?? 0,
+                                    "startedAt": r["startedAt"] ?? 0, "pid": pid]
+            if let waiting = r["waitingFor"] as? String { s["waitingFor"] = waiting }
+            return s
+        }
+    }
+}

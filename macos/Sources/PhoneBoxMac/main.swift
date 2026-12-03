@@ -1,0 +1,95 @@
+import Foundation
+
+if CommandLine.arguments.contains("--hook") { HookSocket.client() }
+else if CommandLine.arguments.contains("--self-test") { selfTest() } else { PhoneBoxMac.main() }
+
+func selfTest() {
+    precondition(ShortcutIcons.app(["cmd": "/usr/bin/open", "args": ["-a", "Calculator"]])?.lastPathComponent == "Calculator.app")
+    precondition(ShortcutIcons.app(["cmd": "/bin/ls"]) == nil && ShortcutIcons.app(["cmd": "builtin:lock"]) == nil)
+    let key = String(repeating: "a", count: 43)
+    precondition(UsbLink.parseKey("Row: 0 key=\(key)\r\n") == key)
+    precondition(UsbLink.parseKey("Row: 0 key=short\n") == nil)
+    let owned = "  [net.oxog.phonebox.deskpanel.usb]:\n    Provider{3f2a net.oxog.phonebox.deskpanel/.UsbKeyProvider}\n"
+    precondition(UsbLink.ownsProvider(owned))
+    precondition(!UsbLink.ownsProvider(owned.replacingOccurrences(of: "deskpanel/", with: "other/")))
+    let devices = UsbLink.devices("List of devices attached\nABC\tdevice\nDEF\tunauthorized\n\n")
+    precondition(devices.map(\.serial) == ["ABC", "DEF"] && devices[1].state == "unauthorized")
+    precondition(UsbLink.hasRule("UsbFfs tcp:8765 tcp:5000\n", "tcp:5000") && !UsbLink.hasRule("UsbFfs tcp:8765 tcp:50001\n", "tcp:5000"))
+    let r = Request.parse("GET /api/state?ev=1 HTTP/1.1\r\nAuthorization: Bearer x\r\nHost: a:1")
+    precondition(r?.path == "/api/state" && r?.headers["authorization"] == "Bearer x")
+    precondition(Request.parse("GET /a HTTP/1.1\r\nA: 1\r\na: 2") == nil && Request.parse("nonsense") == nil)
+    let keys = Keys()
+    precondition(!keys.allows("Bearer ") && !keys.allows(nil))
+    keys.set("ABC", key)
+    precondition(keys.allows("Bearer \(key)") && !keys.allows("Bearer \(key)x") && !keys.allows("Bearer \(key.dropLast())"))
+    keys.retain([])
+    precondition(!keys.allows("Bearer \(key)"))
+    precondition(Stats.load(from: [0, 0, 0, 0], to: [25, 25, 50, 0]) == 50)
+    precondition(Stats.load(from: [UInt32.max, 0, 0, 0], to: [0, 0, 1, 0]) == 50)
+    let q = Request.parse("POST /api/widget/a/b/note?text=a%20b%2Bc&version=1 HTTP/1.1")
+    precondition(q?.query["text"] == "a b+c" && q?.path == "/api/widget/a/b/note")
+    let codes = PairingCodes()
+    let code = codes.start()
+    precondition(!codes.claim("x") && codes.claim(code) && !codes.claim(code))
+    precondition(!codes.claim(codes.start(), now: Date().addingTimeInterval(301)))
+    let blocked = codes.start()
+    for _ in 0..<10 { _ = codes.claim("x") }
+    precondition(!codes.claim(blocked))
+    precondition(Wifi.kind("192.168.1.2") == "lan" && Wifi.kind("172.32.0.1") == nil && Wifi.kind("100.64.0.1") == "tailscale")
+    let phone = Config.forPhone(["shortcuts": [["id": "a", "label": "A", "cmd": "/bin/x", "args": ["secret"]]], "secret": 1,
+                                 "pages": [["id": "p", "widgets": [["type": "command", "options": ["command": "x", "title": "t"]], ["type": "processes", "options": [String: Any]()]]]]])
+    let text = String(decoding: try! JSONSerialization.data(withJSONObject: phone), as: UTF8.self)
+    precondition(!text.contains("secret") && !text.contains("/bin/x") && !text.contains("\"command\":\"x\"") && text.contains("\"allowKill\":false"))
+    let rows = Processes.parse("  12   501   8.0  2048 /Applications/My App.app/Contents/MacOS/My App\n    1     0   0.0   100 /sbin/launchd\n", cores: 4)
+    precondition(rows.count == 2 && rows[0].name == "My App" && rows[0].cpu == 2 && rows[0].mem == 2 && Processes.locked(rows[1]))
+    precondition(Media.parse(["T", "A", "B", "playing", "1000", "2000"].joined(separator: "\u{1f}"), "Music")?["posMs"] as? Int == 1000 && Media.parse("", "Music") == nil)
+    let push = Push()
+    precondition(push.set("a b", 1, ttl: nil) != nil && push.set("k", 1.5, ttl: nil) == nil && push.since(0).count == 1 && push.remove("k") && !push.remove("k"))
+    let bt = Data(#"{"SPBluetoothDataType":[{"device_connected":[{"AirPods":{"device_batteryLevelLeft":"80%","device_batteryLevelRight":"70%"}}]}]}"#.utf8)
+    precondition(Batteries.parse(bt).first?["level"] as? Int == 70)
+    approvalsTest()
+    let mine: [String: Any] = ["theme": "x", "hooks": ["Stop": [["hooks": [["type": "command", "command": "other"]]]]]]
+    let installed = try! ClaudeHook.edit(mine, install: true)
+    let hooks = installed["hooks"] as! [String: Any]
+    precondition(hooks.count == 4 && (hooks["Stop"] as! [Any]).count == 2)
+    precondition(NSDictionary(dictionary: try! ClaudeHook.edit(try! ClaudeHook.edit(installed, install: true), install: false)).isEqual(to: mine))
+    precondition((try? ClaudeHook.edit(["hooks": 1], install: true)) == nil)
+    let cl = Quotas.claudeLimits(["five_hour": ["utilization": 18, "resets_at": "2026-12-03T20:00:00.123456+00:00"]])
+    precondition(cl.count == 1 && cl[0]["percent"] as? Double == 18 && cl[0]["resetsAt"] is Int)
+    let cx = Quotas.codexProvider("{\"payload\":{\"rate_limits\":{\"primary\":{\"used_percent\":12.5,\"window_minutes\":300,\"resets_at\":4102444800}}}}\n", updated: Date())
+    precondition(((cx?["limits"] as? [[String: Any]])?.first?["percent"] as? Double) == 12.5)
+    var rome = Calendar(identifier: .gregorian)
+    rome.timeZone = TimeZone(identifier: "Europe/Rome")!
+    let midnight = rome.date(from: DateComponents(year: 2026, month: 12, day: 3))!
+    precondition(Calendars.millis(midnight, true, false, calendar: rome) == 1_796_256_000_000)
+    precondition(Calendars.millis(midnight.addingTimeInterval(86399), true, true, calendar: rome) == 1_796_342_400_000)
+    precondition(Media.artHost(URL(string: "https://i.scdn.co/image/a")!) && !Media.artHost(URL(string: "https://i.scdn.co.evil.it/a")!) && !Media.artHost(URL(string: "http://i.scdn.co/a")!))
+    print("self-test ok")
+}
+
+func approvalsTest() {
+    let on = UserDefaults.standard.object(forKey: "approvals")
+    UserDefaults.standard.set(true, forKey: "approvals")
+    defer { UserDefaults.standard.set(on, forKey: "approvals") }
+    let a = Approvals(push: Push())
+    let input: [String: Any] = ["hook_event_name": "PermissionRequest", "session_id": "s", "tool_name": "Bash", "tool_input": ["command": "ls"], "cwd": "/a/b"]
+    precondition(a.handle(input) { false }.isEmpty) // no phone
+    a.phoneConnected = { true }
+    func ask(_ answer: @escaping (String) -> Void, _ gone: @escaping () -> Bool = { false }) -> String {
+        let q = DispatchQueue(label: "q")
+        q.async {
+            while (a.snapshot["items"] as! [[String: Any]]).isEmpty { usleep(5000) }
+            answer((a.snapshot["items"] as! [[String: Any]])[0]["id"] as! String)
+        }
+        let out = String(decoding: a.handle(input, gone: gone), as: UTF8.self)
+        q.sync {}
+        return out
+    }
+    precondition(ask { id in precondition(!a.decide(id, "always") && !a.decide("x", "allow") && a.decide(id, "allow") && !a.decide(id, "deny")) }.contains("\"allow\""))
+    precondition(ask { id in precondition(a.decide(id, "deny")) }.contains("\"deny\""))
+    precondition(ask { _ in _ = a.handle(["hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Bash", "tool_input": ["command": "ls"]]) { false } }.isEmpty)
+    precondition(ask({ _ in }, { true }).isEmpty)
+    precondition(Approvals.detail("Bash", ["command": String(repeating: "x", count: 3001)]) == nil)
+    precondition(Approvals.detail("Bash", ["command": "ls", "dangerouslyDisableSandbox": true])!.contains("dangerouslyDisableSandbox"))
+    precondition(Approvals.highRisk("Bash") && Approvals.highRisk("mcp__x") && !Approvals.highRisk("Read"))
+}

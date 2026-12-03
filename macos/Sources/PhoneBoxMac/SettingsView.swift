@@ -1,0 +1,166 @@
+import CoreImage.CIFilterBuiltins
+import SwiftUI
+
+// @State is a macro whose plugin only ships with Xcode, so each view keeps its state in a Box.
+private final class Box<T>: ObservableObject {
+    @Published var v: T
+    init(_ v: T) { self.v = v }
+}
+
+struct SettingsView: View {
+    @ObservedObject var agent: Agent
+    var body: some View {
+        TabView {
+            PagesView().tabItem { Label("Pagine", systemImage: "square.grid.2x2") }
+            ShortcutsView().tabItem { Label("Scorciatoie", systemImage: "command") }
+            DataView(agent: agent).tabItem { Label("AI e calendario", systemImage: "sparkles") }
+            WifiView(agent: agent).tabItem { Label("Wi-Fi", systemImage: "wifi") }
+        }
+        .frame(width: 560, height: 460)
+    }
+}
+
+private struct PagesView: View {
+    struct Row: Identifiable { let id: String, title: String; var enabled: Bool }
+    @StateObject private var rows = Box<[Row]>([])
+    @StateObject private var error = Box<String?>(nil)
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            List {
+                ForEach(rows.v) { row in
+                    HStack {
+                        Toggle(row.title, isOn: Binding(get: { row.enabled }, set: { on in change { $0.map { p in
+                            var p = p
+                            if p["id"] as? String == row.id { p["enabled"] = on }
+                            return p
+                        } } }))
+                        Spacer()
+                        Button("Elimina", systemImage: "trash") { change { $0.filter { $0["id"] as? String != row.id } } }.labelStyle(.iconOnly)
+                    }
+                }
+                .onMove { from, to in change { var p = $0; p.move(fromOffsets: from, toOffset: to); return p } }
+            }
+            HStack {
+                Menu("Aggiungi pagina") {
+                    ForEach(Templates.all.compactMap { $0["id"] as? String }, id: \.self) { id in
+                        Button(Templates.all.first { $0["id"] as? String == id }?["title"] as? String ?? id) {
+                            if let page = Templates.page(id) { change { $0 + [page] } }
+                        }
+                    }
+                }.fixedSize()
+                Text("Trascina per riordinare").foregroundStyle(.secondary)
+            }
+            if let error = error.v { Text(error).foregroundStyle(.red) }
+        }
+        .padding()
+        .onAppear(perform: load)
+    }
+    private func load() {
+        rows.v = Config.pages(Config.json() ?? [:]).map { Row(id: $0["id"] as? String ?? "", title: "\($0["icon"] as? String ?? "") \($0["title"] as? String ?? "")", enabled: $0["enabled"] as? Bool != false) }
+    }
+    private func change(_ edit: ([[String: Any]]) -> [[String: Any]]) {
+        do { try Config.update { $0["pages"] = edit(Config.pages($0)) }; error.v = nil } catch { self.error.v = "\(error)" }
+        load()
+    }
+}
+
+private struct ShortcutsView: View {
+    struct Row: Identifiable { var id: String, icon: String, label: String, cmd: String, args: String }
+    @StateObject private var rows = Box<[Row]>([])
+    @StateObject private var error = Box<String?>(nil)
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            List {
+                ForEach($rows.v) { $row in
+                    HStack {
+                        TextField("Icona", text: $row.icon).frame(width: 44)
+                        TextField("Nome", text: $row.label).frame(width: 110)
+                        TextField("Comando", text: $row.cmd)
+                        TextField("Argomenti, uno per riga", text: $row.args, axis: .vertical).frame(width: 120)
+                        Button("Elimina", systemImage: "trash") { rows.v.removeAll { $0.id == row.id } }.labelStyle(.iconOnly)
+                    }
+                }
+            }
+            Text("Comando: https://…, un percorso completo (/usr/bin/open) o builtin:mute, builtin:lock, builtin:monitor-off.").font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Button("Aggiungi") { rows.v.append(Row(id: "s-" + UUID().uuidString.prefix(8).lowercased(), icon: "⭐️", label: "Nuova", cmd: "", args: "")) }
+                Spacer()
+                Button("Salva", action: save).keyboardShortcut(.defaultAction)
+            }
+            if let error = error.v { Text(error).foregroundStyle(.red) }
+        }
+        .padding()
+        .onAppear {
+            rows.v = Config.shortcuts().map { Row(id: $0["id"] as? String ?? "", icon: $0["icon"] as? String ?? "", label: $0["label"] as? String ?? "",
+                                                cmd: $0["cmd"] as? String ?? "", args: ($0["args"] as? [String] ?? []).joined(separator: "\n")) }
+        }
+    }
+    private func save() {
+        do {
+            try Config.update { config in
+                let old = config["shortcuts"] as? [[String: Any]] ?? []
+                config["shortcuts"] = rows.v.map { r in
+                    var s = old.first { $0["id"] as? String == r.id } ?? ["id": r.id, "color": "#4b5563"]
+                    s["icon"] = r.icon
+                    s["label"] = r.label
+                    s["cmd"] = r.cmd.trimmingCharacters(in: .whitespaces)
+                    s["args"] = r.args.split(separator: "\n").map(String.init)
+                    return s
+                }
+            }
+            error.v = nil
+        } catch { self.error.v = "\(error)" }
+    }
+}
+
+private struct WifiView: View {
+    @ObservedObject var agent: Agent
+    @StateObject private var link = Box<String?>(nil)
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Toggle("Consenti il collegamento via Wi-Fi", isOn: Binding(get: { agent.wifiOn }, set: { agent.setWifi($0); if !$0 { end() } }))
+            Text(agent.wifiStatus).foregroundStyle(.secondary)
+            if agent.wifiOn {
+                if let link = link.v, let image = Self.qr(link) {
+                    Image(nsImage: image).interpolation(.none).resizable().frame(width: 230, height: 230).accessibilityLabel("Codice QR per associare il telefono")
+                    Text("Inquadra con il telefono. Vale 5 minuti, per un solo telefono. Controllo: \(agent.pinCheck)")
+                    Button("Annulla", action: end)
+                } else {
+                    Button("Associa un telefono…") { link.v = agent.startPairing() }
+                }
+            }
+            Spacer()
+        }
+        .padding()
+        .onDisappear(perform: end)
+    }
+    private func end() { agent.cancelPairing(); link.v = nil }
+    private static func qr(_ text: String) -> NSImage? {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data(text.utf8)
+        guard let out = filter.outputImage else { return nil }
+        let rep = NSCIImageRep(ciImage: out)
+        let image = NSImage(size: rep.size)
+        image.addRepresentation(rep)
+        return image
+    }
+}
+
+private struct DataView: View {
+    @ObservedObject var agent: Agent
+    var body: some View {
+        Form {
+            Toggle("Quote Claude", isOn: Binding(get: { agent.flag("claudeQuota") }, set: { agent.set("claudeQuota", $0) }))
+            Text("Legge l'accesso di Claude Code dal Portachiavi e lo usa solo con api.anthropic.com.").font(.caption).foregroundStyle(.secondary)
+            Toggle("Approvazioni di Claude Code dal telefono", isOn: Binding(get: { agent.flag("approvals") }, set: { agent.setApprovals($0) }))
+            Text("Aggiunge gli hook a ~/.claude/settings.json (copia in settings.json.phonebox.bak). Comandi e percorsi vengono mostrati sul telefono.").font(.caption).foregroundStyle(.secondary)
+            Toggle("Calendario", isOn: Binding(get: { agent.flag("calendar") }, set: { agent.setCalendar($0) }))
+            Text("Mostra sul telefono gli eventi delle prossime due settimane.").font(.caption).foregroundStyle(.secondary)
+            if let e = agent.aiError { Text(e).foregroundStyle(.red) }
+        }
+        .formStyle(.grouped)
+    }
+}
