@@ -13,23 +13,24 @@ struct SettingsView: View {
         TabView {
             PagesView().tabItem { Label("Pagine", systemImage: "square.grid.2x2") }
             ShortcutsView().tabItem { Label("Scorciatoie", systemImage: "command") }
-            DataView(agent: agent).tabItem { Label("AI e calendario", systemImage: "sparkles") }
+            DataView(agent: agent).tabItem { Label("Funzioni", systemImage: "sparkles") }
             WifiView(agent: agent).tabItem { Label("Wi-Fi", systemImage: "wifi") }
         }
-        .frame(width: 560, height: 460)
+        .frame(width: 620, height: 520)
     }
 }
 
 private struct PagesView: View {
     struct Row: Identifiable { let id: String, title: String; var enabled: Bool }
     @StateObject private var home = Box(true)
+    @StateObject private var theme = Box("default")
     @StateObject private var rows = Box<[Row]>([])
     @StateObject private var error = Box<String?>(nil)
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        VStack(alignment: .leading) {
-            List {
+        Form {
+            Section {
                 ForEach(rows.v) { row in
                     HStack {
                         Toggle(row.title, isOn: Binding(get: { row.enabled }, set: { on in change { $0.map { p in
@@ -37,6 +38,7 @@ private struct PagesView: View {
                             if p["id"] as? String == row.id { p["enabled"] = on }
                             return p
                         } } }))
+                        .toggleStyle(.checkbox)
                         Spacer()
                         Button("Sposta su", systemImage: "chevron.up") { change { Config.moved($0, row.id, -1) } }
                             .labelStyle(.iconOnly).disabled(row.id == rows.v.first?.id)
@@ -45,8 +47,8 @@ private struct PagesView: View {
                         Button("Elimina", systemImage: "trash") { change { $0.filter { $0["id"] as? String != row.id } } }.labelStyle(.iconOnly)
                     }
                 }
-                .onMove { from, to in change { var p = $0; p.move(fromOffsets: from, toOffset: to); return p } }
-            }
+                .buttonStyle(.borderless)
+            } header: { Text("Pagine del telefono") } footer: { Text("Togli la spunta per nascondere una pagina. Quelle dell'iPad si ordinano nel gestore pagine.") }
             HStack {
                 Menu("Aggiungi pagina") {
                     ForEach(Templates.all.compactMap { $0["id"] as? String }, id: \.self) { id in
@@ -55,21 +57,33 @@ private struct PagesView: View {
                         }
                     }
                 }.fixedSize()
-                Button("Modifica widget…") { openWindow(id: "editor") }
-                Text("Frecce o trascinamento per riordinare, spunta tolta per nascondere").foregroundStyle(.secondary)
+                Spacer()
+                Button("Gestore pagine…") { openWindow(id: "editor") }
+            }
+            Picker("Aspetto del pannello", selection: Binding(get: { theme.v }, set: { name in display { $0["theme"] = name } })) {
+                Text("Predefinito").tag("default")
+                Text("macOS").tag("macos")
+                Text("AMOLED").tag("amoled")
+                Text("Mezzanotte").tag("midnight")
+                Text("Caldo").tag("warm")
+                Text("Grafite").tag("graphite")
             }
             Toggle("Torna alla Home dopo 90 secondi senza tocchi", isOn: Binding(get: { home.v }, set: { on in
                 // the panel reads 0 as never; another time set in config.json stays until this is switched
-                do { try Config.update { c in var d = c["display"] as? [String: Any] ?? [:]; d["idleReturnSec"] = on ? 90 : 0; c["display"] = d }; error.v = nil } catch { self.error.v = "\(error)" }
-                load()
+                display { $0["idleReturnSec"] = on ? 90 : 0 }
             }))
             if let error = error.v { Text(error).foregroundStyle(.red) }
         }
-        .padding()
+        .formStyle(.grouped)
         .onAppear(perform: load)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in load() }
     }
+    private func display(_ edit: (inout [String: Any]) -> Void) {
+        do { try Config.update { c in var d = c["display"] as? [String: Any] ?? [:]; edit(&d); c["display"] = d }; error.v = nil } catch { self.error.v = "\(error)" }
+        load()
+    }
     private func load() {
+        theme.v = (Config.json()?["display"] as? [String: Any])?["theme"] as? String ?? "default"
         home.v = ((Config.json()?["display"] as? [String: Any])?["idleReturnSec"] as? NSNumber)?.intValue ?? 90 > 0
         rows.v = Config.pages(Config.json() ?? [:]).map { Row(id: $0["id"] as? String ?? "", title: "\($0["icon"] as? String ?? "") \($0["title"] as? String ?? "")", enabled: $0["enabled"] as? Bool != false) }
     }
@@ -134,21 +148,24 @@ private struct WifiView: View {
     @StateObject private var link = Box<String?>(nil)
 
     var body: some View {
-        VStack(spacing: 12) {
+        Form {
+            Section {
             Toggle("Consenti il collegamento via Wi-Fi", isOn: Binding(get: { agent.wifiOn }, set: { agent.setWifi($0); if !$0 { end() } }))
-            Text(agent.wifiStatus).foregroundStyle(.secondary)
+            if !agent.wifiStatus.isEmpty { LabeledContent("Indirizzi", value: agent.wifiStatus) }
+            }
             if agent.wifiOn {
+                Section("Associazione") {
                 if let link = link.v, let image = Self.qr(link) {
-                    Image(nsImage: image).interpolation(.none).resizable().frame(width: 230, height: 230).accessibilityLabel("Codice QR per associare il telefono")
+                    Image(nsImage: image).interpolation(.none).resizable().frame(width: 230, height: 230).accessibilityLabel("Codice QR per associare il telefono").frame(maxWidth: .infinity)
                     Text("Inquadra con il telefono. Vale 5 minuti, per un solo telefono. Controllo: \(agent.pinCheck)")
                     Button("Annulla", action: end)
                 } else {
-                    Button("Associa un telefono…") { link.v = agent.startPairing() }
+                    Button("Associa un dispositivo…") { link.v = agent.startPairing() }
+                }
                 }
             }
-            Spacer()
         }
-        .padding()
+        .formStyle(.grouped)
         .onDisappear(perform: end)
     }
     private func end() { agent.cancelPairing(); link.v = nil }
@@ -167,16 +184,22 @@ private struct DataView: View {
     @ObservedObject var agent: Agent
     var body: some View {
         Form {
+            Section("AI") {
             Toggle("Quote Claude", isOn: Binding(get: { agent.flag("claudeQuota") }, set: { agent.set("claudeQuota", $0) }))
             Text("Legge l'accesso di Claude Code dal Portachiavi e lo usa solo con api.anthropic.com.").font(.caption).foregroundStyle(.secondary)
             Toggle("Approvazioni di Claude Code dal telefono", isOn: Binding(get: { agent.flag("approvals") }, set: { agent.setApprovals($0) }))
             Text("Aggiunge gli hook a ~/.claude/settings.json (copia in settings.json.phonebox.bak). Comandi e percorsi vengono mostrati sul telefono.").font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Calendario e musica") {
             Toggle("Calendario", isOn: Binding(get: { agent.flag("calendar") }, set: { agent.setCalendar($0) }))
             Text("Mostra sul telefono gli eventi delle prossime due settimane.").font(.caption).foregroundStyle(.secondary)
             Toggle("Cerca le copertine mancanti su iTunes", isOn: Binding(get: { agent.flag("artSearch") }, set: { agent.set("artSearch", $0) }))
             Text("Se Music non ha la copertina, invia titolo e artista del brano a itunes.apple.com.").font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Schermo") {
             Toggle("Spegni il telefono insieme allo schermo del Mac", isOn: Binding(get: { agent.flag("followScreen") }, set: { agent.set("followScreen", $0) }))
             Text("Con il blocco, lo stop o il salvaschermo il pannello diventa nero e il telefono si spegne dopo il suo timeout; si riaccende quando sblocchi il Mac. Solo se PhoneBox è l'app in primo piano.").font(.caption).foregroundStyle(.secondary)
+            }
             if let e = agent.aiError { Text(e).foregroundStyle(.red) }
         }
         .formStyle(.grouped)
