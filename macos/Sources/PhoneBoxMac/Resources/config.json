@@ -19,7 +19,7 @@
   "orientation": "landscape",
   "theme": "default",
   "accent": "#2dd4bf",
-  "idleReturnSec": 90,
+  "idleReturnSec": 0,
   "vibrate": true,
   "volumeKeys": true,
   "pageBar": "dots",

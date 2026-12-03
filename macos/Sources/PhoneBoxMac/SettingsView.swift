@@ -22,6 +22,7 @@ struct SettingsView: View {
 
 private struct PagesView: View {
     struct Row: Identifiable { let id: String, title: String; var enabled: Bool }
+    @StateObject private var home = Box(true)
     @StateObject private var rows = Box<[Row]>([])
     @StateObject private var error = Box<String?>(nil)
     @Environment(\.openWindow) private var openWindow
@@ -57,6 +58,11 @@ private struct PagesView: View {
                 Button("Modifica widget…") { openWindow(id: "editor") }
                 Text("Frecce o trascinamento per riordinare, spunta tolta per nascondere").foregroundStyle(.secondary)
             }
+            Toggle("Torna alla Home dopo 90 secondi senza tocchi", isOn: Binding(get: { home.v }, set: { on in
+                // the panel reads 0 as never; another time set in config.json stays until this is switched
+                do { try Config.update { c in var d = c["display"] as? [String: Any] ?? [:]; d["idleReturnSec"] = on ? 90 : 0; c["display"] = d }; error.v = nil } catch { self.error.v = "\(error)" }
+                load()
+            }))
             if let error = error.v { Text(error).foregroundStyle(.red) }
         }
         .padding()
@@ -64,6 +70,7 @@ private struct PagesView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in load() }
     }
     private func load() {
+        home.v = ((Config.json()?["display"] as? [String: Any])?["idleReturnSec"] as? NSNumber)?.intValue ?? 90 > 0
         rows.v = Config.pages(Config.json() ?? [:]).map { Row(id: $0["id"] as? String ?? "", title: "\($0["icon"] as? String ?? "") \($0["title"] as? String ?? "")", enabled: $0["enabled"] as? Bool != false) }
     }
     private func change(_ edit: ([[String: Any]]) -> [[String: Any]]) {
