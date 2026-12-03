@@ -4,6 +4,14 @@ if CommandLine.arguments.contains("--hook") { HookSocket.client() }
 else if CommandLine.arguments.contains("--self-test") { selfTest() } else { PhoneBoxMac.main() }
 
 func selfTest() {
+    let found = Data(#"{"results":[{"trackName":"Song","artistName":"Other","artworkUrl100":"https://a.mzstatic.com/x/100x100bb.jpg"},{"trackName":"Song","artistName":"Béa","collectionName":"Live","artworkUrl100":"https://a.mzstatic.com/l/100x100bb.jpg"},{"trackName":"song","artistName":"Bea","collectionName":"LP","artworkUrl100":"https://a.mzstatic.com/y/100x100bb.jpg"}]}"#.utf8)
+    precondition(Media.bestArt(found, "Song", "Bea", "LP")?.absoluteString == "https://a.mzstatic.com/y/600x600bb.jpg")
+    precondition(Media.bestArt(found, "Song", "Nobody", "LP") == nil)
+    precondition(Media.bestArt(Data(#"{"results":[{"trackName":"S","artistName":"A","artworkUrl100":"https://evil.example/100x100bb.jpg"}]}"#.utf8), "S", "A", "") == nil)
+    let three = ["a", "b", "c"].map { ["id": $0] as [String: Any] }
+    func ids(_ p: [[String: Any]]) -> [String] { p.compactMap { $0["id"] as? String } }
+    precondition(ids(Config.moved(three, "c", -1)) == ["a", "c", "b"] && ids(Config.moved(three, "a", 1)) == ["b", "a", "c"])
+    precondition(ids(Config.moved(three, "a", -1)) == ["a", "b", "c"] && ids(Config.moved(three, "c", 1)) == ["a", "b", "c"])
     precondition(ShortcutIcons.app(["cmd": "/usr/bin/open", "args": ["-a", "Calculator"]])?.lastPathComponent == "Calculator.app")
     precondition(ShortcutIcons.app(["cmd": "/bin/ls"]) == nil && ShortcutIcons.app(["cmd": "builtin:lock"]) == nil)
     let key = String(repeating: "a", count: 43)

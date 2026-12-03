@@ -36,6 +36,10 @@ private struct PagesView: View {
                             return p
                         } } }))
                         Spacer()
+                        Button("Sposta su", systemImage: "chevron.up") { change { Config.moved($0, row.id, -1) } }
+                            .labelStyle(.iconOnly).disabled(row.id == rows.v.first?.id)
+                        Button("Sposta giù", systemImage: "chevron.down") { change { Config.moved($0, row.id, 1) } }
+                            .labelStyle(.iconOnly).disabled(row.id == rows.v.last?.id)
                         Button("Elimina", systemImage: "trash") { change { $0.filter { $0["id"] as? String != row.id } } }.labelStyle(.iconOnly)
                     }
                 }
@@ -49,7 +53,7 @@ private struct PagesView: View {
                         }
                     }
                 }.fixedSize()
-                Text("Trascina per riordinare").foregroundStyle(.secondary)
+                Text("Frecce o trascinamento per riordinare, spunta tolta per nascondere").foregroundStyle(.secondary)
             }
             if let error = error.v { Text(error).foregroundStyle(.red) }
         }
@@ -159,6 +163,8 @@ private struct DataView: View {
             Text("Aggiunge gli hook a ~/.claude/settings.json (copia in settings.json.phonebox.bak). Comandi e percorsi vengono mostrati sul telefono.").font(.caption).foregroundStyle(.secondary)
             Toggle("Calendario", isOn: Binding(get: { agent.flag("calendar") }, set: { agent.setCalendar($0) }))
             Text("Mostra sul telefono gli eventi delle prossime due settimane.").font(.caption).foregroundStyle(.secondary)
+            Toggle("Cerca le copertine mancanti su iTunes", isOn: Binding(get: { agent.flag("artSearch") }, set: { agent.set("artSearch", $0) }))
+            Text("Se Music non ha la copertina, invia titolo e artista del brano a itunes.apple.com.").font(.caption).foregroundStyle(.secondary)
             if let e = agent.aiError { Text(e).foregroundStyle(.red) }
         }
         .formStyle(.grouped)

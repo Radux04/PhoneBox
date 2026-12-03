@@ -25,6 +25,13 @@ enum Config {
     }
 
     static func pages(_ config: [String: Any]) -> [[String: Any]] { config["pages"] as? [[String: Any]] ?? [] }
+    /// The pages with one moved up (-1) or down (1); the same list at either end.
+    static func moved(_ pages: [[String: Any]], _ id: String, _ by: Int) -> [[String: Any]] {
+        var out = pages
+        guard let i = pages.firstIndex(where: { $0["id"] as? String == id }), pages.indices.contains(i + by) else { return pages }
+        out.swapAt(i, i + by)
+        return out
+    }
     static func widgets(_ config: [String: Any]) -> [[String: Any]] {
         pages(config).filter { $0["enabled"] as? Bool != false }.flatMap { $0["widgets"] as? [[String: Any]] ?? [] }
     }

@@ -60,6 +60,7 @@ final class Media {
         // a streamed track's cover often arrives some seconds after the track itself
         let wanted = !m.isEmpty && art.jpeg == nil && artTries < 15
         if wanted { artTries += 1 }
+        let tries = artTries
         lock.unlock()
         if !wanted { return }
         func store(_ data: Data?) {
@@ -71,9 +72,37 @@ final class Media {
             var error: NSDictionary?
             let out = NSAppleScript(source: "with timeout of 2 seconds\ntell application \"Music\" to return data of artwork 1 of current track\nend timeout")?.executeAndReturnError(&error)
             store(out?.data)
+            // streamed tracks often have no cover in Music at all
+            if out?.data.isEmpty != false, tries == 3, UserDefaults.standard.bool(forKey: "artSearch") { Self.searchArt(m, store) }
         } else if let url = Self.script("Spotify", "return artwork url of current track").flatMap(URL.init(string:)), Self.artHost(url) {
             URLSession.shared.dataTask(with: URLRequest(url: url, timeoutInterval: 5)) { data, _, _ in store(data) }.resume()
         }
+    }
+    private static let web = URLSession(configuration: .ephemeral)
+
+    /// Asks the iTunes Search API with the track's title and artist, once per track and only while switched on.
+    private static func searchArt(_ m: [String: Any], _ store: @escaping (Data?) -> Void) {
+        let title = m["title"] as? String ?? "", artist = m["artist"] as? String ?? "", album = m["album"] as? String ?? ""
+        guard !title.isEmpty, !artist.isEmpty else { return }
+        var u = URLComponents(string: "https://itunes.apple.com/search")!
+        u.queryItems = [.init(name: "term", value: "\(artist) \(title)"), .init(name: "media", value: "music"), .init(name: "entity", value: "song"),
+                        .init(name: "limit", value: "25"), .init(name: "country", value: Locale.current.region?.identifier ?? "US")]
+        web.dataTask(with: URLRequest(url: u.url!, timeoutInterval: 5)) { data, _, _ in
+            guard let data, let url = bestArt(data, title, artist, album) else { return }
+            web.dataTask(with: URLRequest(url: url, timeoutInterval: 5)) { image, _, _ in store(image) }.resume()
+        }.resume()
+    }
+    /// The cover of a result with the same artist and title, from the same album when there is one; nil rather than a wrong cover.
+    static func bestArt(_ data: Data, _ title: String, _ artist: String, _ album: String) -> URL? {
+        func norm(_ s: Any?) -> String {
+            ((s as? String) ?? "").folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).filter { $0.isLetter || $0.isNumber }
+        }
+        let results = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["results"] as? [[String: Any]] ?? []
+        let same = results.filter { norm($0["trackName"]) == norm(title) && norm($0["artistName"]) == norm(artist) }
+        let pick = same.first { norm($0["collectionName"]) == norm(album) } ?? same.first
+        guard let s = (pick?["artworkUrl100"] as? String)?.replacingOccurrences(of: "/100x100bb", with: "/600x600bb"), let url = URL(string: s),
+              url.scheme == "https", url.port == nil, url.host?.hasSuffix(".mzstatic.com") == true else { return nil }
+        return url
     }
     static func artHost(_ url: URL) -> Bool { url.scheme == "https" && url.host == "i.scdn.co" && url.port == nil }
     private static func jpeg(_ data: Data) -> Data? {
