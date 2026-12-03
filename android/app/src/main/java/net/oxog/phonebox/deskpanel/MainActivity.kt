@@ -886,6 +886,7 @@ class MainActivity : Activity(), SensorEventListener {
             if (following) endFollowing()
             showOverKeyguard(false)
         }
+        lightPanel() // the display is off by now: it must not come back with the dark brightness
         if (!following) {
             stream.stop()
             hostScreenOff = null // what happens meanwhile is not seen
