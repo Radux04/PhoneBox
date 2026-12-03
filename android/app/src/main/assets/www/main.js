@@ -3227,13 +3227,20 @@ function applyWallpaper(w = {}) {
   }
 }
 
+// the macOS look is only for a Mac: any other computer, whatever its settings say, gets the usual panel
+function applyTheme() {
+  const theme = cfg.display?.theme;
+  const known = ['amoled', 'midnight', 'warm', 'graphite'].includes(theme) || (theme === 'macos' && D.state?.os === 'macos');
+  document.body.dataset.theme = known ? theme : 'default';
+}
+
 export function applyDisplay() {
   const d = cfg.display || {};
   const langChanged = I18n ? I18n.setLang(d.language || 'auto') : false;
   LOCALE = I18n ? I18n.getLocale() : 'en-GB';
   I18n?.applyDom();
   // theme and accent apply in the preview and the browser too
-  document.body.dataset.theme = ['amoled', 'midnight', 'warm', 'graphite', 'macos'].includes(d.theme) ? d.theme : 'default';
+  applyTheme();
   const accent = hexToRgb(d.accent);
   const before = DEFAULT_AMBIENT;
   DEFAULT_AMBIENT = accent || '45, 212, 191';
@@ -3421,7 +3428,9 @@ export function applyState(s, replayGen = null) {
   if (fresh || replayGen === evGen) for (const e of s.events || []) evOffer(e);
   if (!fresh) return replayGen === evGen;
   const shownMedia = effectiveMedia(s.media); // s.media stays the agent's own reading (see above)
+  const osChanged = D.state?.os !== s.os;
   D.state = s;
+  if (osChanged) applyTheme();
   media = mediaFrom(media, shownMedia);
   setOnline(true);
   if (s.cfgVersion !== undefined && cfgVersion !== null && s.cfgVersion !== cfgVersion) loadConfig();
