@@ -107,6 +107,80 @@ W.forecast = {
   },
 };
 
+// Music's library on the Mac, to pick what plays: playlists, a playlist's songs, or a search. Only the native Mac app answers it.
+function openMusicLibrary() {
+  haptic();
+  const backdrop = h('div', 'session-backdrop');
+  const panel = h('div', 'session-panel lib-panel');
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+  const close = h('button', 'session-close', icon('x'));
+  close.setAttribute('aria-label', t('panel.close'));
+  const back = h('button', 'lib-back', '‹ ' + tp('Playlists'));
+  const title = h('h2', null, tp('Music library'));
+  const search = h('input', 'lib-search');
+  search.type = 'search';
+  search.placeholder = tp('Search songs');
+  const list = h('div', 'lib-list');
+  const onKey = (e) => { if (e.key === 'Escape') dismiss(); };
+  const dismiss = () => { backdrop.remove(); document.removeEventListener('keydown', onKey); };
+  close.addEventListener('click', dismiss);
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) dismiss(); });
+  let shown = 0; // the latest request wins: an older answer arriving late is dropped
+  const load = async (query, draw) => {
+    const mine = ++shown;
+    list.replaceChildren(h('div', 'empty', t('w.loading')));
+    try {
+      const d = await api('/media/library' + query, 'GET', 15000);
+      if (mine !== shown) return;
+      if (d.error) throw new Error(d.error);
+      draw(d);
+    } catch (_) { if (mine === shown) list.replaceChildren(h('div', 'empty', tp('Open Music on the Mac and try again'))); }
+  };
+  const play = async (q) => {
+    haptic();
+    try { await api('/media/library?' + q, 'POST', 8000); dismiss(); emit('tick'); } catch (_) { toast(t('panel.pcNoAnswer'), 'err'); }
+  };
+  const songRows = (songs, playlist) => songs.length ? songs.map((s) => {
+    const row = h('button', 'lib-row', h('b', null, s.name), h('span', null, s.artist));
+    row.addEventListener('click', () => play((playlist ? 'playlist=' + playlist + '&' : '') + 'song=' + s.id));
+    return row;
+  }) : [h('div', 'empty', tp('No songs'))];
+  const playlists = () => {
+    back.hidden = true;
+    title.textContent = tp('Music library');
+    load('', (d) => list.replaceChildren(...d.playlists.map((p) => {
+      const row = h('button', 'lib-row', h('b', null, p.name));
+      row.addEventListener('click', () => open(p));
+      return row;
+    })));
+  };
+  const open = (p) => {
+    back.hidden = false;
+    title.textContent = p.name;
+    const all = h('button', 'lib-row lib-all', h('b', null, '▶ ' + tp('Play all')));
+    all.addEventListener('click', () => play('playlist=' + p.id));
+    load('?playlist=' + p.id, (d) => list.replaceChildren(all, ...songRows(d.songs, p.id)));
+  };
+  let typing = 0;
+  search.addEventListener('input', () => {
+    clearTimeout(typing);
+    typing = setTimeout(() => {
+      const text = search.value.trim();
+      if (!text) { playlists(); return; }
+      back.hidden = false;
+      title.textContent = tp('Search songs');
+      load('?q=' + encodeURIComponent(text), (d) => list.replaceChildren(...songRows(d.songs, null)));
+    }, 400);
+  });
+  back.addEventListener('click', () => { search.value = ''; playlists(); });
+  panel.append(h('div', 'session-panel-head', back, close), title, search, list);
+  backdrop.append(panel);
+  document.body.append(backdrop);
+  document.addEventListener('keydown', onKey);
+  playlists();
+}
+
 W.media = {
   needs: ['state', 'fast', 'media'], // 'media': the agent reads the players every second while this is on screen
   create(box, { o }) {
@@ -148,6 +222,12 @@ W.media = {
         emit('tick');
       } catch (_) {}
     }));
+    // the cover picks what plays next: Music's library in a list here; Spotify, which offers no list to other apps, comes forward on the Mac
+    q('.art-wrap').addEventListener('click', () => {
+      if (!media || media.phone || D.state?.os !== 'macos') return;
+      if (media.app === 'Music') openMusicLibrary();
+      else if (media.app === 'Spotify') { haptic(); api('/dock/open?id=com.spotify.client', 'POST', 4000).catch(() => toast(t('panel.pcNoAnswer'), 'err')); }
+    });
     // both the computer and the phone play: a two-sided switch shows which one the widget follows
     q('.m-swap').addEventListener('click', () => { haptic(); setMediaChoice(swapPhone ? 'mac' : 'phone'); });
     // The position bar is a slider. Holding it (touch, mouse) or moving it with the arrow keys shows a bubble with the time

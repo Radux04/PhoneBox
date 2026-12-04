@@ -530,6 +530,18 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 @container (max-width: 250px) { .w-media .vol-val { display: none; } }
 @container (max-width: 224px) { .w-media .vol { display: none; } }
 @container (min-height: 230px) and (min-width: 420px) { .w-media .ic.play { width: 62px; height: 62px; } .w-media .ic { width: 52px; height: 52px; } }
+/* the Music library picker (basic.js openMusicLibrary) */
+.lib-panel { display: flex; flex-direction: column; width: min(560px, 100%); height: min(640px, calc(100vh - 32px)); overflow: hidden; }
+.lib-panel h2 { margin: 4px 0 10px; }
+.lib-back { padding: 4px 8px 4px 0; border: 0; background: none; color: var(--accent, #0a84ff); font-size: 15px; }
+.lib-back[hidden] { visibility: hidden; display: block; }
+.lib-search { flex: 0 0 auto; margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: #0d1015; color: var(--text); font-size: 16px; }
+.lib-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; touch-action: pan-y; }
+.lib-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 11px 12px; border: 0; border-radius: 10px; background: none; color: var(--text); text-align: start; }
+.lib-row:active { background: rgba(255, 255, 255, .1); }
+.lib-row b { font-weight: 600; font-size: 15px; }
+.lib-row span { color: var(--muted); font-size: 13px; }
+.lib-row.lib-all b { color: var(--accent, #0a84ff); }
 /* the buttons' size, an option of the widget */
 .w-media.ctl-sized [data-media] { width: calc(44px * var(--ctl)); height: calc(44px * var(--ctl)); }
 .w-media.ctl-sized [data-media] svg { width: calc(24px * var(--ctl)); height: calc(24px * var(--ctl)); }
