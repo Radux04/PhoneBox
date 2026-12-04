@@ -29,13 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center" dir="rtl"><b>حوّل هاتف Android قديمًا إلى لوحة تحكّم مكتبية لحاسوبك.</b><br>
-راقب حالة الحاسوب وجلسات البرمجة بالذكاء الاصطناعي، وتحكّم بالموسيقى باللمس عبر USB أو Wi-Fi.</p>
+<p align="center" dir="rtl"><b>حوّل iPad أو iPhone أو هاتف Android قديمًا إلى لوحة مكتبية لجهاز Mac.</b><br>
+إحصاءات Mac وجلسات Claude Code وحصصه والموسيقى والتحكّم باللمس عبر Wi-Fi أو USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>تنزيل لأجهزة Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>جرب العرض الحي</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>تنزيل</b></a>
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
+  <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="اللوحة على iPad. اسم جهاز Mac مموّه."><br>
+<sub>اللوحة على iPad. اسم جهاز Mac مموّه.</sub></p>
+
+يستند هذا المستودع إلى [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox)، ويضيف تطبيق Mac أصليًا وتخطيطًا لجهاز iPad ومظهر macOS للوحة.
+
+## الجديد
+
+- **تطبيق Mac أصلي** في شريط القوائم، مكتوب بلغة Swift: محرّر صفحات بمعاينة مباشرة، وصفحات مستقلة للهاتف (12 × 6) وiPad (12 × 10)، وتحديثات موقّعة. واجهته بالإيطالية.
+- **سمة macOS:** خلفية سوداء ومربعات بأسلوب Liquid Glass، فقط أثناء اتصال جهاز Mac.
+- **Dock:** التطبيقات المفتوحة على Mac؛ تشير النقطة إلى التطبيق الأمامي، واللمس ينقل التطبيق إلى الأمام.
+- **الموسيقى وSpotify** مع الأغلفة ومستوى الصوت. على iPad وiPhone تشبه عناصر التحكّم Apple Music، مع شريط صوت عمودي وحجم قابل للضبط.
+- **Claude Code:** الحصص والجلسات الجارية وطلبات الإذن التي تجيب عنها من اللوحة.
+- **يتبع شاشة Mac:** تنطفئ اللوحة وتضيء معها (معطّل في البداية).
+
+## التثبيت على Mac
+
+1. يلزم **macOS 15 أو أحدث**. نزّل ملف zip من [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) وتحقّق من SHA-256.
+2. فكّ الضغط وانقل **PhoneBox Native.app** إلى التطبيقات ثم افتحه.
+3. التطبيق **غير موثّق من Apple**: اسمح به في **إعدادات النظام › الخصوصية والأمن › الفتح على أي حال**. لم يُشغَّل إصدار Intel قط.
+
+- **iPad أو iPhone:** أنشئ التطبيق باستخدام Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). في إعدادات تطبيق Mac فعّل **Consenti il collegamento via Wi-Fi** ثم اختر **Associa un dispositivo…** وامسح الرمز.
+- **Android:** ثبّت adb وفعّل تصحيح USB ووصّل الكابل. للميزات الجديدة أنشئ التطبيق من هذا المصدر.
+
+مع حساب مطوّر Apple مجاني يجب إعادة تثبيت تطبيق iOS كل 7 أيام.
+
+لا يتضمّن تطبيق Mac بعدُ Docker وOBS وHome Assistant وDiscord وتكاملات أخرى من الوكيل الأصلي.
+
+## الوكيل الأصلي (Windows وLinux وmacOS)
+
+يصف ما يلي المشروع الأصلي. تثبّت أوامره إصداراته هو، دون الميزات المذكورة أعلاه.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="ثلاثة هواتف Android تعرض صفحات الأتمتة والصفحة الرئيسية والمخطّط في PhoneBox"></p>
 

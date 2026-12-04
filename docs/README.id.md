@@ -29,13 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Jadikan ponsel Android lama sebagai panel meja untuk komputer Anda.</b><br>
-Lihat statistik PC, sesi pemrograman AI, dan musik serta gunakan kontrol sentuh melalui USB atau Wi-Fi.</p>
+<p align="center"><b>Ubah iPad, iPhone, atau ponsel Android lama menjadi panel meja untuk Mac Anda.</b><br>
+Statistik Mac, sesi dan kuota Claude Code, musik, dan kontrol sentuh lewat Wi-Fi atau USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Unduh untuk Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Coba demo langsung</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Muat turun</b></a>
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
+  <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="Panel di iPad. Nama Mac diburamkan."><br>
+<sub>Panel di iPad. Nama Mac diburamkan.</sub></p>
+
+Repositori ini didasarkan pada [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). Ditambahkan aplikasi Mac native, tata letak iPad, dan tampilan macOS untuk panel.
+
+## Yang baru
+
+- **Aplikasi Mac native** di bilah menu, dalam Swift: editor halaman dengan pratinjau langsung, halaman terpisah untuk ponsel (12 × 6) dan iPad (12 × 10), pembaruan bertanda tangan. Antarmukanya berbahasa Italia.
+- **Tema macOS:** latar hitam dan ubin bergaya Liquid Glass, hanya selama Mac terhubung.
+- **Dock:** aplikasi yang terbuka di Mac; titik menandai yang di depan dan satu ketukan membawa aplikasi ke depan.
+- **Musik dan Spotify** dengan sampul dan volume. Di iPad dan iPhone kontrolnya mirip Apple Music, dengan volume vertikal dan ukuran yang bisa diatur.
+- **Claude Code:** kuota, sesi yang berjalan, dan permintaan izin yang dijawab dari panel.
+- **Mengikuti layar Mac:** panel padam dan menyala bersamanya (awalnya nonaktif).
+
+## Pemasangan di Mac
+
+1. Diperlukan **macOS 15 atau lebih baru**. Unduh zip dari [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) dan periksa SHA-256-nya.
+2. Ekstrak, pindahkan **PhoneBox Native.app** ke Aplikasi, lalu buka.
+3. Aplikasi ini **belum dinotarisasi**: izinkan di **Pengaturan Sistem › Privasi & Keamanan › Tetap Buka**. Versi Intel belum pernah dijalankan.
+
+- **iPad atau iPhone:** bangun aplikasi dengan Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). Di pengaturan aplikasi Mac aktifkan **Consenti il collegamento via Wi-Fi**, pilih **Associa un dispositivo…**, lalu pindai kodenya.
+- **Android:** pasang adb, aktifkan debugging USB, dan sambungkan kabel. Untuk fitur baru, bangun aplikasi dari sumber ini.
+
+Dengan akun pengembang Apple gratis, aplikasi iOS harus dipasang ulang setiap 7 hari.
+
+Aplikasi Mac belum memiliki Docker, OBS, Home Assistant, Discord, dan integrasi lain dari agen asli.
+
+## Agen asli (Windows, Linux, macOS)
+
+Mulai dari sini dijelaskan proyek asli. Perintahnya memasang rilis proyek itu, tanpa fitur di atas.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox menunjukkan otomatisasi, rumah dan halaman perencana pada tiga telepon Android"></p>
 

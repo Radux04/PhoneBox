@@ -29,23 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Biến một chiếc điện thoại Android cũ thành bảng điều khiển để bàn cho máy tính của bạn.</b><br>
-Thông số PC, các phiên lập trình bằng AI, nhạc và điều khiển cảm ứng qua USB hoặc Wi-Fi.<br>
-Windows, Linux và macOS. Không cần root, tài khoản PhoneBox hay dịch vụ đám mây.</p>
+<p align="center"><b>Biến iPad, iPhone hoặc điện thoại Android cũ thành bảng điều khiển để bàn cho máy Mac.</b><br>
+Thông số máy Mac, phiên và hạn mức Claude Code, nhạc và điều khiển cảm ứng qua Wi-Fi hoặc USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Tải cho Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Dùng thử bản demo trực tiếp</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Tải xuống</b></a> ·
-  <a href="#bắt-đầu-nhanh"><b>Bắt đầu nhanh</b></a>
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
+  <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml"><img src="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml/badge.svg" alt="Trạng thái bản dựng"></a>
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/ersinkoc/phonebox?label=release" alt="Bản phát hành mới nhất"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-.NET%2010-512bd4" alt="Windows, Linux, macOS; .NET 10">
-  <img src="https://img.shields.io/badge/Android-7%2B-3ddc84" alt="Android 7+">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Giấy phép MIT"></a>
-</p>
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="Bảng trên iPad. Tên máy Mac đã được làm mờ."><br>
+<sub>Bảng trên iPad. Tên máy Mac đã được làm mờ.</sub></p>
+
+Kho mã này dựa trên [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). Nó bổ sung ứng dụng Mac gốc, bố cục cho iPad và giao diện macOS cho bảng.
+
+## Điểm mới
+
+- **Ứng dụng Mac gốc** trên thanh menu, viết bằng Swift: trình sửa trang có xem trước trực tiếp, trang riêng cho điện thoại (12 × 6) và iPad (12 × 10), bản cập nhật có chữ ký. Giao diện bằng tiếng Ý.
+- **Giao diện macOS:** nền đen và ô kiểu Liquid Glass, chỉ khi có máy Mac kết nối.
+- **Dock:** các ứng dụng đang mở trên Mac; dấu chấm chỉ ứng dụng phía trước, chạm để đưa ứng dụng ra trước.
+- **Nhạc và Spotify** với ảnh bìa và âm lượng. Trên iPad và iPhone, nút điều khiển giống Apple Music, âm lượng dọc và chỉnh được kích thước.
+- **Claude Code:** hạn mức, phiên đang chạy và yêu cầu cấp quyền trả lời ngay trên bảng.
+- **Theo màn hình Mac:** bảng tắt và sáng lại cùng màn hình (ban đầu tắt).
+
+## Cài đặt trên Mac
+
+1. Cần **macOS 15 trở lên**. Tải tệp zip từ [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) và kiểm tra SHA-256.
+2. Giải nén, chuyển **PhoneBox Native.app** vào Ứng dụng rồi mở.
+3. Ứng dụng **chưa được Apple công chứng**: cho phép trong **Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Vẫn mở**. Bản Intel chưa từng được chạy.
+
+- **iPad hoặc iPhone:** dựng ứng dụng bằng Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). Trong cài đặt của ứng dụng Mac, bật **Consenti il collegamento via Wi-Fi**, chọn **Associa un dispositivo…** rồi quét mã.
+- **Android:** cài adb, bật gỡ lỗi USB và cắm cáp. Để có tính năng mới, hãy dựng ứng dụng từ mã nguồn này.
+
+Với tài khoản nhà phát triển Apple miễn phí, ứng dụng iOS phải cài lại sau mỗi 7 ngày.
+
+Ứng dụng Mac chưa có Docker, OBS, Home Assistant, Discord và các tích hợp khác của tác tử gốc.
+
+## Tác tử gốc (Windows, Linux, macOS)
+
+Từ đây trở đi mô tả dự án gốc. Các lệnh ở đó cài bản phát hành của dự án gốc, không có các tính năng nêu trên.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox trên ba chiếc điện thoại hiển thị các trang tự động hóa, trang chủ và lập kế hoạch"><br>
 <sub>Các bố cục ví dụ với dữ liệu demo.</sub></p>

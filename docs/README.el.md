@@ -29,23 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Μετατρέψτε ένα παλιό τηλέφωνο Android σε πάνελ γραφείου για τον υπολογιστή σας.</b><br>
-Στατιστικά του PC, συνεδρίες προγραμματισμού με AI, μουσική και χειριστήρια αφής μέσω USB ή Wi-Fi.<br>
-Windows, Linux και macOS. Χωρίς root, λογαριασμό PhoneBox ή υπηρεσία cloud.</p>
+<p align="center"><b>Μετατρέψτε ένα iPad, ένα iPhone ή ένα παλιό Android σε πίνακα γραφείου για το Mac σας.</b><br>
+Στατιστικά του Mac, συνεδρίες και όρια του Claude Code, μουσική και χειρισμός αφής μέσω Wi-Fi ή USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Λήψη για Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Δοκιμάστε το ζωντανό demo</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Λήψη</b></a> ·
-  <a href="#γρήγορη-εκκίνηση"><b>Γρήγορη εκκίνηση</b></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml"><img src="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml/badge.svg" alt="Κατάσταση build"></a>
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/ersinkoc/phonebox?label=release" alt="Τελευταία έκδοση"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-.NET%2010-512bd4" alt="Windows, Linux, macOS; .NET 10">
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
   <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Άδεια MIT"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="Ο πίνακας σε iPad. Το όνομα του Mac είναι θολωμένο."><br>
+<sub>Ο πίνακας σε iPad. Το όνομα του Mac είναι θολωμένο.</sub></p>
+
+Αυτό το αποθετήριο βασίζεται στο [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). Προσθέτει εγγενή εφαρμογή Mac, διάταξη για iPad και εμφάνιση macOS για τον πίνακα.
+
+## Τι νέο υπάρχει
+
+- **Εγγενής εφαρμογή Mac** στη γραμμή μενού, σε Swift: επεξεργαστής σελίδων με ζωντανή προεπισκόπηση, ξεχωριστές σελίδες για τηλέφωνο (12 × 6) και iPad (12 × 10), υπογεγραμμένες ενημερώσεις. Το περιβάλλον είναι στα ιταλικά.
+- **Θέμα macOS:** μαύρο φόντο και πλακίδια σε στυλ Liquid Glass, μόνο όσο είναι συνδεδεμένο ένα Mac.
+- **Dock:** οι ανοιχτές εφαρμογές του Mac· μια κουκκίδα δείχνει την ενεργή και ένα άγγιγμα φέρνει μια εφαρμογή μπροστά.
+- **Μουσική και Spotify** με εξώφυλλα και ένταση. Σε iPad και iPhone τα χειριστήρια μοιάζουν με το Apple Music, με κάθετη ένταση και ρυθμιζόμενο μέγεθος.
+- **Claude Code:** όρια, τρέχουσες συνεδρίες και αιτήματα άδειας που απαντώνται από τον πίνακα.
+- **Ακολουθεί την οθόνη του Mac:** ο πίνακας σβήνει και ανάβει μαζί της (αρχικά ανενεργό).
+
+## Εγκατάσταση στο Mac
+
+1. Χρειάζεστε **macOS 15 ή νεότερο**. Κατεβάστε το zip από τις [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) και ελέγξτε το SHA-256.
+2. Αποσυμπιέστε το, μετακινήστε το **PhoneBox Native.app** στις Εφαρμογές και ανοίξτε το.
+3. Η εφαρμογή **δεν είναι επικυρωμένη από την Apple (notarized)**: επιτρέψτε την στις **Ρυθμίσεις συστήματος › Απόρρητο και ασφάλεια › Άνοιγμα ούτως ή άλλως**. Η έκδοση Intel δεν έχει εκτελεστεί ποτέ.
+
+- **iPad ή iPhone:** δημιουργήστε την εφαρμογή με το Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). Στις ρυθμίσεις της εφαρμογής Mac ενεργοποιήστε το **Consenti il collegamento via Wi-Fi**, επιλέξτε **Associa un dispositivo…** και σαρώστε τον κωδικό.
+- **Android:** εγκαταστήστε το adb, ενεργοποιήστε τον εντοπισμό σφαλμάτων USB και συνδέστε το καλώδιο. Για τις νέες λειτουργίες, δημιουργήστε την εφαρμογή από αυτόν τον κώδικα.
+
+Με δωρεάν λογαριασμό προγραμματιστή Apple, η εφαρμογή iOS πρέπει να εγκαθίσταται ξανά κάθε 7 ημέρες.
+
+Η εφαρμογή Mac δεν διαθέτει ακόμη Docker, OBS, Home Assistant, Discord και άλλες ενσωματώσεις του αρχικού πράκτορα.
+
+## Αρχικός πράκτορας (Windows, Linux, macOS)
+
+Από εδώ περιγράφεται το αρχικό έργο. Οι εντολές του εγκαθιστούν τις δικές του εκδόσεις, χωρίς τις παραπάνω λειτουργίες.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="Το PhoneBox σε τρία τηλέφωνα που δείχνουν σελίδες αυτοματισμών, αρχικής και προγραμματισμού"><br>
 <sub>Παραδείγματα διατάξεων με δεδομένα demo.</sub></p>

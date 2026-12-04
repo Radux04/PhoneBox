@@ -29,23 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Verander een oude Android-telefoon in een bureaupaneel voor je computer.</b><br>
-Pc-statistieken, AI-codeersessies, muziek en aanraakbediening via USB of Wi-Fi.<br>
-Windows, Linux en macOS. Geen root, geen PhoneBox-account en geen clouddienst nodig.</p>
+<p align="center"><b>Maak van een iPad, iPhone of oude Android-telefoon een bureaupaneel voor je Mac.</b><br>
+Mac-statistieken, Claude Code-sessies en -quota, muziek en aanraakbediening via wifi of USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Downloaden voor Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Live demo proberen</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Downloaden</b></a> ·
-  <a href="#snelstart"><b>Snelstart</b></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml"><img src="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml/badge.svg" alt="Build-status"></a>
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/ersinkoc/phonebox?label=release" alt="Nieuwste release"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-.NET%2010-512bd4" alt="Windows, Linux, macOS; .NET 10">
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
   <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT-licentie"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="Het paneel op een iPad. De naam van de Mac is vervaagd."><br>
+<sub>Het paneel op een iPad. De naam van de Mac is vervaagd.</sub></p>
+
+Deze repository is gebaseerd op [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). Ze voegt een native Mac-app, een iPad-indeling en een macOS-uiterlijk voor het paneel toe.
+
+## Nieuw
+
+- **Native Mac-app** in de menubalk, in Swift: pagina-editor met live voorbeeld, eigen pagina's voor telefoon (12 × 6) en iPad (12 × 10), ondertekende updates. De interface is in het Italiaans.
+- **macOS-thema:** zwarte achtergrond en tegels in Liquid Glass-stijl, alleen zolang een Mac verbonden is.
+- **Dock:** de geopende apps van de Mac; een punt markeert de voorste en een tik haalt een app naar voren.
+- **Muziek en Spotify** met hoezen en volume. Op iPad en iPhone lijkt de bediening op Apple Music, met verticaal volume en instelbare grootte.
+- **Claude Code:** quota, lopende sessies en toestemmingsverzoeken die je op het paneel beantwoordt.
+- **Volgt het scherm van de Mac:** het paneel gaat mee uit en weer aan (standaard uit).
+
+## Installatie op de Mac
+
+1. Je hebt **macOS 15 of nieuwer** nodig. Download de zip van de [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) en controleer de SHA-256.
+2. Pak hem uit, zet **PhoneBox Native.app** in Apps en open de app.
+3. De app is **niet genotariseerd**: sta hem toe in **Systeeminstellingen › Privacy en beveiliging › Open toch**. De Intel-versie is nooit uitgevoerd.
+
+- **iPad of iPhone:** bouw de app met Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). Zet in de instellingen van de Mac-app **Consenti il collegamento via Wi-Fi** aan, kies **Associa un dispositivo…** en scan de code.
+- **Android:** installeer adb, zet USB-foutopsporing aan en sluit de kabel aan. Bouw de app uit deze broncode voor de nieuwe functies.
+
+Met een gratis Apple-ontwikkelaarsaccount moet de iOS-app elke 7 dagen opnieuw worden geïnstalleerd.
+
+De Mac-app heeft nog geen Docker, OBS, Home Assistant, Discord en andere integraties van de oorspronkelijke agent.
+
+## Oorspronkelijke agent (Windows, Linux, macOS)
+
+Vanaf hier wordt het oorspronkelijke project beschreven. De opdrachten installeren de versies daarvan, zonder de functies hierboven.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox op drie telefoons"><br>
 <sub>Voorbeeldindelingen met demogegevens.</sub></p>

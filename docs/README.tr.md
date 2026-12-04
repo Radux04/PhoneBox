@@ -29,23 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Eski bir Android telefonu bilgisayarınız için bir masaüstü kontrol paneline dönüştürün.</b><br>
-USB veya Wi-Fi üzerinden PC istatistikleri, yapay zekâ kodlama oturumları, müzik ve dokunmatik kontroller.<br>
-Windows, Linux ve macOS. Root, PhoneBox hesabı veya bulut hizmeti gerekmez.</p>
+<p align="center"><b>Bir iPad'i, iPhone'u veya eski bir Android telefonu Mac'iniz için masaüstü paneline dönüştürün.</b><br>
+Wi-Fi veya USB üzerinden Mac istatistikleri, Claude Code oturumları ve kotaları, müzik ve dokunmatik kontroller.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Mac için indir</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Canlı demoyu dene</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>İndir</b></a> ·
-  <a href="#hızlı-başlangıç"><b>Hızlı başlangıç</b></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml"><img src="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml/badge.svg" alt="Derleme durumu"></a>
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/ersinkoc/phonebox?label=release" alt="Son sürüm"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-.NET%2010-512bd4" alt="Windows, Linux, macOS; .NET 10">
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
   <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT lisansı"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="iPad'deki panel. Mac'in adı bulanıklaştırılmıştır."><br>
+<sub>iPad'deki panel. Mac'in adı bulanıklaştırılmıştır.</sub></p>
+
+Bu depo [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox) projesini temel alır. Yerel bir Mac uygulaması, iPad düzeni ve panel için macOS görünümü ekler.
+
+## Yenilikler
+
+- **Yerel Mac uygulaması**, menü çubuğunda, Swift ile: canlı önizlemeli sayfa düzenleyici, telefon (12 × 6) ve iPad (12 × 10) için ayrı sayfalar, imzalı güncellemeler. Arayüzü İtalyancadır.
+- **macOS teması:** siyah arka plan ve Liquid Glass tarzı kutular, yalnızca bir Mac bağlıyken.
+- **Dock:** Mac'te açık uygulamalar; nokta öndekini gösterir, dokunmak uygulamayı öne getirir.
+- **Müzik ve Spotify**, kapaklar ve ses düzeyiyle. iPad ve iPhone'da kontroller Apple Music'e benzer; ses dikeydir ve boyut ayarlanabilir.
+- **Claude Code:** kotalar, süren oturumlar ve panelden yanıtlanan izin istekleri.
+- **Mac ekranını izler:** panel onunla birlikte kararır ve yeniden açılır (başlangıçta kapalı).
+
+## Mac'e kurulum
+
+1. **macOS 15 veya sonrası** gerekir. Zip dosyasını [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) sayfasından indirip SHA-256 değerini denetleyin.
+2. Açın, **PhoneBox Native.app** uygulamasını Uygulamalar klasörüne taşıyıp çalıştırın.
+3. Uygulama **noter onaylı değildir**: **Sistem Ayarları › Gizlilik ve Güvenlik › Yine de Aç** ile izin verin. Intel sürümü hiç çalıştırılmadı.
+
+- **iPad veya iPhone:** uygulamayı Xcode ile derleyin ([ios/PhoneBox](../ios/PhoneBox/README.md)). Mac uygulamasının ayarlarında **Consenti il collegamento via Wi-Fi** seçeneğini açın, **Associa un dispositivo…** seçip kodu tarayın.
+- **Android:** adb kurun, USB hata ayıklamayı açıp kabloyu bağlayın. Yeni özellikler için uygulamayı bu kaynaklardan derleyin.
+
+Ücretsiz Apple geliştirici hesabıyla iOS uygulaması 7 günde bir yeniden kurulmalıdır.
+
+Mac uygulamasında Docker, OBS, Home Assistant, Discord ve özgün ajanın diğer tümleştirmeleri henüz yoktur.
+
+## Özgün ajan (Windows, Linux, macOS)
+
+Buradan sonrası özgün projeyi anlatır. Komutları, yukarıdaki özellikler olmadan o projenin sürümlerini kurar.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="Otomasyon, ana sayfa ve planlayıcı sayfalarını gösteren üç telefonda PhoneBox"><br>
 <sub>Demo verileriyle örnek düzenler.</sub></p>

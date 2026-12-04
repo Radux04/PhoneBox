@@ -29,13 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Transforme um celular Android antigo em um painel de mesa para o seu computador.</b><br>
-Estatísticas do PC, sessões de programação com IA, música e controles por toque via USB ou Wi-Fi.</p>
+<p align="center"><b>Transforme um iPad, um iPhone ou um Android antigo em um painel de mesa para o seu Mac.</b><br>
+Estatísticas do Mac, sessões e cotas do Claude Code, música e controles por toque via Wi-Fi ou USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Baixar para Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Experimente a demonstração ao vivo</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Baixar</b></a>
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
+  <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="O painel em um iPad. O nome do Mac está desfocado."><br>
+<sub>O painel em um iPad. O nome do Mac está desfocado.</sub></p>
+
+Este repositório é baseado em [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). Ele acrescenta um app nativo para Mac, um layout para iPad e um visual macOS para o painel.
+
+## Novidades
+
+- **App nativo para Mac** na barra de menus, em Swift: editor de páginas com prévia ao vivo, páginas próprias para celular (12 × 6) e iPad (12 × 10), atualizações assinadas. A interface está em italiano.
+- **Tema macOS:** fundo preto e blocos no estilo Liquid Glass, só enquanto um Mac está conectado.
+- **Dock:** os apps abertos no Mac; um ponto marca o que está na frente e um toque traz um app para a frente.
+- **Música e Spotify** com capas e volume. No iPad e no iPhone os controles lembram o Apple Music, com volume vertical e tamanho ajustável.
+- **Claude Code:** cotas, sessões em andamento e pedidos de permissão respondidos pelo painel.
+- **Acompanha a tela do Mac:** o painel apaga e acende com ela (desativado no início).
+
+## Instalação no Mac
+
+1. É preciso ter **macOS 15 ou mais recente**. Baixe o zip das [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) e confira o SHA-256.
+2. Descompacte, mova **PhoneBox Native.app** para Aplicativos e abra.
+3. O app **não é notarizado**: permita-o em **Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim**. A versão Intel nunca foi executada.
+
+- **iPad ou iPhone:** compile o app com o Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). Nos ajustes do app do Mac ative **Consenti il collegamento via Wi-Fi**, escolha **Associa un dispositivo…** e escaneie o código.
+- **Android:** instale o adb, ative a depuração USB e conecte o cabo. Para as novidades, compile o app a partir deste código.
+
+Com uma conta gratuita de desenvolvedor Apple, o app iOS precisa ser reinstalado a cada 7 dias.
+
+O app do Mac ainda não tem Docker, OBS, Home Assistant, Discord nem outras integrações do agente original.
+
+## Agente original (Windows, Linux, macOS)
+
+Daqui em diante é descrito o projeto original. Seus comandos instalam as versões dele, sem as funções acima.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox mostrando as páginas de automação, home e planner em três telefones Android"></p>
 

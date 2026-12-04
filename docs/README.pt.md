@@ -29,23 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Transforme um telemóvel Android antigo num painel de secretária para o seu computador.</b><br>
-Estatísticas do PC, sessões de programação com IA, música e controlos táteis por USB ou Wi-Fi.<br>
-Windows, Linux e macOS. Sem root, sem conta PhoneBox e sem serviço na nuvem.</p>
+<p align="center"><b>Transforme um iPad, um iPhone ou um Android antigo num painel de secretária para o seu Mac.</b><br>
+Estatísticas do Mac, sessões e quotas do Claude Code, música e controlos táteis por Wi-Fi ou USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Transferir para Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Experimentar demonstração</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Transferir</b></a> ·
-  <a href="#início-rápido"><b>Início rápido</b></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml"><img src="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml/badge.svg" alt="Estado da compilação"></a>
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/ersinkoc/phonebox?label=release" alt="Última versão"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-.NET%2010-512bd4" alt="Windows, Linux, macOS; .NET 10">
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
   <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Licença MIT"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="O painel num iPad. O nome do Mac está desfocado."><br>
+<sub>O painel num iPad. O nome do Mac está desfocado.</sub></p>
+
+Este repositório baseia-se em [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). Acrescenta uma app nativa para Mac, um layout para iPad e um aspeto macOS para o painel.
+
+## Novidades
+
+- **App nativa para Mac** na barra de menus, em Swift: editor de páginas com pré-visualização em direto, páginas próprias para telemóvel (12 × 6) e iPad (12 × 10), atualizações assinadas. A interface está em italiano.
+- **Tema macOS:** fundo preto e mosaicos ao estilo Liquid Glass, apenas enquanto um Mac está ligado.
+- **Dock:** as apps abertas no Mac; um ponto assinala a que está à frente e um toque traz uma app para a frente.
+- **Música e Spotify** com capas e volume. No iPad e no iPhone os controlos parecem-se com os do Apple Music, com volume vertical e tamanho ajustável.
+- **Claude Code:** quotas, sessões em curso e pedidos de permissão a que se responde no painel.
+- **Segue o ecrã do Mac:** o painel apaga-se e acende-se com ele (desativado de início).
+
+## Instalação no Mac
+
+1. Precisa do **macOS 15 ou posterior**. Transfira o zip das [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) e verifique o SHA-256.
+2. Descomprima-o, mova **PhoneBox Native.app** para Aplicações e abra-a.
+3. A app **não está notarizada**: autorize-a em **Definições do Sistema › Privacidade e segurança › Abrir mesmo assim**. A versão Intel nunca foi executada.
+
+- **iPad ou iPhone:** compile a app com o Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). Nas definições da app do Mac ative **Consenti il collegamento via Wi-Fi**, escolha **Associa un dispositivo…** e leia o código.
+- **Android:** instale o adb, ative a depuração USB e ligue o cabo. Para as novidades, compile a app a partir deste código.
+
+Com uma conta de programador Apple gratuita, a app iOS tem de ser reinstalada a cada 7 dias.
+
+A app do Mac ainda não tem Docker, OBS, Home Assistant, Discord nem outras integrações do agente original.
+
+## Agente original (Windows, Linux, macOS)
+
+A partir daqui descreve-se o projeto original. Os seus comandos instalam as versões dele, sem as funções acima.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox em três telemóveis"><br>
 <sub>Esquemas de exemplo com dados de demonstração.</sub></p>

@@ -29,13 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>पुराने Android फ़ोन को अपने कंप्यूटर के लिए डेस्क पैनल बनाएँ।</b><br>
-USB या Wi-Fi से जुड़कर PC की स्थिति, AI कोडिंग सेशन और संगीत देखें, और टच से नियंत्रण करें।</p>
+<p align="center"><b>iPad, iPhone या पुराने Android फ़ोन को अपने Mac के लिए डेस्क पैनल में बदलें।</b><br>
+Wi-Fi या USB से Mac के आँकड़े, Claude Code के सत्र और कोटा, संगीत और टच नियंत्रण।</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Mac के लिए डाउनलोड करें</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>लाइव डेमो का प्रयास करें</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>डाउनलोड</b></a>
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
+  <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="iPad पर पैनल। Mac का नाम धुंधला किया गया है।"><br>
+<sub>iPad पर पैनल। Mac का नाम धुंधला किया गया है।</sub></p>
+
+यह रिपॉज़िटरी [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox) पर आधारित है। इसमें नेटिव Mac ऐप, iPad लेआउट और पैनल के लिए macOS रूप जोड़ा गया है।
+
+## नया क्या है
+
+- **नेटिव Mac ऐप**, मेनू बार में, Swift में बना: लाइव पूर्वावलोकन वाला पेज संपादक, फ़ोन (12 × 6) और iPad (12 × 10) के अलग पेज, हस्ताक्षरित अपडेट। इसका इंटरफ़ेस इतालवी में है।
+- **macOS थीम:** काली पृष्ठभूमि और Liquid Glass शैली की टाइलें, केवल जब Mac जुड़ा हो।
+- **Dock:** Mac पर खुले ऐप; बिंदु सबसे आगे वाला ऐप दिखाता है और टैप करने पर ऐप आगे आ जाता है।
+- **संगीत और Spotify**, कवर और वॉल्यूम के साथ। iPad और iPhone पर नियंत्रण Apple Music जैसे हैं, वॉल्यूम खड़ा है और आकार बदला जा सकता है।
+- **Claude Code:** कोटा, चल रहे सत्र और अनुमति के अनुरोध, जिनका उत्तर पैनल से दिया जा सकता है।
+- **Mac की स्क्रीन के साथ:** पैनल उसके साथ बंद और फिर चालू होता है (शुरू में बंद)।
+
+## Mac पर इंस्टॉल करें
+
+1. **macOS 15 या नया** चाहिए। [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) से zip डाउनलोड करें और SHA-256 जाँचें।
+2. इसे अनज़िप करें, **PhoneBox Native.app** को Applications में ले जाएँ और खोलें।
+3. ऐप **नोटराइज़ नहीं है**: इसे **सिस्टम सेटिंग › गोपनीयता और सुरक्षा › फिर भी खोलें** में अनुमति दें। Intel संस्करण कभी चलाया नहीं गया।
+
+- **iPad या iPhone:** ऐप को Xcode से बनाएँ ([ios/PhoneBox](../ios/PhoneBox/README.md))। Mac ऐप की सेटिंग में **Consenti il collegamento via Wi-Fi** चालू करें, **Associa un dispositivo…** चुनें और कोड स्कैन करें।
+- **Android:** adb इंस्टॉल करें, USB डिबगिंग चालू करें और केबल जोड़ें। नई सुविधाओं के लिए ऐप को इसी स्रोत से बनाएँ।
+
+मुफ़्त Apple डेवलपर खाते के साथ iOS ऐप को हर 7 दिन में दोबारा इंस्टॉल करना पड़ता है।
+
+Mac ऐप में अभी Docker, OBS, Home Assistant, Discord और मूल एजेंट के अन्य एकीकरण नहीं हैं।
+
+## मूल एजेंट (Windows, Linux, macOS)
+
+यहाँ से मूल परियोजना का वर्णन है। इसके कमांड उसी परियोजना के संस्करण इंस्टॉल करते हैं, ऊपर की सुविधाओं के बिना।
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox तीन Android फोनों पर स्वचालन, घर और प्लानर पृष्ठ दिखा रहा है"></p>
 

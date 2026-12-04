@@ -29,13 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>쓰지 않는 Android 휴대전화를 컴퓨터용 데스크 패널로 바꿔 보세요.</b><br>
-USB 또는 Wi-Fi로 연결해 PC 상태, AI 코딩 세션, 음악을 확인하고 터치로 제어할 수 있습니다.</p>
+<p align="center"><b>iPad, iPhone 또는 오래된 Android 휴대폰을 Mac용 데스크 패널로 바꿔 보세요.</b><br>
+Wi-Fi 또는 USB로 Mac 상태, Claude Code 세션과 할당량, 음악을 보고 터치로 제어합니다.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Mac용 다운로드</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>라이브 데모를 시도해 보세요</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>다운로드</b></a>
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
+  <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="iPad의 패널. Mac 이름은 흐리게 처리했습니다."><br>
+<sub>iPad의 패널. Mac 이름은 흐리게 처리했습니다.</sub></p>
+
+이 저장소는 [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox)를 기반으로 합니다. 네이티브 Mac 앱, iPad 레이아웃, 패널의 macOS 모양을 추가합니다.
+
+## 새로운 기능
+
+- **네이티브 Mac 앱**: Swift로 만든 메뉴 막대 앱입니다. 실시간 미리보기가 있는 페이지 편집기, 휴대폰(12 × 6)과 iPad(12 × 10)용 별도 페이지, 서명된 업데이트를 제공합니다. 화면은 이탈리아어입니다.
+- **macOS 테마:** 검은 배경과 Liquid Glass 스타일 타일. Mac이 연결된 동안에만 표시됩니다.
+- **Dock:** Mac에서 열려 있는 앱을 보여 줍니다. 점은 맨 앞 앱을 나타내고, 탭하면 앱이 앞으로 나옵니다.
+- **음악과 Spotify**: 앨범 표지와 음량을 지원합니다. iPad와 iPhone에서는 Apple Music과 비슷한 제어, 세로 음량, 크기 조절을 제공합니다.
+- **Claude Code:** 할당량, 실행 중인 세션, 패널에서 답할 수 있는 권한 요청.
+- **Mac 화면 따라가기:** 패널이 화면과 함께 꺼지고 다시 켜집니다(처음에는 꺼짐).
+
+## Mac에 설치
+
+1. **macOS 15 이상**이 필요합니다. [GitHub Releases](https://github.com/Radux04/PhoneBox/releases)에서 zip을 받아 SHA-256을 확인하세요.
+2. 압축을 풀고 **PhoneBox Native.app**을 응용 프로그램으로 옮겨 여세요.
+3. 이 앱은 **공증되지 않았습니다**. **시스템 설정 › 개인정보 보호 및 보안 › 그래도 열기**에서 허용하세요. Intel 버전은 실행된 적이 없습니다.
+
+- **iPad 또는 iPhone:** Xcode로 앱을 빌드하세요([ios/PhoneBox](../ios/PhoneBox/README.md)). Mac 앱 설정에서 **Consenti il collegamento via Wi-Fi**를 켜고 **Associa un dispositivo**…를 선택해 코드를 스캔하세요.
+- **Android:** adb를 설치하고 USB 디버깅을 켠 뒤 케이블을 연결하세요. 새 기능을 쓰려면 이 소스에서 앱을 빌드하세요.
+
+무료 Apple 개발자 계정에서는 iOS 앱을 7일마다 다시 설치해야 합니다.
+
+Mac 앱에는 아직 Docker, OBS, Home Assistant, Discord 등 원래 에이전트의 통합 기능이 없습니다.
+
+## 원래 에이전트(Windows, Linux, macOS)
+
+여기부터는 원래 프로젝트에 대한 설명입니다. 해당 명령은 위 기능이 없는 원래 프로젝트의 버전을 설치합니다.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox 3개의 Android 전화기에서 자동화, 홈 및 플래너 페이지를 보여주는 모습"></p>
 

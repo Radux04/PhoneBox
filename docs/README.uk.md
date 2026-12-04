@@ -29,13 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Перетворіть старий телефон Android на настільну панель для комп’ютера.</b><br>
-Статистика ПК, сеанси програмування з ШІ, музика й сенсорне керування через USB або Wi-Fi.</p>
+<p align="center"><b>Перетворіть iPad, iPhone або старий телефон Android на настільну панель для вашого Mac.</b><br>
+Статистика Mac, сеанси та квоти Claude Code, музика й сенсорне керування через Wi-Fi або USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Завантажити для Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Спробувати демонстрацію</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Звантажити</b></a>
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
+  <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="Панель на iPad. Назву Mac розмито."><br>
+<sub>Панель на iPad. Назву Mac розмито.</sub></p>
+
+Цей репозиторій базується на [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). Він додає нативну програму для Mac, макет для iPad і вигляд панелі у стилі macOS.
+
+## Що нового
+
+- **Нативна програма для Mac** у рядку меню, на Swift: редактор сторінок із живим переглядом, окремі сторінки для телефона (12 × 6) та iPad (12 × 10), підписані оновлення. Інтерфейс італійською мовою.
+- **Тема macOS:** чорне тло й плитки у стилі Liquid Glass, лише поки під'єднано Mac.
+- **Dock:** відкриті на Mac програми; крапка позначає активну, дотик виводить програму наперед.
+- **Музика та Spotify** з обкладинками й гучністю. На iPad та iPhone керування схоже на Apple Music: вертикальна гучність і змінний розмір.
+- **Claude Code:** квоти, поточні сеанси та запити дозволів, на які можна відповісти з панелі.
+- **Стежить за екраном Mac:** панель гасне й вмикається разом із ним (спочатку вимкнено).
+
+## Встановлення на Mac
+
+1. Потрібна **macOS 15 або новіша**. Завантажте zip зі сторінки [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) і перевірте SHA-256.
+2. Розпакуйте його, перемістіть **PhoneBox Native.app** у «Програми» та відкрийте.
+3. Програма **не нотаризована**: дозвольте її в **Системні параметри › Приватність і безпека › Усе одно відкрити**. Версію для Intel жодного разу не запускали.
+
+- **iPad або iPhone:** зберіть програму в Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). У параметрах програми для Mac увімкніть **Consenti il collegamento via Wi-Fi**, виберіть **Associa un dispositivo…** і відскануйте код.
+- **Android:** встановіть adb, увімкніть налагодження USB і під'єднайте кабель. Для нових функцій зберіть програму з цих джерел.
+
+З безкоштовним обліковим записом розробника Apple програму iOS треба перевстановлювати кожні 7 днів.
+
+Програма для Mac поки не має Docker, OBS, Home Assistant, Discord та інших інтеграцій початкового агента.
+
+## Початковий агент (Windows, Linux, macOS)
+
+Далі описано початковий проєкт. Його команди встановлюють його випуски, без наведених вище функцій.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox показує автоматизацію, домашню сторінку та сторінки планувальника на трьох телефонах Android"></p>
 

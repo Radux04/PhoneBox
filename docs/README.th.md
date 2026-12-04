@@ -29,13 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>เปลี่ยนโทรศัพท์ Android เครื่องเก่าให้เป็นแผงควบคุมบนโต๊ะสำหรับคอมพิวเตอร์ของคุณ</b><br>
-ดูสถานะพีซี เซสชันเขียนโค้ดด้วย AI และเพลง พร้อมควบคุมด้วยการสัมผัสผ่าน USB หรือ Wi-Fi</p>
+<p align="center"><b>เปลี่ยน iPad, iPhone หรือโทรศัพท์ Android เครื่องเก่าให้เป็นแผงตั้งโต๊ะสำหรับ Mac ของคุณ</b><br>
+ดูสถานะ Mac เซสชันและโควตา Claude Code เพลง และควบคุมด้วยการแตะผ่าน Wi-Fi หรือ USB</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>ดาวน์โหลดสำหรับ Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>ลองดูตัวอย่างสด</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>ดาวน์โหลด</b></a>
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
+  <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="แผงบน iPad ชื่อ Mac ถูกทำให้เบลอ"><br>
+<sub>แผงบน iPad ชื่อ Mac ถูกทำให้เบลอ</sub></p>
+
+คลังนี้พัฒนาต่อจาก [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox) โดยเพิ่มแอป Mac แบบเนทีฟ เลย์เอาต์สำหรับ iPad และรูปลักษณ์ macOS ให้แผง
+
+## มีอะไรใหม่
+
+- **แอป Mac แบบเนทีฟ** บนแถบเมนู เขียนด้วย Swift มีตัวแก้ไขหน้าพร้อมตัวอย่างสด หน้าแยกสำหรับโทรศัพท์ (12 × 6) และ iPad (12 × 10) และการอัปเดตที่ลงลายเซ็น ส่วนติดต่อเป็นภาษาอิตาลี
+- **ธีม macOS:** พื้นหลังสีดำและไทล์สไตล์ Liquid Glass แสดงเฉพาะเมื่อเชื่อมต่อกับ Mac
+- **Dock:** แอปที่เปิดอยู่บน Mac จุดบอกแอปที่อยู่ด้านหน้า แตะเพื่อนำแอปมาด้านหน้า
+- **เพลงและ Spotify** พร้อมภาพปกและระดับเสียง บน iPad และ iPhone ปุ่มควบคุมคล้าย Apple Music มีแถบเสียงแนวตั้งและปรับขนาดได้
+- **Claude Code:** โควตา เซสชันที่กำลังทำงาน และคำขอสิทธิ์ที่ตอบได้จากแผง
+- **ตามหน้าจอ Mac:** แผงดับและสว่างตามหน้าจอ (เริ่มต้นปิดอยู่)
+
+## การติดตั้งบน Mac
+
+1. ต้องใช้ **macOS 15 ขึ้นไป** ดาวน์โหลดไฟล์ zip จาก [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) แล้วตรวจสอบ SHA-256
+2. แตกไฟล์ ย้าย **PhoneBox Native.app** ไปที่โฟลเดอร์แอปพลิเคชัน แล้วเปิด
+3. แอปนี้ **ยังไม่ผ่านการรับรองจาก Apple (notarized)** ให้อนุญาตที่ **การตั้งค่าระบบ › ความเป็นส่วนตัวและความปลอดภัย › เปิดต่อไป** รุ่น Intel ยังไม่เคยถูกเรียกใช้
+
+- **iPad หรือ iPhone:** สร้างแอปด้วย Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)) ในการตั้งค่าของแอป Mac เปิด **Consenti il collegamento via Wi-Fi** เลือก **Associa un dispositivo…** แล้วสแกนรหัส
+- **Android:** ติดตั้ง adb เปิดการแก้ไขข้อบกพร่อง USB แล้วต่อสาย หากต้องการคุณสมบัติใหม่ ให้สร้างแอปจากซอร์สนี้
+
+หากใช้บัญชีนักพัฒนา Apple แบบฟรี ต้องติดตั้งแอป iOS ใหม่ทุก 7 วัน
+
+แอป Mac ยังไม่มี Docker, OBS, Home Assistant, Discord และการเชื่อมต่ออื่น ๆ ของเอเจนต์ต้นฉบับ
+
+## เอเจนต์ต้นฉบับ (Windows, Linux, macOS)
+
+ต่อจากนี้เป็นคำอธิบายโครงการต้นฉบับ คำสั่งจะติดตั้งรุ่นของโครงการนั้นซึ่งไม่มีคุณสมบัติข้างต้น
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox แสดงหน้าอัตโนมัติ, หน้าบ้าน และหน้าวางแผนบนสาม Android โทรศัพท์"></p>
 

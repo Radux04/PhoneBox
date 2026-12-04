@@ -29,23 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Transformă un telefon Android vechi într-un panou de birou pentru computerul tău.</b><br>
-Statistici PC, sesiuni de programare cu AI, muzică și comenzi tactile prin USB sau Wi-Fi.<br>
-Windows, Linux și macOS. Fără root, fără cont PhoneBox și fără serviciu cloud.</p>
+<p align="center"><b>Transformă un iPad, un iPhone sau un telefon Android vechi într-un panou de birou pentru Mac-ul tău.</b><br>
+Statistici ale Mac-ului, sesiuni și cote Claude Code, muzică și comenzi tactile prin Wi-Fi sau USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Descarcă pentru Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Încearcă demo-ul interactiv</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Descarcă</b></a> ·
-  <a href="#pornire-rapidă"><b>Pornire rapidă</b></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml"><img src="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/ersinkoc/phonebox?label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-.NET%2010-512bd4" alt="Windows, Linux, macOS; .NET 10">
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
   <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="Panoul pe un iPad. Numele Mac-ului este estompat."><br>
+<sub>Panoul pe un iPad. Numele Mac-ului este estompat.</sub></p>
+
+Acest depozit se bazează pe [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). Adaugă o aplicație Mac nativă, un aranjament pentru iPad și un aspect macOS pentru panou.
+
+## Noutăți
+
+- **Aplicație Mac nativă** în bara de meniuri, în Swift: editor de pagini cu previzualizare live, pagini separate pentru telefon (12 × 6) și iPad (12 × 10), actualizări semnate. Interfața este în italiană.
+- **Tema macOS:** fundal negru și casete în stil Liquid Glass, doar cât timp este conectat un Mac.
+- **Dock:** aplicațiile deschise pe Mac; un punct o marchează pe cea din față, iar o atingere aduce o aplicație în față.
+- **Muzică și Spotify** cu coperte și volum. Pe iPad și iPhone comenzile seamănă cu Apple Music, cu volum vertical și dimensiune reglabilă.
+- **Claude Code:** cote, sesiuni în curs și cereri de permisiune la care răspunzi de pe panou.
+- **Urmează ecranul Mac-ului:** panoul se stinge și se aprinde odată cu el (dezactivat inițial).
+
+## Instalare pe Mac
+
+1. Ai nevoie de **macOS 15 sau mai nou**. Descarcă zip-ul din [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) și verifică SHA-256.
+2. Dezarhivează-l, mută **PhoneBox Native.app** în Aplicații și deschide-l.
+3. Aplicația **nu este notarizată**: permite-o în **Configurări sistem › Intimitate și securitate › Deschide oricum**. Versiunea Intel nu a fost rulată niciodată.
+
+- **iPad sau iPhone:** compilează aplicația cu Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). În configurările aplicației Mac activează **Consenti il collegamento via Wi-Fi**, alege **Associa un dispositivo…** și scanează codul.
+- **Android:** instalează adb, activează depanarea USB și conectează cablul. Pentru noutăți, compilează aplicația din aceste surse.
+
+Cu un cont gratuit de dezvoltator Apple, aplicația iOS trebuie reinstalată la fiecare 7 zile.
+
+Aplicația Mac nu are încă Docker, OBS, Home Assistant, Discord și alte integrări ale agentului original.
+
+## Agentul original (Windows, Linux, macOS)
+
+De aici este descris proiectul original. Comenzile sale instalează versiunile lui, fără funcțiile de mai sus.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox on three phones showing automation, home and planner pages"><br>
 <sub>Exemple de layout-uri cu date demo.</sub></p>

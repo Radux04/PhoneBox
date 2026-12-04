@@ -29,23 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Zamień stary telefon z Androidem w biurkowy panel dla swojego komputera.</b><br>
-Statystyki PC, sesje kodowania AI, muzyka i sterowanie dotykowe przez USB lub Wi-Fi.<br>
-Windows, Linux i macOS. Bez roota, bez konta PhoneBox i bez chmury.</p>
+<p align="center"><b>Zamień iPada, iPhone'a lub stary telefon z Androidem w panel biurkowy dla swojego Maca.</b><br>
+Statystyki Maca, sesje i limity Claude Code, muzyka i sterowanie dotykowe przez Wi-Fi lub USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Pobierz na Maca</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Wypróbuj demo</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Pobierz</b></a> ·
-  <a href="#szybki-start"><b>Szybki start</b></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml"><img src="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml/badge.svg" alt="Status budowania"></a>
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/ersinkoc/phonebox?label=release" alt="Najnowsze wydanie"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-.NET%2010-512bd4" alt="Windows, Linux, macOS; .NET 10">
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
   <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Licencja MIT"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="Panel na iPadzie. Nazwa Maca jest rozmyta."><br>
+<sub>Panel na iPadzie. Nazwa Maca jest rozmyta.</sub></p>
+
+To repozytorium bazuje na [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). Dodaje natywną aplikację na Maca, układ dla iPada i wygląd macOS dla panelu.
+
+## Co nowego
+
+- **Natywna aplikacja na Maca** na pasku menu, w Swifcie: edytor stron z podglądem na żywo, osobne strony dla telefonu (12 × 6) i iPada (12 × 10), podpisane aktualizacje. Interfejs jest po włosku.
+- **Motyw macOS:** czarne tło i kafelki w stylu Liquid Glass, tylko gdy podłączony jest Mac.
+- **Dock:** aplikacje otwarte na Macu; kropka oznacza aktywną, a dotknięcie przenosi aplikację na wierzch.
+- **Muzyka i Spotify** z okładkami i głośnością. Na iPadzie i iPhonie sterowanie przypomina Apple Music, z pionową głośnością i regulowanym rozmiarem.
+- **Claude Code:** limity, trwające sesje i prośby o zgodę, na które odpowiadasz z panelu.
+- **Podąża za ekranem Maca:** panel gaśnie i zapala się razem z nim (domyślnie wyłączone).
+
+## Instalacja na Macu
+
+1. Wymagany jest **macOS 15 lub nowszy**. Pobierz plik zip z [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) i sprawdź SHA-256.
+2. Rozpakuj go, przenieś **PhoneBox Native.app** do Aplikacji i otwórz.
+3. Aplikacja **nie jest notaryzowana**: zezwól na nią w **Ustawienia systemowe › Prywatność i ochrona › Otwórz mimo to**. Wersja Intel nigdy nie była uruchomiona.
+
+- **iPad lub iPhone:** zbuduj aplikację w Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). W ustawieniach aplikacji na Macu włącz **Consenti il collegamento via Wi-Fi**, wybierz **Associa un dispositivo…** i zeskanuj kod.
+- **Android:** zainstaluj adb, włącz debugowanie USB i podłącz kabel. Aby mieć nowe funkcje, zbuduj aplikację z tych źródeł.
+
+Z bezpłatnym kontem dewelopera Apple aplikację na iOS trzeba instalować ponownie co 7 dni.
+
+Aplikacja na Maca nie ma jeszcze Dockera, OBS, Home Assistant, Discorda i innych integracji oryginalnego agenta.
+
+## Oryginalny agent (Windows, Linux, macOS)
+
+Dalej opisany jest oryginalny projekt. Jego polecenia instalują jego wydania, bez funkcji wymienionych wyżej.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox na trzech telefonach"><br>
 <sub>Przykładowe układy z danymi demonstracyjnymi.</sub></p>
