@@ -29,23 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Превратите старый Android-смартфон в настольную панель управления для вашего компьютера.</b><br>
-Статистика ПК, сессии ИИ-программирования, музыка и сенсорное управление по USB или Wi-Fi.<br>
-Windows, Linux и macOS. Без root, без аккаунта PhoneBox и без облачных сервисов.</p>
+<p align="center"><b>Превратите iPad, iPhone или старый телефон Android в настольную панель для вашего Mac.</b><br>
+Статистика Mac, сеансы и квоты Claude Code, музыка и сенсорное управление по Wi-Fi или USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Скачать для Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Живое демо</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Скачать</b></a> ·
-  <a href="#быстрый-старт"><b>Быстрый старт</b></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml"><img src="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml/badge.svg" alt="Статус сборки"></a>
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/ersinkoc/phonebox?label=release" alt="Последний релиз"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-.NET%2010-512bd4" alt="Windows, Linux, macOS; .NET 10">
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
   <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Лицензия MIT"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="Панель на iPad. Имя Mac размыто."><br>
+<sub>Панель на iPad. Имя Mac размыто.</sub></p>
+
+Этот репозиторий основан на [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). Он добавляет нативное приложение для Mac, макет для iPad и оформление панели в стиле macOS.
+
+## Что нового
+
+- **Нативное приложение для Mac** в строке меню, на Swift: редактор страниц с живым предпросмотром, отдельные страницы для телефона (12 × 6) и iPad (12 × 10), подписанные обновления. Интерфейс на итальянском языке.
+- **Тема macOS:** чёрный фон и плитки в стиле Liquid Glass, только пока подключён Mac.
+- **Dock:** открытые на Mac приложения; точка отмечает активное, касание выводит приложение на передний план.
+- **Музыка и Spotify** с обложками и громкостью. На iPad и iPhone управление похоже на Apple Music: вертикальная громкость и настраиваемый размер.
+- **Claude Code:** квоты, текущие сеансы и запросы разрешений, на которые можно ответить с панели.
+- **Следует за экраном Mac:** панель гаснет и включается вместе с ним (изначально выключено).
+
+## Установка на Mac
+
+1. Нужна **macOS 15 или новее**. Скачайте zip со страницы [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) и проверьте SHA-256.
+2. Распакуйте его, переместите **PhoneBox Native.app** в «Программы» и откройте.
+3. Приложение **не нотариально заверено Apple**: разрешите его в **Системные настройки › Конфиденциальность и безопасность › Всё равно открыть**. Версия для Intel ни разу не запускалась.
+
+- **iPad или iPhone:** соберите приложение в Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). В настройках приложения для Mac включите **Consenti il collegamento via Wi-Fi**, выберите **Associa un dispositivo…** и отсканируйте код.
+- **Android:** установите adb, включите отладку по USB и подключите кабель. Для новых функций соберите приложение из этих исходников.
+
+С бесплатной учётной записью разработчика Apple приложение iOS нужно переустанавливать каждые 7 дней.
+
+В приложении для Mac пока нет Docker, OBS, Home Assistant, Discord и других интеграций исходного агента.
+
+## Исходный агент (Windows, Linux, macOS)
+
+Далее описан исходный проект. Его команды устанавливают его выпуски, без перечисленных выше функций.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox на трёх телефонах"><br>
 <sub>Примеры макетов с демо-данными.</sub></p>

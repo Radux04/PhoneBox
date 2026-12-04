@@ -29,23 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>将闲置的 Android 手机变成电脑的桌面控制面板。</b><br>
-通过 USB 或 Wi-Fi 查看电脑状态、AI 编程会话、音乐与触控操作。<br>
-支持 Windows、Linux 和 macOS。无需 Root、无需 PhoneBox 账号、无需云服务。</p>
+<p align="center"><b>将 iPad、iPhone 或闲置的 Android 手机变成 Mac 的桌面面板。</b><br>
+通过 Wi-Fi 或 USB 查看 Mac 状态、Claude Code 会话与配额，播放音乐并触控操作。</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>下载 Mac 版</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>在线演示</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>下载</b></a> ·
-  <a href="#快速开始"><b>快速开始</b></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml"><img src="https://github.com/ersinkoc/phonebox/actions/workflows/build.yml/badge.svg" alt="构建状态"></a>
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><img src="https://img.shields.io/github/v/release/ersinkoc/phonebox?label=release" alt="最新版本"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-.NET%2010-512bd4" alt="Windows, Linux, macOS; .NET 10">
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
   <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT 许可证"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="iPad 上的面板，Mac 名称已模糊处理。"><br>
+<sub>iPad 上的面板，Mac 名称已模糊处理。</sub></p>
+
+本仓库基于 [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox)，新增了原生 Mac 应用、iPad 布局以及面板的 macOS 外观。
+
+## 新功能
+
+- **原生 Mac 应用**：位于菜单栏，使用 Swift 编写；页面编辑器带实时预览，手机（12 × 6）和 iPad（12 × 10）各有独立页面，更新经过签名。界面为意大利语。
+- **macOS 主题：** 黑色背景与 Liquid Glass 风格的卡片，仅在连接 Mac 时显示。
+- **Dock：** 显示 Mac 上打开的应用；圆点标示最前面的应用，轻点即可将应用置于前台。
+- **音乐与 Spotify**：带封面和音量。在 iPad 和 iPhone 上，控件类似 Apple Music，音量条竖直，大小可调。
+- **Claude Code：** 配额、正在运行的会话，以及可在面板上回应的权限请求。
+- **跟随 Mac 屏幕：** 面板随屏幕一同熄灭和点亮（默认关闭）。
+
+## 在 Mac 上安装
+
+1. 需要 **macOS 15 或更高版本**。从 [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) 下载 zip 并核对 SHA-256。
+2. 解压后将 **PhoneBox Native.app** 移到“应用程序”并打开。
+3. 该应用**未经 Apple 公证**：请在**系统设置 › 隐私与安全性 › 仍要打开**中允许。Intel 版本从未运行过。
+
+- **iPad 或 iPhone：** 使用 Xcode 构建应用（[ios/PhoneBox](../ios/PhoneBox/README.md)）。在 Mac 应用的设置中打开 **Consenti il collegamento via Wi-Fi**，选择 **Associa un dispositivo…** 并扫描二维码。
+- **Android：** 安装 adb，开启 USB 调试并连接数据线。要使用新功能，请从本仓库源码构建应用。
+
+使用免费的 Apple 开发者账户时，iOS 应用每 7 天需要重新安装。
+
+Mac 应用尚不支持 Docker、OBS、Home Assistant、Discord 以及原版代理的其他集成。
+
+## 原版代理（Windows、Linux、macOS）
+
+以下内容介绍原项目。其中的命令安装的是原项目的版本，不含上述功能。
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="三部手机上的 PhoneBox 示例"><br>
 <sub>使用演示数据的示例布局。</sub></p>

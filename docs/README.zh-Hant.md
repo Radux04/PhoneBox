@@ -29,13 +29,49 @@
   <b>中文（繁體）</b>
 </p>
 
-<p align="center"><b>把用不到的 Android 手機變成電腦的桌上控制面板。</b><br>
-透過 USB 或 Wi-Fi 檢視電腦資訊、AI 程式開發工作階段和音樂，並使用觸控操作。</p>
+<p align="center"><b>將 iPad、iPhone 或閒置的 Android 手機變成 Mac 的桌面面板。</b><br>
+透過 Wi-Fi 或 USB 查看 Mac 狀態、Claude Code 工作階段與配額，播放音樂並觸控操作。</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>下載 Mac 版</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>試試現場演示</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>下載</b></a>
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
+  <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="iPad 上的面板，Mac 名稱已模糊處理。"><br>
+<sub>iPad 上的面板，Mac 名稱已模糊處理。</sub></p>
+
+本儲存庫以 [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox) 為基礎，新增了原生 Mac App、iPad 版面以及面板的 macOS 外觀。
+
+## 新功能
+
+- **原生 Mac App**：位於選單列，以 Swift 撰寫；頁面編輯器附即時預覽，手機（12 × 6）與 iPad（12 × 10）各有獨立頁面，更新經過簽署。介面為義大利文。
+- **macOS 主題：** 黑色背景與 Liquid Glass 風格的方塊，僅在連接 Mac 時顯示。
+- **Dock：** 顯示 Mac 上開啟的 App；圓點標示最前方的 App，點一下即可將 App 帶到前方。
+- **音樂與 Spotify**：附封面與音量。在 iPad 與 iPhone 上，控制項類似 Apple Music，音量條直立，大小可調。
+- **Claude Code：** 配額、執行中的工作階段，以及可在面板上回覆的權限請求。
+- **跟隨 Mac 螢幕：** 面板隨螢幕一同熄滅與亮起（預設關閉）。
+
+## 在 Mac 上安裝
+
+1. 需要 **macOS 15 或以上版本**。從 [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) 下載 zip 並核對 SHA-256。
+2. 解壓縮後將 **PhoneBox Native.app** 移到「應用程式」並開啟。
+3. 此 App **未經 Apple 公證**：請在**系統設定 › 隱私權與安全性 › 強制打開**中允許。Intel 版本從未執行過。
+
+- **iPad 或 iPhone：** 使用 Xcode 建置 App（[ios/PhoneBox](../ios/PhoneBox/README.md)）。在 Mac App 的設定中開啟 **Consenti il collegamento via Wi-Fi**，選擇 **Associa un dispositivo…** 並掃描條碼。
+- **Android：** 安裝 adb，開啟 USB 偵錯並接上傳輸線。若要使用新功能，請從本儲存庫原始碼建置 App。
+
+使用免費的 Apple 開發者帳號時，iOS App 每 7 天需要重新安裝。
+
+Mac App 尚不支援 Docker、OBS、Home Assistant、Discord 以及原版代理程式的其他整合。
+
+## 原版代理程式（Windows、Linux、macOS）
+
+以下內容介紹原專案。其中的指令安裝的是原專案的版本，不含上述功能。
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox 顯示自動化、家庭和計劃頁面 Android 電話"></p>
 

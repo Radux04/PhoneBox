@@ -29,13 +29,49 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
-<p align="center"><b>Proměňte starý telefon s Androidem v ovládací panel pro počítač.</b><br>
-Stav počítače, relace programování s AI, hudba a dotykové ovládání přes USB nebo Wi-Fi.</p>
+<p align="center"><b>Proměňte iPad, iPhone nebo starý telefon s Androidem ve stolní panel pro svůj Mac.</b><br>
+Statistiky Macu, relace a kvóty Claude Code, hudba a dotykové ovládání přes Wi-Fi nebo USB.</p>
+
+<p align="center"><a href="https://github.com/Radux04/PhoneBox/releases"><b>Stáhnout pro Mac</b></a></p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Vyzkoušejte živé demo</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Stáhnout</b></a>
+  <a href="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml"><img src="https://github.com/Radux04/PhoneBox/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-15%2B-000000" alt="iOS / iPadOS 15+">
+  <img src="https://img.shields.io/badge/Android-5%2B-3ddc84" alt="Android 5+">
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
 </p>
+
+<p align="center"><img src="screenshots/ipad.jpg" width="900" alt="Panel na iPadu. Název Macu je rozmazaný."><br>
+<sub>Panel na iPadu. Název Macu je rozmazaný.</sub></p>
+
+Tento repozitář vychází z [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). Přidává nativní aplikaci pro Mac, rozvržení pro iPad a vzhled macOS pro panel.
+
+## Novinky
+
+- **Nativní aplikace pro Mac** v řádku nabídek, ve Swiftu: editor stránek s živým náhledem, samostatné stránky pro telefon (12 × 6) a iPad (12 × 10), podepsané aktualizace. Rozhraní je v italštině.
+- **Motiv macOS:** černé pozadí a dlaždice ve stylu Liquid Glass, jen když je připojen Mac.
+- **Dock:** aplikace otevřené na Macu; tečka označuje tu v popředí a klepnutí přenese aplikaci dopředu.
+- **Hudba a Spotify** s obaly a hlasitostí. Na iPadu a iPhonu se ovládání podobá Apple Music, se svislou hlasitostí a nastavitelnou velikostí.
+- **Claude Code:** kvóty, běžící relace a žádosti o povolení, na které odpovíte z panelu.
+- **Sleduje obrazovku Macu:** panel s ní zhasne a zase se rozsvítí (ve výchozím stavu vypnuto).
+
+## Instalace na Macu
+
+1. Potřebujete **macOS 15 nebo novější**. Stáhněte zip z [GitHub Releases](https://github.com/Radux04/PhoneBox/releases) a zkontrolujte SHA-256.
+2. Rozbalte ho, přesuňte **PhoneBox Native.app** do Aplikací a otevřete.
+3. Aplikace **není notarizovaná**: povolte ji v **Nastavení systému › Soukromí a zabezpečení › Přesto otevřít**. Verze pro Intel nebyla nikdy spuštěna.
+
+- **iPad nebo iPhone:** sestavte aplikaci v Xcode ([ios/PhoneBox](../ios/PhoneBox/README.md)). V nastavení aplikace pro Mac zapněte **Consenti il collegamento via Wi-Fi**, zvolte **Associa un dispositivo…** a naskenujte kód.
+- **Android:** nainstalujte adb, zapněte ladění USB a připojte kabel. Pro nové funkce sestavte aplikaci z těchto zdrojů.
+
+S bezplatným vývojářským účtem Apple je třeba aplikaci pro iOS každých 7 dní znovu nainstalovat.
+
+Aplikace pro Mac zatím nemá Docker, OBS, Home Assistant, Discord a další integrace původního agenta.
+
+## Původní agent (Windows, Linux, macOS)
+
+Dále je popsán původní projekt. Jeho příkazy instalují jeho vydání, bez výše uvedených funkcí.
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox zobrazující stránky automatizace, domova a plánovače na třech telefonech Android"></p>
 
