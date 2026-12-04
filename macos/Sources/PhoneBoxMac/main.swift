@@ -115,6 +115,7 @@ func selfTest() {
     precondition(Media.artHost(URL(string: "https://i.scdn.co/image/a")!) && !Media.artHost(URL(string: "https://i.scdn.co.evil.it/a")!) && !Media.artHost(URL(string: "http://i.scdn.co/a")!))
     precondition(UsbLink.due(since: 4, sinceChange: 9e9, settled: false, phones: false) && UsbLink.due(since: 4, sinceChange: 5, settled: true, phones: false))
     precondition(!UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: false) && UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: true))
+    precondition(Media.isId("0123456789ABCDEF") && !Media.isId("0123456789ABCDEG") && !Media.isId("\" & x") && !Media.playFromLibrary(playlist: "x\"", song: nil))
     print("self-test ok")
 }
 

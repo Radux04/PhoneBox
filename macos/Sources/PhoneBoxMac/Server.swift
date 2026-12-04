@@ -189,6 +189,9 @@ final class Server {
             reply(c, 200, ["version": Config.version, "config": Config.forPhone(config, Screen.of(r.headers))])
         case ("GET", "pair", 1) where via == .usb: reply(c, 200, Wifi.enabled ? pairing : ["enabled": false, "pc": host])
         case ("POST", "phone", 2) where p[1] == "battery": reply(c, 200, [:])
+        case ("POST", "media", 2) where p[1] == "library":
+            let ok = DispatchQueue.main.sync { Media.playFromLibrary(playlist: r.query["playlist"], song: r.query["song"], shuffle: r.query["shuffle"] == "true") }
+            reply(c, ok ? 200 : 400, ["ok": ok])
         case ("POST", "media", 2):
             media.control(p[1], ms: r.query["ms"].flatMap { Int($0) }) { [weak self] ok in
                 guard let self else { return }
@@ -257,6 +260,13 @@ final class Server {
             // ?ev=: what the panel polls with when its stream is down
             reply(200, state(events: Int(r.query["ev"] ?? "").map { push.since($0) } ?? []))
         case ("media", 1): reply(200, ["media": media.snapshot(wanted: true) ?? NSNull()])
+        case ("media", 2) where p[1] == "library":
+            work.async { reply(200, DispatchQueue.main.sync { Media.library(playlist: r.query["playlist"], search: r.query["q"]) }) }
+        case ("media", 2) where p[1] == "libart":
+            work.async {
+                if let jpeg = DispatchQueue.main.sync(execute: { Media.libraryArt(playlist: r.query["playlist"], song: r.query["song"]) }) { reply(200, jpeg, "image/jpeg") }
+                else { reply(404, ["error": "no artwork"]) }
+            }
         case ("procs", 1): work.async { reply(200, self.processes.groups(top: Int(r.query["top"] ?? "") ?? 40)) }
         case ("procs", 2) where p[1] == "detail": work.async { reply(200, self.processes.detail(r.query["name"] ?? "")) }
         case ("quotas", 1): work.async { reply(200, self.quotas.snapshot()) }

@@ -1969,6 +1969,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Daftar putar Plex (tidak ada yang dicentang = semua)"
     },
     "panel": {
+      "Play": "Putar",
+      "Songs": "Lagu",
+      "{n} songs": "{n} lagu",
+      "Search songs": "Cari lagu",
+      "No songs": "Tidak ada lagu",
+      "Open Music on the Mac and try again": "Buka Musik di Mac lalu coba lagi",
       "Last message": "Pesan terakhir",
       "Turn on MQTT in Settings › General › MQTT.": "Aktifkan MQTT di Pengaturan › Umum › MQTT.",
       "Tap again to send": "Ketuk lagi untuk mengirim",

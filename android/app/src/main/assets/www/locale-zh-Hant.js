@@ -1969,6 +1969,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex 播放清單（未勾選 = 全部）"
     },
     "panel": {
+      "Play": "播放",
+      "Songs": "歌曲",
+      "{n} songs": "{n} 首歌曲",
+      "Search songs": "搜尋歌曲",
+      "No songs": "沒有歌曲",
+      "Open Music on the Mac and try again": "在 Mac 上打開「音樂」後再試一次",
       "Last message": "最後一則訊息",
       "Turn on MQTT in Settings › General › MQTT.": "請在 設定 › 一般 › MQTT 中開啟 MQTT。",
       "Tap again to send": "再點一次以傳送",

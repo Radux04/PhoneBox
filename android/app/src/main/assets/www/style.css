@@ -530,6 +530,47 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 @container (max-width: 250px) { .w-media .vol-val { display: none; } }
 @container (max-width: 224px) { .w-media .vol { display: none; } }
 @container (min-height: 230px) and (min-width: 420px) { .w-media .ic.play { width: 62px; height: 62px; } .w-media .ic { width: 52px; height: 52px; } }
+/* the Music library picker (basic.js openMusicLibrary), drawn like Apple's Music in the dark */
+.am-backdrop { padding: 3vh 3vw; }
+.am { --am-red: #fa2d48; display: flex; flex-direction: column; width: min(980px, 100%); height: 94vh; overflow: hidden; border-radius: 22px; background: #000;
+  box-shadow: 0 0 0 .5px rgba(255, 255, 255, .14), 0 30px 80px #000c; font-family: -apple-system, system-ui, sans-serif; color: #fff; }
+.am-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 14px 18px 10px; }
+.am-back { flex: 0 0 auto; padding: 6px 2px; border: 0; background: none; color: var(--am-red); font-size: 17px; }
+.am-back[hidden] { display: none; }
+.am-search { flex: 1; min-width: 0; padding: 9px 14px; border: 0; border-radius: 10px; background: #1c1c1e; color: #fff; font-size: 17px; }
+.am-search::placeholder { color: #8e8e93; }
+.am-close { flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #1c1c1e; color: #8e8e93; }
+.am-close svg { width: 16px; height: 16px; }
+.am-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 18px 24px; touch-action: pan-y; }
+.am-title { margin: 6px 0 14px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.am-empty { padding: 40px 0; text-align: center; color: #8e8e93; font-size: 15px; }
+.am-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 18px; }
+.am-tile { display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 0; border: 0; background: none; color: #fff; text-align: start; }
+.am-tile b { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-tile:active .am-cover { transform: scale(.96); }
+.am-cover, .am-hero, .am-art { position: relative; display: grid; place-items: center; overflow: hidden; background: linear-gradient(135deg, #3a3a3c, #2c2c2e); color: #8e8e93; transition: transform .2s; }
+.am-cover img, .am-hero img, .am-art img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.am-cover { aspect-ratio: 1; border-radius: 10px; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .1); }
+.am-cover svg { width: 34%; height: 34%; }
+.am-head { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 4px 0 18px; text-align: center; }
+.am-hero { width: min(240px, 46vw); aspect-ratio: 1; margin-bottom: 12px; border-radius: 12px; box-shadow: 0 16px 40px #000a; }
+.am-hero svg { width: 34%; height: 34%; }
+.am-name { margin: 0; font-size: 22px; font-weight: 700; }
+.am-count { color: #8e8e93; font-size: 14px; }
+.am-pills { display: flex; gap: 14px; margin-top: 14px; width: min(420px, 100%); }
+.am-pill { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border: 0; border-radius: 12px; background: #1c1c1e; color: var(--am-red); font-size: 17px; font-weight: 600; }
+.am-pill svg { width: 18px; height: 18px; }
+.am-pill svg[data-icon="play"] { fill: currentColor; stroke: none; }
+.am-pill:active { background: #2c2c2e; }
+.am-songs { display: flex; flex-direction: column; }
+.am-song { display: flex; align-items: center; gap: 12px; padding: 6px 0; border: 0; background: none; color: #fff; text-align: start; }
+.am-song:active { background: #1c1c1e; }
+.am-art { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 6px; }
+.am-art svg { width: 20px; height: 20px; }
+.am-song-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-bottom: .5px solid #2c2c2e; align-self: stretch; justify-content: center; }
+.am-song-text b, .am-song-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-song-text b { font-size: 16px; font-weight: 400; }
+.am-song-text span { font-size: 14px; color: #8e8e93; }
 /* the buttons' size, an option of the widget */
 .w-media.ctl-sized [data-media] { width: calc(44px * var(--ctl)); height: calc(44px * var(--ctl)); }
 .w-media.ctl-sized [data-media] svg { width: calc(24px * var(--ctl)); height: calc(24px * var(--ctl)); }

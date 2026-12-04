@@ -20,8 +20,8 @@ cat > "$app/Contents/Info.plist" <<'P'
   <key>CFBundleExecutable</key><string>PhoneBoxMac</string>
   <key>CFBundleIconFile</key><string>PhoneBox</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1.6</string>
-  <key>CFBundleVersion</key><string>7</string>
+  <key>CFBundleShortVersionString</key><string>0.1.7</string>
+  <key>CFBundleVersion</key><string>8</string>
   <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>NSAppleEventsUsageDescription</key><string>PhoneBox mostra e controlla la musica di Spotify e Music dal telefono.</string>
   <key>NSCalendarsFullAccessUsageDescription</key><string>PhoneBox mostra i prossimi eventi sul telefono.</string>

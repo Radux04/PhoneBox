@@ -1349,6 +1349,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex-Playlists (keine angekreuzt = alle)"
     },
     "panel": {
+      "Play": "Wiedergeben",
+      "Songs": "Titel",
+      "{n} songs": "{n} Titel",
+      "Search songs": "Titel suchen",
+      "No songs": "Keine Titel",
+      "Open Music on the Mac and try again": "Öffne Musik auf dem Mac und versuche es erneut",
       "Last message": "Letzte Nachricht",
       "Turn on MQTT in Settings › General › MQTT.": "Schalten Sie MQTT in Einstellungen › Allgemein › MQTT ein.",
       "Tap again to send": "Zum Senden erneut tippen",
@@ -3103,6 +3109,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlists Plex (aucune cochée = toutes)"
     },
     "panel": {
+      "Play": "Lire",
+      "Songs": "Morceaux",
+      "{n} songs": "{n} morceaux",
+      "Search songs": "Rechercher des morceaux",
+      "No songs": "Aucun morceau",
+      "Open Music on the Mac and try again": "Ouvrez Musique sur le Mac et réessayez",
       "Last message": "Dernier message",
       "Turn on MQTT in Settings › General › MQTT.": "Activez MQTT dans Paramètres › Général › MQTT.",
       "Tap again to send": "Appuyez à nouveau pour envoyer",
@@ -4857,6 +4869,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Listas de Plex (ninguna marcada = todas)"
     },
     "panel": {
+      "Play": "Reproducir",
+      "Songs": "Canciones",
+      "{n} songs": "{n} canciones",
+      "Search songs": "Buscar canciones",
+      "No songs": "No hay canciones",
+      "Open Music on the Mac and try again": "Abre Música en el Mac y vuelve a intentarlo",
       "Last message": "Último mensaje",
       "Turn on MQTT in Settings › General › MQTT.": "Activa MQTT en Ajustes › General › MQTT.",
       "Tap again to send": "Toca de nuevo para enviar",
@@ -6611,6 +6629,14 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlist Plex (nessuna selezionata = tutte)"
     },
     "panel": {
+      "Play": "Riproduci",
+      "Shuffle": "Casuale",
+      "Songs": "Brani",
+      "{n} songs": "{n} brani",
+      "Playlists": "Playlist",
+      "Search songs": "Cerca brani",
+      "No songs": "Nessun brano",
+      "Open Music on the Mac and try again": "Apri Musica sul Mac e riprova",
       "Last message": "Ultimo messaggio",
       "Turn on MQTT in Settings › General › MQTT.": "Attiva MQTT in Impostazioni › Generale › MQTT.",
       "Tap again to send": "Tocca di nuovo per inviare",
@@ -8365,6 +8391,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Listas do Plex (nenhuma marcada = todas)"
     },
     "panel": {
+      "Play": "Reproduzir",
+      "Songs": "Músicas",
+      "{n} songs": "{n} músicas",
+      "Search songs": "Procurar músicas",
+      "No songs": "Sem músicas",
+      "Open Music on the Mac and try again": "Abra a Música no Mac e tente novamente",
       "Last message": "Última mensagem",
       "Turn on MQTT in Settings › General › MQTT.": "Ative o MQTT em Definições › Geral › MQTT.",
       "Tap again to send": "Toque de novo para enviar",
@@ -8933,6 +8965,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlists do Plex (nenhuma marcada = todas)"
     },
     "panel": {
+      "Play": "Reproduzir",
+      "Songs": "Músicas",
+      "{n} songs": "{n} músicas",
+      "Search songs": "Buscar músicas",
+      "No songs": "Nenhuma música",
+      "Open Music on the Mac and try again": "Abra o Música no Mac e tente de novo",
       "Last message": "Última mensagem",
       "Turn on MQTT in Settings › General › MQTT.": "Ative o MQTT em Configurações › Geral › MQTT.",
       "Tap again to send": "Toque de novo para enviar",
@@ -10369,6 +10407,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex-afspeellijsten (geen aangevinkt = alle)"
     },
     "panel": {
+      "Play": "Speel af",
+      "Songs": "Nummers",
+      "{n} songs": "{n} nummers",
+      "Search songs": "Zoek nummers",
+      "No songs": "Geen nummers",
+      "Open Music on the Mac and try again": "Open Muziek op de Mac en probeer het opnieuw",
       "Last message": "Laatste bericht",
       "Turn on MQTT in Settings › General › MQTT.": "Zet MQTT aan via Instellingen › Algemeen › MQTT.",
       "Tap again to send": "Tik nogmaals om te versturen",
@@ -12123,6 +12167,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlisty Plex (żadna zaznaczona = wszystkie)"
     },
     "panel": {
+      "Play": "Odtwórz",
+      "Songs": "Utwory",
+      "{n} songs": "Utwory: {n}",
+      "Search songs": "Szukaj utworów",
+      "No songs": "Brak utworów",
+      "Open Music on the Mac and try again": "Otwórz Muzykę na Macu i spróbuj ponownie",
       "Last message": "Ostatnia wiadomość",
       "Turn on MQTT in Settings › General › MQTT.": "Włącz MQTT w Ustawienia › Ogólne › MQTT.",
       "Tap again to send": "Dotknij ponownie, aby wysłać",
@@ -13974,6 +14024,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "this page": "эта страница"
     },
     "panel": {
+      "Play": "Воспроизвести",
+      "Songs": "Песни",
+      "{n} songs": "Песен: {n}",
+      "Search songs": "Поиск песен",
+      "No songs": "Нет песен",
+      "Open Music on the Mac and try again": "Откройте «Музыку» на Mac и повторите попытку",
       "Last message": "Последнее сообщение",
       "Turn on MQTT in Settings › General › MQTT.": "Включите MQTT в Настройки › Общие › MQTT.",
       "Tap again to send": "Коснитесь ещё раз, чтобы отправить",
@@ -14565,6 +14621,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Λίστες Plex (καμία επιλεγμένη = όλες)"
     },
     "panel": {
+      "Play": "Αναπαραγωγή",
+      "Songs": "Τραγούδια",
+      "{n} songs": "{n} τραγούδια",
+      "Search songs": "Αναζήτηση τραγουδιών",
+      "No songs": "Κανένα τραγούδι",
+      "Open Music on the Mac and try again": "Ανοίξτε τη Μουσική στο Mac και δοκιμάστε ξανά",
       "Last message": "Τελευταίο μήνυμα",
       "Turn on MQTT in Settings › General › MQTT.": "Ενεργοποιήστε το MQTT στις Ρυθμίσεις › Γενικά › MQTT.",
       "Tap again to send": "Πατήστε ξανά για αποστολή",
@@ -15133,6 +15195,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Danh sách phát Plex (không chọn = tất cả)"
     },
     "panel": {
+      "Play": "Phát",
+      "Songs": "Bài hát",
+      "{n} songs": "{n} bài hát",
+      "Search songs": "Tìm bài hát",
+      "No songs": "Không có bài hát",
+      "Open Music on the Mac and try again": "Mở Nhạc trên Mac rồi thử lại",
       "Last message": "Tin nhắn cuối",
       "Turn on MQTT in Settings › General › MQTT.": "Bật MQTT trong Cài đặt › Chung › MQTT.",
       "Tap again to send": "Chạm lại để gửi",
@@ -16887,6 +16955,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex 播放列表（未勾选 = 全部）"
     },
     "panel": {
+      "Play": "播放",
+      "Songs": "歌曲",
+      "{n} songs": "{n} 首歌曲",
+      "Search songs": "搜索歌曲",
+      "No songs": "没有歌曲",
+      "Open Music on the Mac and try again": "在 Mac 上打开“音乐”后重试",
       "Last message": "最后一条消息",
       "Turn on MQTT in Settings › General › MQTT.": "请在 设置 › 常规 › MQTT 中开启 MQTT。",
       "Tap again to send": "再点一次以发送",

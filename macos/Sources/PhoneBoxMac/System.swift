@@ -105,9 +105,9 @@ final class Media {
         return url
     }
     static func artHost(_ url: URL) -> Bool { url.scheme == "https" && url.host == "i.scdn.co" && url.port == nil }
-    private static func jpeg(_ data: Data) -> Data? {
+    private static func jpeg(_ data: Data, size: Int = 600) -> Data? {
         guard data.count < 40_000_000, let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 600]
+        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: size]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
         return NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.85])
     }
@@ -150,6 +150,61 @@ final class Media {
         lock.lock(); shown = (best, Date()); reading = false; lock.unlock()
         loadArt(best)
     }
+
+    /// Music's playlists, the songs of one, or a search of the library, for the panel's picker. Main thread.
+    static func library(playlist: String?, search: String?) -> [String: Any] {
+        guard !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Music").isEmpty else { return ["error": "Music is not open"] }
+        func list(_ d: NSAppleEventDescriptor?) -> [String] { (0..<(d?.numberOfItems ?? 0)).map { d?.atIndex($0 + 1)?.stringValue ?? "" } }
+        func items(_ body: String, _ keys: [String]) -> [[String: Any]]? {
+            var error: NSDictionary?
+            guard let d = NSAppleScript(source: "with timeout of 10 seconds\ntell application \"Music\"\n\(body)\nend tell\nend timeout")?.executeAndReturnError(&error), error == nil else { return nil }
+            let columns = keys.indices.map { list(d.atIndex($0 + 1)) }
+            return (0..<(columns.first?.count ?? 0)).map { i in Dictionary(uniqueKeysWithValues: keys.indices.map { (keys[$0], columns[$0][safe: i] ?? "") }) }
+        }
+        let songs = ["id", "name", "artist"]
+        if let playlist {
+            guard isId(playlist) else { return ["error": "bad playlist"] }
+            let body = "set p to first user playlist whose persistent ID is \"\(playlist)\"\nset n to count tracks of p\nif n > 300 then set n to 300\nif n is 0 then return {{}, {}, {}}\n"
+                + "return {persistent ID of tracks 1 thru n of p, name of tracks 1 thru n of p, artist of tracks 1 thru n of p}"
+            return items(body, songs).map { ["songs": $0] } ?? ["error": "Music did not answer"]
+        }
+        if let search {
+            let text = String(search.unicodeScalars.filter { $0.value >= 32 && $0 != "\"" && $0 != "\\" }.prefix(100))
+            guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return ["songs": []] }
+            let body = "set r to search library playlist 1 for \"\(text)\" only songs\nset a to {}\nset b to {}\nset c to {}\n"
+                + "if r is missing value then return {a, b, c}\nrepeat with t in r\nif (count a) is 50 then exit repeat\nset end of a to persistent ID of t\nset end of b to name of t\nset end of c to artist of t\nend repeat\nreturn {a, b, c}"
+            return items(body, songs).map { ["songs": $0] } ?? ["error": "Music did not answer"]
+        }
+        return items("return {persistent ID of every user playlist whose special kind is not folder, name of every user playlist whose special kind is not folder}", ["id", "name"]).map { ["playlists": $0] }
+            ?? ["error": "Music did not answer"]
+    }
+    /// A small cover for the picker: a song's, or a playlist's (its first song's). Cached, misses too. Main thread.
+    static func libraryArt(playlist: String?, song: String?) -> Data? {
+        let key = (playlist ?? "") + "/" + (song ?? "")
+        if let hit = artCache[key] { return hit }
+        guard playlist.map(isId) != false, song.map(isId) != false, playlist != nil || song != nil else { return nil }
+        let track = song.map { "(first track of library playlist 1 whose persistent ID is \"\($0)\")" }
+            ?? "track 1 of (first user playlist whose persistent ID is \"\(playlist!)\")"
+        var error: NSDictionary?
+        let out = NSAppleScript(source: "with timeout of 5 seconds\ntell application \"Music\" to return data of artwork 1 of \(track)\nend timeout")?.executeAndReturnError(&error)
+        let jpeg = error == nil ? out.flatMap { jpeg($0.data, size: 300) } : nil
+        if artCache.count > 600 { artCache.removeAll() }
+        artCache[key] = jpeg
+        return jpeg
+    }
+    nonisolated(unsafe) private static var artCache: [String: Data?] = [:] // main thread
+
+    /// Plays a song from a playlist (and goes on with that playlist), a song from the library, or a whole playlist, in order or shuffled. Main thread.
+    static func playFromLibrary(playlist: String?, song: String?, shuffle: Bool = false) -> Bool {
+        guard playlist.map(isId) != false, song.map(isId) != false, playlist != nil || song != nil else { return false }
+        let from = playlist.map { "(first user playlist whose persistent ID is \"\($0)\")" } ?? "library playlist 1"
+        let what = song.map { "(first track of \(from) whose persistent ID is \"\($0)\")" } ?? from
+        var error: NSDictionary?
+        NSAppleScript(source: "with timeout of 5 seconds\ntell application \"Music\"\nset shuffle enabled to \(shuffle)\nplay \(what)\nend tell\nend timeout")?.executeAndReturnError(&error)
+        return error == nil
+    }
+    /// Music's persistent IDs are 16 hex digits; nothing else reaches a script.
+    static func isId(_ s: String) -> Bool { s.count == 16 && s.allSatisfy(\.isHexDigit) }
 
     static func parse(_ out: String, _ app: String) -> [String: Any]? {
         let f = out.components(separatedBy: "\u{1f}")
@@ -274,6 +329,7 @@ enum Shortcuts {
             return NSWorkspace.shared.open(url) ? nil : failed
         }
         guard cmd.hasPrefix("/") else { return failed }
+        if let opened = NewWindow.open(s) { return opened ? nil : failed }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: cmd)
         p.arguments = s["args"] as? [String] ?? []
@@ -281,6 +337,38 @@ enum Shortcuts {
         p.standardError = FileHandle.nullDevice
         p.standardInput = FileHandle.nullDevice
         do { try p.run(); return nil } catch { return failed }
+    }
+}
+
+/// A shortcut that opens an app which is already running asks it for a new window, as its own File › New Window would.
+/// Apps not listed here are only brought forward.
+enum NewWindow {
+    private static let scripts: [String: String] = [
+        "com.apple.finder": "make new Finder window", "com.apple.Terminal": "do script \"\"", "com.apple.Safari": "make new document",
+        "com.google.Chrome": "make new window", "com.googlecode.iterm2": "create window with default profile",
+    ]
+    /// Electron apps pass a second launch's arguments to the one running, which opens a window for them.
+    private static let electron: Set<String> = ["com.microsoft.VSCode", "com.microsoft.VSCodeInsiders", "com.todesktop.230313mzl4w4u92"] // the last is Cursor
+
+    /// nil when the shortcut is not "open" with just an app, or that app is not running.
+    static func open(_ s: [String: Any]) -> Bool? {
+        guard (s["args"] as? [String])?.count == 2, let url = ShortcutIcons.app(s), let id = Bundle(url: url)?.bundleIdentifier,
+              !NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty else { return nil }
+        if let body = scripts[id] {
+            return DispatchQueue.main.sync {
+                var error: NSDictionary?
+                NSAppleScript(source: "tell application id \"\(id)\"\n\(body)\nactivate\nend tell")?.executeAndReturnError(&error)
+                return error == nil
+            }
+        }
+        guard electron.contains(id) else { return nil }
+        let config = NSWorkspace.OpenConfiguration()
+        config.createsNewApplicationInstance = true
+        config.arguments = ["--new-window"]
+        let done = DispatchSemaphore(value: 0)
+        nonisolated(unsafe) var ok = false
+        NSWorkspace.shared.openApplication(at: url, configuration: config) { _, error in ok = error == nil; done.signal() }
+        return done.wait(timeout: .now() + 10) == .success && ok
     }
 }
 
@@ -384,3 +472,5 @@ enum Sessions {
         }
     }
 }
+
+extension Array { subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil } }
