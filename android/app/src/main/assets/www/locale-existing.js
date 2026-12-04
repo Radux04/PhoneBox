@@ -6612,6 +6612,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Music library": "Libreria di Music",
+      "Play": "Riproduci",
+      "Shuffle": "Casuale",
+      "Songs": "Brani",
+      "{n} songs": "{n} brani",
       "Playlists": "Playlist",
       "Search songs": "Cerca brani",
       "Play all": "Riproduci tutto",

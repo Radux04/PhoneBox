@@ -107,21 +107,43 @@ W.forecast = {
   },
 };
 
-// Music's library on the Mac, to pick what plays: playlists, a playlist's songs, or a search. Only the native Mac app answers it.
+// Music's library on the Mac, to pick what plays, drawn like Apple's Music: playlists as a grid of covers, a playlist
+// with its cover, Play and Shuffle, songs in rows with their own covers. Only the native Mac app answers it.
+const libArt = new Map(); // "playlist/song" -> promise of a blob URL or null, for the life of the panel
+let libQueue = Promise.resolve(); // one cover at a time: each is a script Music runs on the Mac's main thread
+function libraryArt(query) {
+  if (!libArt.has(query)) {
+    const job = libQueue.then(() => fetch(`${API}/media/libart?${query}`, { headers: PANEL_HEADERS }))
+      .then((r) => (r.ok ? r.blob().then((b) => URL.createObjectURL(b)) : null)).catch(() => null);
+    libQueue = job;
+    libArt.set(query, job);
+  }
+  return libArt.get(query);
+}
+function libCover(cls, query) {
+  const box = h('div', cls, icon('music'));
+  // only covers that come into view are asked for: a long playlist would otherwise keep Music busy for a minute
+  const seen = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    seen.disconnect();
+    libraryArt(query).then((src) => { if (src) { const img = h('img'); img.alt = ''; img.src = src; box.replaceChildren(img); box.classList.add('on'); } });
+  });
+  requestAnimationFrame(() => seen.observe(box));
+  return box;
+}
 function openMusicLibrary() {
   haptic();
-  const backdrop = h('div', 'session-backdrop');
-  const panel = h('div', 'session-panel lib-panel');
+  const backdrop = h('div', 'session-backdrop am-backdrop');
+  const panel = h('div', 'am');
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true');
-  const close = h('button', 'session-close', icon('x'));
+  const close = h('button', 'am-close', icon('x'));
   close.setAttribute('aria-label', t('panel.close'));
-  const back = h('button', 'lib-back', '‹ ' + tp('Playlists'));
-  const title = h('h2', null, tp('Music library'));
-  const search = h('input', 'lib-search');
+  const back = h('button', 'am-back', '‹ ' + tp('Playlists'));
+  const search = h('input', 'am-search');
   search.type = 'search';
   search.placeholder = tp('Search songs');
-  const list = h('div', 'lib-list');
+  const body = h('div', 'am-body');
   const onKey = (e) => { if (e.key === 'Escape') dismiss(); };
   const dismiss = () => { backdrop.remove(); document.removeEventListener('keydown', onKey); };
   close.addEventListener('click', dismiss);
@@ -129,38 +151,40 @@ function openMusicLibrary() {
   let shown = 0; // the latest request wins: an older answer arriving late is dropped
   const load = async (query, draw) => {
     const mine = ++shown;
-    list.replaceChildren(h('div', 'empty', t('w.loading')));
+    body.replaceChildren(h('div', 'am-empty', t('w.loading')));
     try {
       const d = await api('/media/library' + query, 'GET', 15000);
       if (mine !== shown) return;
       if (d.error) throw new Error(d.error);
-      draw(d);
-    } catch (_) { if (mine === shown) list.replaceChildren(h('div', 'empty', tp('Open Music on the Mac and try again'))); }
+      body.replaceChildren(...draw(d));
+      body.scrollTop = 0;
+    } catch (_) { if (mine === shown) body.replaceChildren(h('div', 'am-empty', tp('Open Music on the Mac and try again'))); }
   };
   const play = async (q) => {
     haptic();
     try { await api('/media/library?' + q, 'POST', 8000); dismiss(); emit('tick'); } catch (_) { toast(t('panel.pcNoAnswer'), 'err'); }
   };
-  const songRows = (songs, playlist) => songs.length ? songs.map((s) => {
-    const row = h('button', 'lib-row', h('b', null, s.name), h('span', null, s.artist));
+  const songRows = (songs, playlist) => (songs.length ? [h('div', 'am-songs', ...songs.map((s) => {
+    const row = h('button', 'am-song', libCover('am-art', 'song=' + s.id), h('div', 'am-song-text', h('b', null, s.name), h('span', null, s.artist)));
     row.addEventListener('click', () => play((playlist ? 'playlist=' + playlist + '&' : '') + 'song=' + s.id));
     return row;
-  }) : [h('div', 'empty', tp('No songs'))];
+  }))] : [h('div', 'am-empty', tp('No songs'))]);
   const playlists = () => {
     back.hidden = true;
-    title.textContent = tp('Music library');
-    load('', (d) => list.replaceChildren(...d.playlists.map((p) => {
-      const row = h('button', 'lib-row', h('b', null, p.name));
-      row.addEventListener('click', () => open(p));
-      return row;
-    })));
+    load('', (d) => [h('h1', 'am-title', tp('Playlists')), h('div', 'am-grid', ...d.playlists.map((p) => {
+      const tile = h('button', 'am-tile', libCover('am-cover', 'playlist=' + p.id), h('b', null, p.name));
+      tile.addEventListener('click', () => open(p));
+      return tile;
+    }))]);
   };
   const open = (p) => {
     back.hidden = false;
-    title.textContent = p.name;
-    const all = h('button', 'lib-row lib-all', h('b', null, '▶ ' + tp('Play all')));
-    all.addEventListener('click', () => play('playlist=' + p.id));
-    load('?playlist=' + p.id, (d) => list.replaceChildren(all, ...songRows(d.songs, p.id)));
+    const playAll = h('button', 'am-pill', icon('play'), tp('Play'));
+    const shuffle = h('button', 'am-pill', icon('shuffle'), tp('Shuffle'));
+    playAll.addEventListener('click', () => play('playlist=' + p.id));
+    shuffle.addEventListener('click', () => play('playlist=' + p.id + '&shuffle=true'));
+    load('?playlist=' + p.id, (d) => [h('div', 'am-head', libCover('am-hero', 'playlist=' + p.id), h('h1', 'am-name', p.name),
+      h('div', 'am-count', tpv('{n} songs', { n: d.songs.length })), h('div', 'am-pills', playAll, shuffle)), ...songRows(d.songs, p.id)]);
   };
   let typing = 0;
   search.addEventListener('input', () => {
@@ -169,12 +193,11 @@ function openMusicLibrary() {
       const text = search.value.trim();
       if (!text) { playlists(); return; }
       back.hidden = false;
-      title.textContent = tp('Search songs');
-      load('?q=' + encodeURIComponent(text), (d) => list.replaceChildren(...songRows(d.songs, null)));
+      load('?q=' + encodeURIComponent(text), (d) => [h('h1', 'am-title', tp('Songs')), ...songRows(d.songs, null)]);
     }, 400);
   });
   back.addEventListener('click', () => { search.value = ''; playlists(); });
-  panel.append(h('div', 'session-panel-head', back, close), title, search, list);
+  panel.append(h('div', 'am-bar', back, search, close), body);
   backdrop.append(panel);
   document.body.append(backdrop);
   document.addEventListener('keydown', onKey);
@@ -222,10 +245,10 @@ W.media = {
         emit('tick');
       } catch (_) {}
     }));
-    // the cover picks what plays next: Music's library in a list here; Spotify, which offers no list to other apps, comes forward on the Mac
+    // the cover picks what plays next: Music's library here (also when nothing plays); Spotify, which offers no list to other apps, comes forward on the Mac
     q('.art-wrap').addEventListener('click', () => {
-      if (!media || media.phone || D.state?.os !== 'macos') return;
-      if (media.app === 'Music') openMusicLibrary();
+      if (media?.phone || D.state?.os !== 'macos') return;
+      if (!media || media.app === 'Music') openMusicLibrary(); // nothing playing: the library is where to start
       else if (media.app === 'Spotify') { haptic(); api('/dock/open?id=com.spotify.client', 'POST', 4000).catch(() => toast(t('panel.pcNoAnswer'), 'err')); }
     });
     // both the computer and the phone play: a two-sided switch shows which one the widget follows

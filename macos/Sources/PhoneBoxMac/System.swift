@@ -105,9 +105,9 @@ final class Media {
         return url
     }
     static func artHost(_ url: URL) -> Bool { url.scheme == "https" && url.host == "i.scdn.co" && url.port == nil }
-    private static func jpeg(_ data: Data) -> Data? {
+    private static func jpeg(_ data: Data, size: Int = 600) -> Data? {
         guard data.count < 40_000_000, let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 600]
+        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: size]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
         return NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.85])
     }
@@ -178,13 +178,29 @@ final class Media {
         return items("return {persistent ID of every user playlist whose special kind is not folder, name of every user playlist whose special kind is not folder}", ["id", "name"]).map { ["playlists": $0] }
             ?? ["error": "Music did not answer"]
     }
-    /// Plays a song from a playlist (and goes on with that playlist), a song from the library, or a whole playlist. Main thread.
-    static func playFromLibrary(playlist: String?, song: String?) -> Bool {
+    /// A small cover for the picker: a song's, or a playlist's (its first song's). Cached, misses too. Main thread.
+    static func libraryArt(playlist: String?, song: String?) -> Data? {
+        let key = (playlist ?? "") + "/" + (song ?? "")
+        if let hit = artCache[key] { return hit }
+        guard playlist.map(isId) != false, song.map(isId) != false, playlist != nil || song != nil else { return nil }
+        let track = song.map { "(first track of library playlist 1 whose persistent ID is \"\($0)\")" }
+            ?? "track 1 of (first user playlist whose persistent ID is \"\(playlist!)\")"
+        var error: NSDictionary?
+        let out = NSAppleScript(source: "with timeout of 5 seconds\ntell application \"Music\" to return data of artwork 1 of \(track)\nend timeout")?.executeAndReturnError(&error)
+        let jpeg = error == nil ? out.flatMap { jpeg($0.data, size: 300) } : nil
+        if artCache.count > 600 { artCache.removeAll() }
+        artCache[key] = jpeg
+        return jpeg
+    }
+    nonisolated(unsafe) private static var artCache: [String: Data?] = [:] // main thread
+
+    /// Plays a song from a playlist (and goes on with that playlist), a song from the library, or a whole playlist, in order or shuffled. Main thread.
+    static func playFromLibrary(playlist: String?, song: String?, shuffle: Bool = false) -> Bool {
         guard playlist.map(isId) != false, song.map(isId) != false, playlist != nil || song != nil else { return false }
         let from = playlist.map { "(first user playlist whose persistent ID is \"\($0)\")" } ?? "library playlist 1"
         let what = song.map { "(first track of \(from) whose persistent ID is \"\($0)\")" } ?? from
         var error: NSDictionary?
-        NSAppleScript(source: "with timeout of 5 seconds\ntell application \"Music\" to play \(what)\nend timeout")?.executeAndReturnError(&error)
+        NSAppleScript(source: "with timeout of 5 seconds\ntell application \"Music\"\nset shuffle enabled to \(shuffle)\nplay \(what)\nend tell\nend timeout")?.executeAndReturnError(&error)
         return error == nil
     }
     /// Music's persistent IDs are 16 hex digits; nothing else reaches a script.
