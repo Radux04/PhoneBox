@@ -1964,6 +1964,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlisturi Plex (niciunul bifat = toate)"
     },
     "panel": {
+      "Play": "Redă",
+      "Songs": "Melodii",
+      "{n} songs": "{n} melodii",
+      "Search songs": "Caută melodii",
+      "No songs": "Nicio melodie",
+      "Open Music on the Mac and try again": "Deschide Muzică pe Mac și încearcă din nou",
       "Last message": "Ultimul mesaj",
       "Turn on MQTT in Settings › General › MQTT.": "Activează MQTT în Setări › General › MQTT.",
       "Tap again to send": "Atinge din nou pentru a trimite",
