@@ -530,6 +530,90 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 @container (max-width: 250px) { .w-media .vol-val { display: none; } }
 @container (max-width: 224px) { .w-media .vol { display: none; } }
 @container (min-height: 230px) and (min-width: 420px) { .w-media .ic.play { width: 62px; height: 62px; } .w-media .ic { width: 52px; height: 52px; } }
+/* the buttons' size, an option of the widget */
+.w-media.ctl-sized [data-media] { width: calc(44px * var(--ctl)); height: calc(44px * var(--ctl)); }
+.w-media.ctl-sized [data-media] svg { width: calc(24px * var(--ctl)); height: calc(24px * var(--ctl)); }
+.w-media.ctl-sized .ic.play { width: calc(50px * var(--ctl)); height: calc(50px * var(--ctl)); }
+.w-media.ctl-sized .ic.play svg { width: calc(26px * var(--ctl)); height: calc(26px * var(--ctl)); }
+@container (min-height: 230px) and (min-width: 420px) {
+  .w-media.ctl-sized [data-media] { width: calc(52px * var(--ctl)); height: calc(52px * var(--ctl)); }
+  .w-media.ctl-sized .ic.play { width: calc(62px * var(--ctl)); height: calc(62px * var(--ctl)); }
+}
+/* the macOS theme in the iOS app, where there is room: the transport buttons in the middle and the volume upright beside the cover, above the
+   progress bar, filled from the bottom like the iPhone's; basic.js drags it, the slider itself stays for the keyboard and screen readers */
+@container (min-height: 170px) and (min-width: 280px) {
+  body.apple[data-theme="macos"] .w-media .m-top { margin-right: 48px; }
+  body.apple[data-theme="macos"] .w-media .m-controls { justify-content: center; gap: clamp(4px, 4cqw, 28px); }
+  body.apple[data-theme="macos"] .w-media.media-centered .m-progress { align-self: stretch; width: auto; }
+  body.apple[data-theme="macos"] .w-media .m-swap { inset-inline-end: 60px; }
+  body.apple[data-theme="macos"] .w-media .vol {
+    /* the bottom: the card's padding, the buttons (--m-play) and the progress bar with its times */
+    position: absolute; top: clamp(8px, 4cqh, 16px); bottom: calc(clamp(8px, 4cqh, 16px) + var(--m-play, 50px) * var(--ctl, 1) + 46px); max-height: 180px; margin: auto 0 0; right: 16px; width: 34px; border-radius: 13px; overflow: hidden; touch-action: none; cursor: ns-resize;
+    display: flex; align-items: flex-end; justify-content: center;
+    background: linear-gradient(to top, rgba(255, 255, 255, .92) var(--p, 50%), rgba(255, 255, 255, .12) var(--p, 50%)); box-shadow: var(--rim);
+  }
+  body.apple[data-theme="macos"] .w-media .vol:focus-within { outline: 2px solid var(--accent, #fff); }
+  body.apple[data-theme="macos"] .w-media .vol.held { outline: 0; }
+  body.apple[data-theme="macos"] .w-media .volr { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  body.apple[data-theme="macos"] .w-media .vol-val { display: none; }
+  body.apple[data-theme="macos"] .w-media .mute { position: relative; width: 34px; height: 34px; background: none; mix-blend-mode: difference; }
+  body.apple[data-theme="macos"] .w-media.muted-on .i-mute { color: inherit; }
+  body.apple[data-theme="macos"] .w-media.muted-on .vol { --p: 0% !important; }
+  body.apple[data-theme="macos"] .w-media.volume-unavailable .vol { opacity: .35; pointer-events: none; }
+}
+@container (min-height: 230px) and (min-width: 420px) { body.apple[data-theme="macos"] .w-media .vol { --m-play: 62px; } }
+
+/* its buttons, like Apple's Music: bare glyphs, a disc that flashes under the finger, play and pause that
+   change into each other, skip arrows that run on, and a cover that steps back while paused */
+.w-media .ap { display: none; }
+body.apple[data-theme="macos"] .w-media .ic > svg { display: none; }
+body.apple[data-theme="macos"] .w-media .ap { display: block; grid-area: 1 / 1; }
+body.apple[data-theme="macos"] .w-media :is(.ap-play, .ap-pause, .ap-vol, .ap-skip i) { background: currentColor; -webkit-mask: var(--sym) center / contain no-repeat; mask: var(--sym) center / contain no-repeat; }
+body.apple[data-theme="macos"] .w-media .ap-play, body.apple[data-theme="macos"] .w-media .ap-skip i { --sym: var(--sym-play); }
+body.apple[data-theme="macos"] .w-media .ap-pause { --sym: var(--sym-pause); }
+body.apple[data-theme="macos"] .w-media .ic { position: relative; background: none; box-shadow: none; color: var(--text); transition: none; }
+body.apple[data-theme="macos"] .w-media .ic:active { transform: none; background: none; }
+body.apple[data-theme="macos"] .w-media [data-media]::before {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; background: rgba(255, 255, 255, .18);
+  opacity: 0; transform: scale(.75); transition: opacity .45s ease-out, transform .45s ease-out;
+}
+body.apple[data-theme="macos"] .w-media [data-media]:active::before { opacity: 1; transform: scale(1); transition-duration: .08s; }
+body.apple[data-theme="macos"] .w-media [data-media] .ap { transition: transform .4s cubic-bezier(.3, 1.7, .5, 1), opacity .22s, filter .22s; }
+body.apple[data-theme="macos"] .w-media [data-media]:active .ap { transform: scale(.8); transition-duration: .1s; }
+body.apple[data-theme="macos"] .w-media .ic.play .ap { width: calc(36px * var(--ctl, 1)); height: calc(36px * var(--ctl, 1)); }
+body.apple[data-theme="macos"] .w-media:not(.playing) .ap-pause, body.apple[data-theme="macos"] .w-media.playing .ap-play { opacity: 0; transform: scale(.35) !important; filter: blur(4px); }
+/* three of the play triangle: two show, the third comes in while a skip runs */
+body.apple[data-theme="macos"] .w-media .ap-skip { position: relative; width: 38px; height: 24px; zoom: var(--ctl, 1); }
+body.apple[data-theme="macos"] .w-media [data-media="prev"] .ap-skip { rotate: 180deg; }
+body.apple[data-theme="macos"] .w-media .ap-skip i { position: absolute; top: 0; left: 0; width: 20px; height: 24px; }
+body.apple[data-theme="macos"] .w-media .ap-skip .c { left: 18px; }
+body.apple[data-theme="macos"] .w-media .ap-skip .a { opacity: 0; }
+body.apple[data-theme="macos"] .w-media .go .ap-skip .a { animation: ap-in .42s cubic-bezier(.25, 1.2, .4, 1); }
+body.apple[data-theme="macos"] .w-media .go .ap-skip .b { animation: ap-run .42s cubic-bezier(.25, 1.2, .4, 1); }
+body.apple[data-theme="macos"] .w-media .go .ap-skip .c { animation: ap-out .42s ease-out; }
+@keyframes ap-in { from { opacity: 0; transform: translateX(-8px) scale(.2); } to { opacity: 1; transform: none; } }
+@keyframes ap-run { from { transform: none; } to { transform: translateX(18px); } }
+@keyframes ap-out { from { opacity: 1; transform: none; } 70%, to { opacity: 0; transform: translateX(8px) scale(.2); } }
+body.apple[data-theme="macos"] .w-media .ap-vol { --sym: var(--sym-vol3); width: 24px; height: 18px; -webkit-mask-position: left center; mask-position: left center; }
+body.apple[data-theme="macos"] .w-media .vol[data-level="0"] .ap-vol { --sym: var(--sym-vol0); }
+body.apple[data-theme="macos"] .w-media .vol[data-level="1"] .ap-vol { --sym: var(--sym-vol1); }
+body.apple[data-theme="macos"] .w-media .vol[data-level="2"] .ap-vol { --sym: var(--sym-vol2); }
+body.apple[data-theme="macos"] .w-media.muted-on .vol .ap-vol { --sym: var(--sym-mute) !important; }
+body.apple[data-theme="macos"] .w-media .vol { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+body.apple[data-theme="macos"] .w-media .vol.held { transform: scale(1.06, 1.03); }
+/* the progress bar: no knob, thicker while it is held */
+body.apple[data-theme="macos"] .w-media .bar::before, body.apple[data-theme="macos"] .w-media .fill { height: 6px; border-radius: 6px; transition: height .25s ease-out; }
+body.apple[data-theme="macos"] .w-media .fill { opacity: .85; }
+body.apple[data-theme="macos"] .w-media .fill::after { display: none; }
+body.apple[data-theme="macos"] .w-media .bar.scrubbing::before, body.apple[data-theme="macos"] .w-media .bar.scrubbing .fill { height: 12px; opacity: 1; }
+body.apple[data-theme="macos"] .w-media .bar:focus-visible .fill { height: 12px; opacity: 1; } /* on its own: an old WebView drops a whole list with :focus-visible */
+body.apple[data-theme="macos"] .w-media .art.on + .art-ph { opacity: 0; }
+body.apple[data-theme="macos"] .w-media .art-wrap { transition: transform .5s cubic-bezier(.3, 1.5, .5, 1), box-shadow .5s; }
+body.apple[data-theme="macos"] .w-media:not(.playing) .art-wrap { transform: scale(.86); box-shadow: 0 3px 10px rgba(0, 0, 0, .35); }
+@media (prefers-reduced-motion: reduce) {
+  body.apple[data-theme="macos"] .w-media :is(.art-wrap, .vol, .bar, .fill, .ap, [data-media]) { transition: none !important; }
+  body.apple[data-theme="macos"] .w-media .go .ap-skip i { animation: none !important; }
+}
 
 /* Preserve physical transport order and isolate measurements from surrounding RTL labels. */
 [dir="rtl"] :where(.m-controls, .t-val, .g-val, .s-main, .s-main .multi b, .gd-big, .m-row > span:last-child, .wx-temp, .fc-v, .wc-t) {
@@ -810,10 +894,12 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
   .key.toggle:not(.k-cover) { background: rgba(255, 255, 255, .05); }
 }
 .key .k-icon { font-size: clamp(16px, 7cqmin, 30px); line-height: 1; }
-.key .k-icon.k-icon-img img { display: block; width: 24px; height: 24px; width: clamp(16px, 7cqmin, 30px); height: clamp(16px, 7cqmin, 30px); object-fit: contain; border-radius: 6px; }
+.key .k-icon.k-icon-img img { display: block; width: 24px; height: 24px; width: calc(clamp(16px, 7cqmin, 30px) * var(--k-icon-scale, 1)); height: calc(clamp(16px, 7cqmin, 30px) * var(--k-icon-scale, 1)); object-fit: contain; border-radius: 6px; }
 .key .k-label { font-size: clamp(10px, 3.6cqmin, 14px); font-weight: 500; color: #e5e9ef; max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a text size of its own (widget option): appearance.js scales every font-size by --widget-font-scale; up to two lines */
+.key.k-lbl-sized .k-label { flex: 0 0 auto; white-space: normal; text-align: center; line-height: 1.15; overflow-wrap: anywhere; max-height: 2.3em; }
 .w-button .key .k-icon { font-size: min(40cqh, 30cqw); }
-.w-button .key .k-icon.k-icon-img img { width: 40px; height: 40px; width: min(40cqh, 30cqw); height: min(40cqh, 30cqw); }
+.w-button .key .k-icon.k-icon-img img { width: 40px; height: 40px; width: calc(min(40cqh, 30cqw) * var(--k-icon-scale, 1)); height: calc(min(40cqh, 30cqw) * var(--k-icon-scale, 1)); }
 .w-button .key .k-label { font-size: clamp(10px, 15cqh, 18px); }
 /* Per-shortcut icon size (settings > Shortcuts > Icon size): medium, large, and max (the icon fills the key). The key
    is its own size container, so every size is measured against the key and not the widget around it: the sizes
@@ -829,13 +915,13 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
 .deck-grid { --k-lbl: clamp(10px, 3.6cqmin, 14px); --k-img: clamp(16px, 7cqmin, 30px); }
 .deck-grid .key.k-isz-m .k-label, .deck-grid .key.k-isz-l .k-label, .deck-grid .key.k-isz-max .k-label { font-size: var(--k-lbl); }
 .deck-grid .key.k-isz-m .k-icon.k-icon-img:not(.k-icon-up) img, .deck-grid .key.k-isz-l .k-icon.k-icon-img:not(.k-icon-up) img,
-.deck-grid .key.k-isz-max .k-icon.k-icon-img:not(.k-icon-up) img { width: var(--k-img); height: var(--k-img); }
+.deck-grid .key.k-isz-max .k-icon.k-icon-img:not(.k-icon-up) img { width: calc(var(--k-img) * var(--k-icon-scale, 1)); height: calc(var(--k-img) * var(--k-icon-scale, 1)); }
 /* the inline emoji icon carries a trailing margin (.ico.m) meant for text; on a sized key it would push it off-centre */
-.key.k-isz-m .k-icon .ico, .key.k-isz-l .k-icon .ico, .key.k-isz-max .k-icon .ico { margin: 0; }
+.key.k-ico-sized .k-icon .ico, .key.k-isz-m .k-icon .ico, .key.k-isz-l .k-icon .ico, .key.k-isz-max .k-icon .ico { margin: 0; }
 .key.k-isz-m .k-icon { font-size: 36px; font-size: min(46cqh, 50cqw); }
-.key.k-isz-m .k-icon.k-icon-up img { width: 36px; height: 36px; width: min(46cqh, 50cqw); height: min(46cqh, 50cqw); }
+.key.k-isz-m .k-icon.k-icon-up img { width: 36px; height: 36px; width: calc(min(46cqh, 50cqw) * var(--k-icon-scale, 1)); height: calc(min(46cqh, 50cqw) * var(--k-icon-scale, 1)); }
 .key.k-isz-l .k-icon { font-size: 44px; font-size: min(56cqh, 62cqw); }
-.key.k-isz-l .k-icon.k-icon-up img { width: 44px; height: 44px; width: min(56cqh, 62cqw); height: min(56cqh, 62cqw); }
+.key.k-isz-l .k-icon.k-icon-up img { width: 44px; height: 44px; width: calc(min(56cqh, 62cqw) * var(--k-icon-scale, 1)); height: calc(min(56cqh, 62cqw) * var(--k-icon-scale, 1)); }
 /* max: the icon takes whatever the label leaves (about 24px of height; the container's size already excludes the padding),
    and is never smaller than "large", even on a very short key */
 .key.k-isz-max { padding: 0; } /* a padding here would shrink the size the cq units measure, and "large" has none */
@@ -1967,6 +2053,16 @@ body.waking::after { opacity: 0; pointer-events: auto; transition: opacity .2s e
 .ac-knob::after { content: ""; position: absolute; top: 8%; left: 50%; width: 4px; height: 22%; margin-left: -2px; border-radius: 2px; background: var(--accent, #60a5fa); }
 .ac-note { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; }
 .ac-note[hidden] { display: none; }
+/* the open apps, like the Dock (W.dock): --dock is the icon size it works out */
+.w-dock { display: flex; padding: 8px 10px; overflow: auto; scrollbar-width: none; }
+.dock-row { margin: auto; display: grid; grid-gap: 0 10px; justify-content: center; align-content: center; }
+.dock-app { position: relative; padding: 2px 0 12px; border: 0; background: none; color: var(--text); transition: transform .12s; }
+.dock-app:active { transform: scale(.88); }
+.dock-app img, .dock-letter { display: flex; align-items: center; justify-content: center; width: var(--dock); height: var(--dock); border-radius: 22%; }
+.dock-letter { background: rgba(255, 255, 255, .1); font-size: 18px; }
+.dock-app.away img { opacity: .45; }
+.dock-app.on::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--text); }
+.dock-row .empty { grid-column: 1 / -1; }
 /* dictation: a big microphone button, what was heard, and a status line */
 .w.dc { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px; }
 .dc-mic { width: 84px; height: 84px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .07); color: var(--text); display: flex; align-items: center; justify-content: center; flex: none; }
@@ -1985,6 +2081,11 @@ body.controls-top .page { padding-top: 17px; padding-bottom: 10px; }
 /* the header stays first; the buttons come right after it, above the request */
 body.controls-top .ap-head { order: -2; }
 body.controls-top .ap-foot { order: -1; margin-bottom: 4px; }
+
+/* the iPad app: a 40 px strip of the page's own for the dots and the app's options button (its frame is in RootView.swift) */
+body.top-strip .page { padding-top: 40px; padding-bottom: 14px; }
+body.top-strip #dots:not(.pb-vertical) { bottom: auto; top: 8px; max-width: calc(100vw - 112px); }
+body.top-strip #ptitle { top: 46px; }
 
 /* Spectrum bars (widgets/spectrum.js) */
 .w-spectrum { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; position: relative; }

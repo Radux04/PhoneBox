@@ -86,7 +86,7 @@ struct PanelView: UIViewRepresentable {
             controller.addUserScript(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
             let languages = Self.languagesJSON()
             controller.addUserScript(WKUserScript(
-                source: "window.__phoneboxLanguages = \(languages); window.__phoneboxIOS = true;",
+                source: "window.__phoneboxLanguages = \(languages); window.__phoneboxIOS = true; window.__phoneboxTopStrip = \(UIDevice.current.userInterfaceIdiom == .pad); window.__phoneboxSymbols = \(Self.symbolsJSON());",
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true
             ))
@@ -107,6 +107,19 @@ struct PanelView: UIViewRepresentable {
             usb.start()
             load(webView)
             return webView
+        }
+
+        /// The music widget's icons: the system's own symbols as PNG, by the names the panel's CSS uses.
+        private static func symbolsJSON() -> String {
+            let names = ["play": "play.fill", "pause": "pause.fill", "vol0": "speaker.fill", "vol1": "speaker.wave.1.fill",
+                         "vol2": "speaker.wave.2.fill", "vol3": "speaker.wave.3.fill", "mute": "speaker.slash.fill"]
+            let symbols = names.compactMapValues { name in
+                UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 48, weight: .regular))?
+                    .withTintColor(.white, renderingMode: .alwaysOriginal).pngData()?.base64EncodedString()
+            }
+            // all or none: a missing one would leave a button without an icon
+            guard symbols.count == names.count, let json = try? JSONSerialization.data(withJSONObject: symbols) else { return "null" }
+            return String(decoding: json, as: UTF8.self)
         }
 
         @objc private func uncover() {

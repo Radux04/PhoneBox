@@ -27,7 +27,7 @@ private final class USBStatus: ObservableObject {
     @Published var isConnected = false
 }
 
-/// The panel shares the screen with a toolbar for the paired computers: details, switching, pairing and Forget.
+/// The panel shares the screen with a toolbar (on an iPad, only its button) for the paired computers: details, switching, pairing and Forget.
 /// The toolbar and its sheets stay put while the panel under them is built again, so a switch of computers never
 /// closes the options sheet or loses a pairing link being entered there.
 private struct PanelScreen: View {
@@ -37,33 +37,50 @@ private struct PanelScreen: View {
     @StateObject private var usbStatus = USBStatus()
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Spacer(minLength: 0)
-                Button {
-                    showingOptions = true
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.system(size: 19))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+        Group {
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                // the panel leaves a strip at its top (style.css, top-strip) for its page dots and this button
+                panel
+                    .overlay(alignment: .topTrailing) { optionsButton.padding(.trailing, 4) }
+                    .background(Color.black.ignoresSafeArea())
+            } else {
+                VStack(spacing: 0) {
+                    HStack {
+                        Spacer(minLength: 0)
+                        optionsButton
+                    }
+                    .padding(.horizontal, 4)
+                    .background(.bar)
+                    panel
                 }
-                .accessibilityLabel("Paired computers")
             }
-            .padding(.horizontal, 4)
-            .background(.bar)
-            // A new identity builds the panel again with a fresh client and USB link: switching computers (a page with
-            // that computer's layout), pairing or forgetting one (the others to ask), pairing the same computer again
-            // (new addresses or token), or a new pick (the computer to go back to, even when the pick is the computer
-            // already on screen). An outstanding probe or pick check of the old client is discarded.
-            PanelBody(computer: computer, others: pairing.others, preferred: pairing.pickElsewhere, status: usbStatus)
-                .id(PanelIdentity(shown: computer, pick: pairing.preferredID, paired: pairing.computers))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .sheet(isPresented: $showingOptions) {
             ComputerOptionsView(computer: computer, usb: usbStatus)
                 .environmentObject(pairing)
         }
+    }
+
+    private var optionsButton: some View {
+        Button {
+            showingOptions = true
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.system(size: 19))
+                .frame(width: 44, height: UIDevice.current.userInterfaceIdiom == .pad ? 40 : 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Paired computers")
+    }
+
+    // A new identity builds the panel again with a fresh client and USB link: switching computers (a page with
+    // that computer's layout), pairing or forgetting one (the others to ask), pairing the same computer again
+    // (new addresses or token), or a new pick (the computer to go back to, even when the pick is the computer
+    // already on screen). An outstanding probe or pick check of the old client is discarded.
+    private var panel: some View {
+        PanelBody(computer: computer, others: pairing.others, preferred: pairing.pickElsewhere, status: usbStatus)
+            .id(PanelIdentity(shown: computer, pick: pairing.preferredID, paired: pairing.computers))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

@@ -1732,6 +1732,8 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Show the dial": "Tunjukkan dial",
       "Show the feed's name": "Tampilkan nama feed",
       "Show the label": "Tampilkan label",
+      "Text size (%)": "Ukuran teks (%)",
+      "Icon size (%)": "Ukuran ikon (%)",
       "Show the location": "Tunjukkan lokasi",
       "Show the scene buttons": "Tampilkan tombol-tombol scene",
       "Show the search box": "Tampilkan kotak pencarian",

@@ -1755,6 +1755,58 @@ W.apps = {
   },
 };
 
+// The computer's open apps in a row like the Mac's Dock (native Mac app only): a tap brings one forward, the dot marks
+// the one in front. An icon is fetched with the panel header, so a framed page cannot use it to tell what is running.
+const dockIcons = new Map(); // app id -> promise of a blob URL, kept for the life of the panel
+function dockIcon(id) {
+  if (!dockIcons.has(id)) {
+    dockIcons.set(id, fetch(`${API}/dock/icon?id=${encodeURIComponent(id)}`, { headers: PANEL_HEADERS })
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then((b) => URL.createObjectURL(b))
+      .catch(() => { dockIcons.delete(id); return null; }));
+  }
+  return dockIcons.get(id);
+}
+W.dock = {
+  needs: ['tick'],
+  create(box) {
+    let apps = null, lastKey = '';
+    const row = h('div', 'dock-row');
+    box.append(row);
+    const load = async () => { try { apps = (await api('/dock')).apps; } catch (_) { return false; } };
+    const open = async (a) => {
+      haptic();
+      try { await api(`/dock/open?id=${encodeURIComponent(a.id)}`, 'POST', 4000); await load(); render(); }
+      catch (e) { toast(e.status ? tpv('Could not open {name}', { name: a.name }) : tp('The PC did not answer'), 'err'); }
+    };
+    const button = (a) => {
+      const b = h('button', 'dock-app' + (a.active ? ' on' : '') + (a.hidden ? ' away' : ''), h('span', 'dock-letter', a.name.slice(0, 1).toUpperCase()));
+      b.setAttribute('aria-label', a.name);
+      if (a.active) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', () => open(a));
+      dockIcon(a.id).then((src) => { if (src) { const img = h('img'); img.alt = ''; img.src = src; b.replaceChildren(img); } });
+      return b;
+    };
+    const render = () => {
+      // the column count that gives the largest icons in this shape: one row when wide, one column when tall
+      const n = apps?.length || 1, bw = box.clientWidth - 20, bh = box.clientHeight - 16;
+      let best = { size: 0, cols: n };
+      for (let cols = 1; cols <= n; cols++) {
+        const size = Math.min(bw / cols - 10, bh / Math.ceil(n / cols) - 14, 96);
+        if (size > best.size) best = { size, cols };
+      }
+      const key = JSON.stringify([apps, best]);
+      if (key === lastKey) return;
+      lastKey = key;
+      if (!apps?.length) { row.replaceChildren(h('div', 'empty', apps ? tp('No apps found') : tp('Loading…'))); return; }
+      row.style.setProperty('--dock', Math.floor(Math.max(best.size, 24)) + 'px');
+      row.style.gridTemplateColumns = `repeat(${best.cols}, auto)`;
+      row.replaceChildren(...apps.map(button));
+    };
+    const tick = every(2000, async () => { const ok = await load(); render(); return ok; }, 5000);
+    return { update: () => { tick(); render(); } };
+  },
+};
+
 // Upcoming events from the calendars set up in the agent (ICS feeds). Small: the current / next event; larger: a
 // list grouped by day, with the event that is happening now highlighted.
 W.agenda = {

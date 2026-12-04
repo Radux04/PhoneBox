@@ -36,6 +36,14 @@ func selfTest() {
     func tall(_ c: [String: Any], _ s: Screen) -> Bool { (Config.forPhone(c, s)["display"] as? [String: Any])?["tabletRows"] as? Bool == true }
     precondition(shown(two, .ipad) == "t" && tall(two, .ipad) && shown(two, .phone) == "p" && !tall(two, .phone))
     precondition(shown(["pages": [["id": "p"]]], .ipad) == "p" && !tall(["pages": [["id": "p"]]], .ipad))
+    let www = URL(fileURLWithPath: "/a/www")
+    precondition(PanelPreview.asset("/www/widgets/pc.js", in: www)?.path == "/a/www/widgets/pc.js" && PanelPreview.asset("/www/../x", in: www) == nil && PanelPreview.asset("/x", in: www) == nil)
+    let seen = PanelPreview.message(two, [["id": "a"], ["id": "b", "enabled": false]], "b", .ipad), seenPages = (seen["config"] as? [String: Any])?["pages"] as? [[String: Any]]
+    precondition(seen["page"] as? Int == 1 && seenPages?.last?["enabled"] as? Bool == true && seenPages?.first?["id"] as? String == "a")
+    let docked: [String: Any] = ["pages": [["id": "p", "enabled": false, "widgets": [["type": "dock"]]]], "ipadPages": [["id": "t", "widgets": [["type": "dock"]]]]]
+    precondition(Config.shows("dock", docked, .ipad) && !Config.shows("dock", docked, .phone)) // a hidden page does not count
+    let keyed: [String: Any] = ["shortcuts": [["id": "a", "label": "A", "icon": "x", "color": "y"]], "pages": [["id": "p", "title": "t", "icon": "i", "widgets": [["id": "w", "type": "note", "options": ["a": 1, "b": 2, "c": 3]]]]]]
+    precondition(Set((0..<20).map { _ in Server.encode(Config.forPhone(keyed)) }).count == 1) // the same settings are the same bytes
     precondition(Layout.freeId(["w1", "w3"], "w") == "w2")
     let found = Data(#"{"results":[{"trackName":"Song","artistName":"Other","artworkUrl100":"https://a.mzstatic.com/x/100x100bb.jpg"},{"trackName":"Song","artistName":"Béa","collectionName":"Live","artworkUrl100":"https://a.mzstatic.com/l/100x100bb.jpg"},{"trackName":"song","artistName":"Bea","collectionName":"LP","artworkUrl100":"https://a.mzstatic.com/y/100x100bb.jpg"}]}"#.utf8)
     precondition(Media.bestArt(found, "Song", "Bea", "LP")?.absoluteString == "https://a.mzstatic.com/y/600x600bb.jpg")
@@ -105,6 +113,8 @@ func selfTest() {
     precondition(Calendars.millis(midnight, true, false, calendar: rome) == 1_796_256_000_000)
     precondition(Calendars.millis(midnight.addingTimeInterval(86399), true, true, calendar: rome) == 1_796_342_400_000)
     precondition(Media.artHost(URL(string: "https://i.scdn.co/image/a")!) && !Media.artHost(URL(string: "https://i.scdn.co.evil.it/a")!) && !Media.artHost(URL(string: "http://i.scdn.co/a")!))
+    precondition(UsbLink.due(since: 4, sinceChange: 9e9, settled: false, phones: false) && UsbLink.due(since: 4, sinceChange: 5, settled: true, phones: false))
+    precondition(!UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: false) && UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: true))
     print("self-test ok")
 }
 

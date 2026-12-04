@@ -1,4 +1,5 @@
 import Foundation
+import IOKit
 
 /// Keeps "adb reverse tcp:8765" pointing at the server on each attached phone and exchanges the app's key and the
 /// certificate's fingerprint through the app's DUMP-guarded provider, as the .NET agent's UsbLink does.
@@ -9,6 +10,7 @@ final class UsbLink {
     private var keyAt: [String: Date] = [:]
     private var ours: Set<String> = []
     private var stopped = false
+    private var status = "", settled = false, lastRun = Date.distantPast, devicesSeen = Set<UInt64>(), changedAt = Date.distantPast
     var onStatus: (String) -> Void = { _ in }
 
     init(keys: Keys, pin: String, port: UInt16) { self.keys = keys; self.pin = pin; self.port = port }
@@ -40,8 +42,33 @@ final class UsbLink {
 
     private func round() {
         if stopped { return }
-        do { onStatus(try ensure()) } catch { onStatus("adb: \(error)") }
+        let now = Date(), usb = Self.usbDevices()
+        if usb != devicesSeen { devicesSeen = usb; changedAt = now }
+        if Self.due(since: now.timeIntervalSince(lastRun), sinceChange: now.timeIntervalSince(changedAt), settled: settled, phones: !ours.isEmpty) {
+            lastRun = now
+            do { status = try ensure() } catch { status = "adb: \(error)"; settled = false }
+        }
+        onStatus(status)
         queue.asyncAfter(deadline: .now() + 4) { self.round() }
+    }
+
+    /// adb starts a process, so it runs only after a USB change, while something is unfinished, and now and then for
+    /// what USB does not show (a phone over adb's Wi-Fi, a restarted adb server).
+    static func due(since: TimeInterval, sinceChange: TimeInterval, settled: Bool, phones: Bool) -> Bool {
+        !settled || sinceChange < 30 || since >= (phones ? 30 : 60)
+    }
+
+    /// The ids of the attached USB devices: new ones when something is plugged in, unplugged or re-enumerated.
+    private static func usbDevices() -> Set<UInt64> {
+        var iterator: io_iterator_t = 0, ids = Set<UInt64>()
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOUSBHostDevice"), &iterator) == KERN_SUCCESS else { return ids }
+        defer { IOObjectRelease(iterator) }
+        while case let entry = IOIteratorNext(iterator), entry != 0 {
+            var id: UInt64 = 0
+            if IORegistryEntryGetRegistryEntryID(entry, &id) == KERN_SUCCESS { ids.insert(id) }
+            IOObjectRelease(entry)
+        }
+        return ids
     }
 
     private func ensure() throws -> String {
@@ -51,6 +78,7 @@ final class UsbLink {
         keys.retain(Set(ready))
         ours.formIntersection(ready)
         keyAt = keyAt.filter { ready.contains($0.key) }
+        settled = all.isEmpty
         if ready.isEmpty { return all.contains { $0.state == "unauthorized" } ? "Consenti il debug USB sul telefono" : "Nessun telefono" }
         let unknown = keys.takeUnknown()
         var connected = 0
@@ -69,6 +97,7 @@ final class UsbLink {
             ours.insert(serial)
             connected += 1
         }
+        settled = connected == all.count
         return connected > 0 ? "Telefono collegato via USB" : "Installa o aggiorna PhoneBox sul telefono"
     }
 

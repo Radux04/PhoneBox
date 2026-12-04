@@ -3,14 +3,17 @@ import Foundation
 /// Bundled widget catalog (the .NET agent's widgets.json, copied by build-app.sh): only what this app can feed.
 enum Catalog {
     private static let supported: Set<String> = [
-        "clock", "analog", "worldclock", "calendar", "agenda", "nextup", "progress", "countdown", "pomodoro", "focushistory", "timer", "water-intake",
+        "dock", "clock", "analog", "worldclock", "calendar", "agenda", "nextup", "progress", "countdown", "pomodoro", "focushistory", "timer", "water-intake",
         "stopwatch", "wordclock", "weather", "forecast", "sun", "air", "moon", "stat", "gauge", "chart", "meters", "topprocs", "processes", "media",
         "volume", "shortcuts", "button", "quotas", "quotaring", "sessions", "note", "checklist", "counter", "breathe", "quote", "label", "battery",
         "batteries", "pcswitch", "push", "inbox", "hackernews", "exchange", "crypto", "chargecare", "pagebuttons",
     ]
+    /// Only this app feeds it, so it is not in the shared catalog.
+    private static let dock: [String: Any] = ["type": "dock", "category": "Computer", "name": "Dock", "icon": "🧩", "desc": "Le app aperte sul Mac: toccane una per portarla davanti.",
+                                              "w": 12, "h": 2, "minW": 1, "minH": 1]
     private static let every: [[String: Any]] = {
         guard let url = Bundle.main.url(forResource: "widgets", withExtension: "json"), let data = try? Data(contentsOf: url) else { return [] }
-        return (try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []
+        return ((try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []) + [dock]
     }()
     static let all = every.filter { supported.contains($0["type"] as? String ?? "") }
     static let categories: [String] = all.reduce(into: []) { if let c = $1["category"] as? String, !$0.contains(c) { $0.append(c) } }
@@ -33,9 +36,13 @@ enum Screen: String, CaseIterable {
     case phone, ipad
     /// Where its pages are in config.json.
     var key: String { self == .phone ? "pages" : "ipadPages" }
-    /// shortcut: 10 rows is what grid.js gives a 4:3 iPad under the app's toolbar, ask the panel when other tablets join.
+    /// shortcut: 10 rows is what grid.js gives a 4:3 iPad, ask the panel when other tablets join.
     var rows: Int { self == .phone ? 6 : 10 }
-    var aspect: CGFloat { self == .phone ? 752.0 / 333 : 1052.0 / 739 }
+    /// The panel's size on the device, and its page area without the padding.
+    var viewport: CGSize { self == .phone ? CGSize(width: 780, height: 360) : CGSize(width: 1080, height: 810) }
+    /// The page's padding in style.css: an iPad has the strip for the dots at the top.
+    var padding: (top: CGFloat, bottom: CGFloat) { self == .phone ? (10, 17) : (40, 14) }
+    var aspect: CGFloat { (viewport.width - 28) / (viewport.height - padding.top - padding.bottom) }
     var name: String { self == .phone ? "Telefono 12×6" : "iPad 12×10" }
     /// The iOS app sends its model, like "iOS 26.4.2 iPad".
     static func of(_ headers: [String: String]) -> Screen {

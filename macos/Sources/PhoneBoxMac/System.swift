@@ -73,14 +73,14 @@ final class Media {
             let out = NSAppleScript(source: "with timeout of 2 seconds\ntell application \"Music\" to return data of artwork 1 of current track\nend timeout")?.executeAndReturnError(&error)
             store(out?.data)
             // streamed tracks often have no cover in Music at all
-            if out?.data.isEmpty != false, tries == 3, UserDefaults.standard.bool(forKey: "artSearch") { Self.searchArt(m, store) }
+            if out?.data.isEmpty != false, [2, 6, 12].contains(tries), UserDefaults.standard.bool(forKey: "artSearch") { Self.searchArt(m, store) }
         } else if let url = Self.script("Spotify", "return artwork url of current track").flatMap(URL.init(string:)), Self.artHost(url) {
             URLSession.shared.dataTask(with: URLRequest(url: url, timeoutInterval: 5)) { data, _, _ in store(data) }.resume()
         }
     }
     private static let web = URLSession(configuration: .ephemeral)
 
-    /// Asks the iTunes Search API with the track's title and artist, once per track and only while switched on.
+    /// Asks the iTunes Search API with the track's title and artist, at most three times per track (a search can fail) and only while switched on.
     private static func searchArt(_ m: [String: Any], _ store: @escaping (Data?) -> Void) {
         let title = m["title"] as? String ?? "", artist = m["artist"] as? String ?? "", album = m["album"] as? String ?? ""
         guard !title.isEmpty, !artist.isEmpty else { return }
@@ -118,8 +118,10 @@ final class Media {
     private static func script(_ app: String, _ body: String) -> String? {
         var error: NSDictionary?
         let source = "with timeout of 2 seconds\ntell application \"\(app)\"\n\(body)\nend tell\nend timeout"
-        return NSAppleScript(source: source)?.executeAndReturnError(&error).stringValue
+        if compiled[source] == nil { compiled[source] = NSAppleScript(source: source) }
+        return compiled[source]?.executeAndReturnError(&error).stringValue
     }
+    nonisolated(unsafe) private static var compiled: [String: NSAppleScript] = [:] // main thread; the sources are a few fixed texts
 
     /// The last reading; a new one starts when a widget asked for it.
     func snapshot(wanted: Bool) -> [String: Any]? {
@@ -205,14 +207,48 @@ enum ShortcutIcons {
         app(s).map { Int(((try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast).timeIntervalSince1970) }
     }
     static func png(_ id: String) -> Data? {
-        guard let s = Config.shortcuts().first(where: { $0["id"] as? String == id }), let url = app(s),
-              let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 256, pixelsHigh: 256, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+        Config.shortcuts().first { $0["id"] as? String == id }.flatMap(app).flatMap { png($0) }
+    }
+    static func png(_ url: URL) -> Data? {
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 256, pixelsHigh: 256, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
                                          isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return nil }
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
         NSWorkspace.shared.icon(forFile: url.path).draw(in: NSRect(x: 0, y: 0, width: 256, height: 256))
         NSGraphicsContext.restoreGraphicsState()
         return rep.representation(using: .png, properties: [:])
+    }
+}
+
+/// The open apps that have a Dock icon, oldest first. Main thread only.
+enum Dock {
+    private static var open: [NSRunningApplication] {
+        var seen = Set<String>()
+        return NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular && !$0.isTerminated && $0.bundleURL != nil && $0.bundleIdentifier.map { seen.insert($0).inserted } == true }
+            .sorted { ($0.launchDate ?? .distantPast) < ($1.launchDate ?? .distantPast) }
+    }
+    private static func app(_ id: String) -> NSRunningApplication? { open.first { $0.bundleIdentifier == id } }
+    private static var cached: (at: Date, list: [[String: Any]])?, changed = Date.distantPast, watching = false
+    static func list() -> [[String: Any]] {
+        if !watching {
+            watching = true
+            for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification, NSWorkspace.didActivateApplicationNotification,
+                         NSWorkspace.didHideApplicationNotification, NSWorkspace.didUnhideApplicationNotification] {
+                NSWorkspace.shared.notificationCenter.addObserver(forName: name, object: nil, queue: .main) { _ in changed = Date() }
+            }
+        }
+        // not trusted right after a change, when an app's own state can still be the old one; a changed activation policy has no notification
+        if let cached, cached.at > changed.addingTimeInterval(0.5), Date().timeIntervalSince(cached.at) < 30 { return cached.list }
+        let list: [[String: Any]] = open.map { ["id": $0.bundleIdentifier!, "name": $0.localizedName ?? $0.bundleIdentifier!, "active": $0.isActive, "hidden": $0.isHidden] }
+        cached = (Date(), list)
+        return list
+    }
+    static func png(_ id: String) -> Data? { app(id)?.bundleURL.flatMap { ShortcutIcons.png($0) } }
+    /// Like a click in the Dock: an app without windows opens one. Only an app that is already open.
+    static func show(_ id: String, _ done: @escaping (Bool) -> Void) {
+        guard let url = app(id)?.bundleURL else { return done(false) }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { _, error in done(error == nil) }
     }
 }
 

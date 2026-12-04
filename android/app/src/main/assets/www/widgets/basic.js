@@ -112,6 +112,8 @@ W.media = {
   create(box, { o }) {
     box.innerHTML = mediaHtml();
     box.classList.toggle('media-centered', o.align === 'center');
+    const ctl = Math.min(200, Math.max(50, Number(o.iconSize) || 100)) / 100;
+    if (ctl !== 1) { box.classList.add('ctl-sized'); box.style.setProperty('--ctl', String(ctl)); }
     const q = (s) => box.querySelector(s);
     const img = q('.art'), vol = q('.volr');
     const sourceIcon = q('.m-source-icon');
@@ -122,10 +124,16 @@ W.media = {
     };
     let artId = -1, volTimer = 0, volumeRelease = 0;
     img.addEventListener('load', () => { img.classList.add('on'); setArtColor(averageColor(img)); });
-    img.addEventListener('error', () => img.classList.remove('on'));
+    img.addEventListener('error', () => {
+      img.classList.remove('on');
+      // one more try: the request may have met a computer that was just coming back
+      const failed = img.src;
+      if (failed.includes('/art?id=') && !failed.endsWith('&retry=1')) setTimeout(() => { if (img.src === failed) img.src = failed + '&retry=1'; }, 5000);
+    });
     box.querySelectorAll('[data-media]').forEach((btn) => btn.addEventListener('click', async () => {
       haptic();
       const action = btn.dataset.media;
+      if (action !== 'playpause') { btn.classList.remove('go'); void btn.offsetWidth; btn.classList.add('go'); } // restarts the skip animation
       if (action === 'playpause' && media) {
         media.posMs = mediaPosMs(media);
         media.playing = !media.playing; // optimistic update
@@ -205,7 +213,8 @@ W.media = {
       clearTimeout(seekTimer);
       seekTimer = setTimeout(() => endScrub(true), 350); // a run of key presses seeks once
     });
-    const paintVol = (v) => { vol.style.setProperty('--p', v + '%'); q('.vol-val').textContent = v; };
+    const side = q('.vol');
+    const paintVol = (v) => { vol.style.setProperty('--p', v + '%'); side.style.setProperty('--p', v + '%'); side.dataset.level = Math.ceil(v / 34); q('.vol-val').textContent = v; };
     const cancelVolumeDrag = () => {
       clearTimeout(volTimer);
       clearTimeout(volumeRelease);
@@ -227,6 +236,32 @@ W.media = {
       volumeRelease = setTimeout(() => setVolDragging(vol, false), 600);
     });
     vol.addEventListener('pointercancel', cancelVolumeDrag);
+    // the upright bar (the macOS theme, see style.css) moves with the finger from wherever it is held, like the iPhone's
+    let hold = null; // { id, y, from, moved }
+    side.addEventListener('pointerdown', (e) => {
+      if (vol.disabled || hold || (e.pointerType === 'mouse' && e.button !== 0) || getComputedStyle(side).position !== 'absolute') return;
+      hold = { id: e.pointerId, y: e.clientY, from: Number(vol.value), moved: false };
+    });
+    side.addEventListener('pointermove', (e) => {
+      if (!hold || e.pointerId !== hold.id) return;
+      const dy = hold.y - e.clientY;
+      if (!hold.moved) {
+        if (Math.abs(dy) < 5) return; // a tap stays a tap: the speaker mutes
+        hold.moved = true;
+        side.classList.add('held');
+        try { side.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      vol.value = Math.round(Math.min(100, Math.max(0, hold.from + (dy / side.clientHeight) * 100)));
+      vol.dispatchEvent(new Event('input'));
+    });
+    const letGo = (e) => {
+      if (!hold || e.pointerId !== hold.id) return;
+      const moved = hold.moved;
+      hold = null;
+      side.classList.remove('held');
+      if (moved) vol.dispatchEvent(new Event('change'));
+    };
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) side.addEventListener(ev, letGo);
     q('.mute').addEventListener('click', async () => {
       haptic();
       if (media?.phone) { phoneMute(); setTimeout(() => emit('state'), 150); return; } // the phone's own media volume
@@ -684,7 +719,7 @@ W.sessions = {
     const tokens = (n) => n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
     const statusText = (s) => s.status === 'busy' ? t('sess.working') : s.status === 'waiting' ? t('sess.waiting') : s.status === 'shell' ? t('sess.shell') : s.status === 'completed' ? t('sess.completed') : s.status === 'failed' ? t('sess.failed') : s.status === 'stopped' ? t('sess.stopped') : s.status === 'unknown' ? tp('unknown') : s.outcome === 'completed' ? t('sess.completed') : s.outcome === 'failed' ? t('sess.failed') : s.outcome === 'aborted' ? t('sess.aborted') : t('sess.idle');
     // The tool each session comes from: one glyph in the list, a glyph and a name in the details panel.
-    const toolIcon = (tool) => tool === 'claude' ? '✳' : tool === 'codex' ? '◎' : tool === 'cursor' ? '◆' : tool === 'opencode' ? '◈' : tool === 'antigravity' ? Q_STYLE.antigravity.logo : tool === 'grok' ? Q_STYLE.grok.logo : tool === 'workbuddy' ? '❖' : tool === 'pi' ? 'π' : tool === 'gentle-shell' ? '❯' : '◎';
+    const toolIcon = (tool) => tool === 'claude' ? '✳\uFE0E' : tool === 'codex' ? '◎' : tool === 'cursor' ? '◆' : tool === 'opencode' ? '◈' : tool === 'antigravity' ? Q_STYLE.antigravity.logo : tool === 'grok' ? Q_STYLE.grok.logo : tool === 'workbuddy' ? '❖' : tool === 'pi' ? 'π' : tool === 'gentle-shell' ? '❯' : '◎';
     const toolTitle = (tool) => tool === 'claude' ? 'Claude Code' : tool === 'codex' ? 'Codex' : tool === 'cursor' ? 'Cursor' : tool === 'opencode' ? 'OpenCode' : tool === 'antigravity' ? 'Antigravity' : tool === 'grok' ? 'Grok' : tool === 'workbuddy' ? 'WorkBuddy' : tool === 'pi' ? 'Pi' : tool === 'gentle-shell' ? 'Gentle Shell' : 'Codex';
     const ageText = (since) => Date.now() - since < 60_000 ? 'just now' : shortDur(Date.now() - since) + ' ago';
     // A session's title is the main label and the project folder goes under it: Claude Code sends it only while
@@ -1136,7 +1171,7 @@ W.shortcuts = {
       return {};
     }
     const cols = Math.min(8, Math.max(1, o.columns || 4));
-    const grid = h('div', 'deck-grid', ...list.map(keyButton));
+    const grid = h('div', 'deck-grid', ...list.map((s) => keyButton(s, { labelSize: o.labelSize, iconSize: o.iconSize })));
     grid.style.gridTemplateColumns = `repeat(${Math.min(cols, list.length)}, 1fr)`;
     grid.style.gridTemplateRows = `repeat(${Math.ceil(list.length / cols)}, 1fr)`;
     box.append(grid);
@@ -1148,7 +1183,7 @@ W.button = {
   bare: true, needs: ['state'],
   create(box, { o }) {
     const s = (cfg.shortcuts || []).find((x) => x.id === o.id) || (cfg.shortcuts || [])[0];
-    box.append(s ? keyButton(s, { cover: o.cover === true, label: o.showLabel !== false }) : h('div', 'empty', t('w.pickShortcut')));
+    box.append(s ? keyButton(s, { cover: o.cover === true, label: o.showLabel !== false, labelSize: o.labelSize, iconSize: o.iconSize }) : h('div', 'empty', t('w.pickShortcut')));
     return { update: () => applyToggles(box) };
   },
 };
