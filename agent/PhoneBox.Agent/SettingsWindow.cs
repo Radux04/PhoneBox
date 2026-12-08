@@ -16,7 +16,7 @@ public sealed class SettingsWindow : Form
 {
     private static SettingsWindow? _open;
     private readonly string _url;
-    private readonly WebView2 _web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(32, 32, 32) };
+    private WebView2 _web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(32, 32, 32) };
 
     /// <summary>Shows the window, or brings the open one forward. UI thread.</summary>
     public static void Show(string url)
@@ -59,11 +59,25 @@ public sealed class SettingsWindow : Form
     protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PhoneBox", "WebView2");
         try
         {
-            var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PhoneBox", "WebView2");
-            var env = await CoreWebView2Environment.CreateAsync(null, data);
-            await _web.EnsureCoreWebView2Async(env);
+            try
+            {
+                await _web.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(null, data));
+            }
+            catch (Exception first)
+            {
+                // While Windows updates the WebView2 runtime, the version it names can be a folder still without its
+                // msedgewebview2.exe (FileNotFound): use the newest installed version that is complete instead
+                if (InstalledRuntime() is not { } folder) throw;
+                Log($"WebView2 failed ({first.Message}); trying the runtime in {folder}");
+                Controls.Remove(_web);
+                _web.Dispose();
+                _web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(32, 32, 32) };
+                Controls.Add(_web);
+                await _web.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(folder, data));
+            }
             var core = _web.CoreWebView2;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.AreDevToolsEnabled = Debugger.IsAttached;
@@ -79,12 +93,33 @@ public sealed class SettingsWindow : Form
                     ? "PhoneBox" : core.DocumentTitle;
             _web.Source = new Uri(_url);
         }
-        catch
+        catch (Exception ex)
         {
-            // no WebView2 runtime: the browser, as before
+            // no WebView2 runtime: the browser, as before; the reason goes to agent.log
+            Log($"WebView2 failed, opening the browser: {ex}");
             Browser(_url);
             Close();
         }
+    }
+
+    /// <summary>The newest WebView2 runtime folder (machine-wide or per user) that holds msedgewebview2.exe, or null.</summary>
+    private static string? InstalledRuntime()
+    {
+        var roots = new[]
+        {
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "EdgeWebView", "Application"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "EdgeWebView", "Application"),
+        };
+        return roots.Where(Directory.Exists).SelectMany(Directory.GetDirectories)
+            .Select(d => (Dir: d, Ok: Version.TryParse(Path.GetFileName(d), out var v), V: v))
+            .Where(x => x.Ok && File.Exists(Path.Combine(x.Dir, "msedgewebview2.exe")))
+            .OrderByDescending(x => x.V).Select(x => x.Dir).FirstOrDefault();
+    }
+
+    /// <summary>A line in %TEMP%\phonebox-window.log: agent.log is held open by the agent's own logger.</summary>
+    private static void Log(string text)
+    {
+        try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "phonebox-window.log"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {text}{Environment.NewLine}"); } catch { }
     }
 
     private bool Local(string uri) =>

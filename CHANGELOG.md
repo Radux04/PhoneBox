@@ -19,6 +19,14 @@
   Save are unchanged, and a save or a language change keeps your place (#967, #996,
   [Pacoaldev](https://github.com/Pacoaldev)).
 
+## 0.10.6 — 2026-12-08
+
+- Windows: the settings window opens also while Windows is updating its WebView2 runtime. The version it names can be a
+  folder still without its program (FileNotFound): the window then uses the newest complete runtime instead of falling
+  back to the browser. Why WebView2 failed goes to `%TEMP%\phonebox-window.log`.
+- Pages: the editor always offers the iPad 12 × 10 layout next to the phone's, like the Mac app's editor; choosing it
+  turns on More rows on a tablet (Display).
+
 ## 0.10.5 — 2026-12-08
 
 Windows build of this repository (Radux04/PhoneBox), with the native Mac app's features.

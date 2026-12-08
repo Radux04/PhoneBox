@@ -567,7 +567,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
               <div class="seg" id="stageSeg"><button data-v="layout" class="on" data-i18n="s.pages.layout">Layout</button><button data-v="live" data-i18n="s.pages.livePreview">Live preview</button></div>
               <div class="seg" id="screenSeg" role="group" aria-label="Screen">
                 <button type="button" data-screen="phone" class="on" data-i18n="s.pages.screen.phone">Phone</button>
-                <button type="button" data-screen="tablet" data-i18n="s.pages.screen.tablet">Tablet</button>
+                <button type="button" data-screen="tablet" data-i18n="s.pages.screen.tablet">iPad 12×10</button>
                 <button type="button" data-screen="wide" data-i18n="s.pages.screen.wide">Wide tablet</button>
                 <button type="button" data-screen="upright" data-i18n="s.pages.screen.upright">Upright</button>
               </div>
@@ -1978,6 +1978,13 @@ $('uprightReset').onclick = () => {
 for (const b of $('screenSeg').children) b.onclick = () => {
   if (!EDITOR_SCREENS[b.dataset.screen]) return;
   editorScreenId = b.dataset.screen;
+  // the iPad's 12 × 10 pages need More rows on a tablet (Display): choosing iPad turns it on, saved with the rest
+  if ((editorScreenId === 'tablet' || editorScreenId === 'wide') && cfg && !tabletRowsOn()) {
+    cfg.display.tabletRows = true;
+    if ($('tabletRowsOpt')) $('tabletRowsOpt').checked = true;
+    changed();
+    toast(t('s.pages.ipadRowsOn'));
+  }
   try { localStorage.setItem('pb-editor-screen', editorScreenId); } catch (_) {}
   if (!cfg) { applyEditorScreen(); return; }
   renderCanvas();
@@ -2010,17 +2017,13 @@ function applyEditorScreen() {
   fitPreview();
   const seg = $('screenSeg');
   if (seg) {
-    // Phone and Upright always; the tablet screens with More rows on a tablet
+    // Phone, iPad and Upright always, like the Mac app's editor (choosing iPad turns More rows on a tablet on); the
+    // wide tablet with that setting
     const shown = editorScreen() === EDITOR_SCREENS[editorScreenId] ? editorScreenId : 'phone';
     for (const b of seg.children) {
-      b.hidden = !tabletRowsOn() && (b.dataset.screen === 'tablet' || b.dataset.screen === 'wide');
+      b.hidden = !tabletRowsOn() && b.dataset.screen === 'wide';
       b.classList.toggle('on', b.dataset.screen === shown);
       b.setAttribute('aria-pressed', String(b.dataset.screen === shown));
-      // without the tablet screens the choice is just landscape or upright
-      if (b.dataset.screen === 'phone') {
-        b.dataset.i18n = tabletRowsOn() ? 's.pages.screen.phone' : 's.pages.screen.landscape';
-        b.textContent = t(b.dataset.i18n);
-      }
     }
   }
   const screenHint = $('screenHint');
