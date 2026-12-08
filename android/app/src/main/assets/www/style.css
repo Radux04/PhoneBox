@@ -49,6 +49,29 @@ body[data-theme="macos"] #dots { background: var(--glass); box-shadow: var(--rim
 body[data-theme="macos"] .w-title { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 /* the provider's own colour, so Claude's card has no green in it */
 body[data-theme="macos"] :is(.q-left, .q-pace.calm) { color: var(--q); }
+/* Windows 11 (Fluent, dark): Mica behind the pages, layer cards with a thin stroke lit on top, 8 px corners, Segoe UI
+   Variable and Windows' own colours. Shown only while a Windows PC is connected. No backdrop-filter, as above. */
+body[data-theme="windows"] {
+  --bg: #202020; --card: rgba(255, 255, 255, .052); --card-hi: rgba(255, 255, 255, .084); --line: rgba(255, 255, 255, .07);
+  --text: #fff; --muted: rgba(255, 255, 255, .786); --dim: rgba(255, 255, 255, .544);
+  --win-accent: #60cdff; --win-stroke: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .055);
+  --cpu: #60cdff; --gpu: #6ccb5f; --ram: #c5a3ff; --net: #fce100; --up: #60cdff; --ok: #6ccb5f; --err: #ff99a4;
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, Roboto, sans-serif;
+}
+/* Mica: the wallpaper's tint, very faint, over the base grey */
+body[data-theme="windows"]::before { opacity: 1; background: radial-gradient(120% 90% at 0% 0%, rgba(96, 205, 255, .07), transparent 60%), radial-gradient(100% 80% at 100% 100%, rgba(197, 163, 255, .05), transparent 60%); }
+body[data-theme="windows"] :is(.card, .q-card, .key, .sess) { border-color: transparent; box-shadow: var(--win-stroke); border-radius: 8px; }
+body[data-theme="windows"] :is(.w-shortcuts, .w-quotas) { box-shadow: none; }
+body[data-theme="windows"] .key { background: linear-gradient(180deg, rgba(255, 255, 255, .061), rgba(255, 255, 255, .04)); border-radius: 6px; }
+body[data-theme="windows"] .key:active { background: rgba(255, 255, 255, .03); }
+body[data-theme="windows"] .q-card { background: linear-gradient(180deg, color-mix(in srgb, var(--q) 10%, transparent), transparent 60%), var(--card); }
+body[data-theme="windows"] .ic.play { background: var(--win-accent); color: #000; box-shadow: none; }
+body[data-theme="windows"] #dots { background: rgba(44, 44, 44, .9); box-shadow: var(--win-stroke); border-radius: 8px; }
+body[data-theme="windows"] #dots i.on { background: var(--win-accent); }
+body[data-theme="windows"] .w-title { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+body[data-theme="windows"] :is(.q-left, .q-pace.calm) { color: var(--q); }
+/* the taskbar's mark under the app in front: a short accent line, not a dot */
+body[data-theme="windows"] .dock-app.on::after { background: var(--win-accent); width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; }
 #dots i.on { background: color-mix(in srgb, var(--accent, #fff) 55%, white); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

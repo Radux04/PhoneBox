@@ -86,7 +86,7 @@ public sealed class Tray : IHostedService
         menu.Items.Add(new ToolStripMenuItem($"PhoneBox {AppPaths.Version}") { Enabled = false });
         menu.Items.Add(status);
         menu.Items.Add(new ToolStripSeparator());
-        var settings = new ToolStripMenuItem("", null, (_, _) => OpenUrl(SettingsUrl)) { Font = new Font(menu.Font, FontStyle.Bold) };
+        var settings = new ToolStripMenuItem("", null, (_, _) => SettingsWindow.Show(SettingsUrl)) { Font = new Font(menu.Font, FontStyle.Bold) };
         menu.Items.Add(settings);
         // cancelled while Windows is ending the session (no adb is started then, for at most a minute): nothing to show
         var openPanel = menu.Items.Add("", null, async (_, _) => { try { await _adb.OpenPanelAsync(); } catch (OperationCanceledException) { } });
@@ -121,7 +121,10 @@ public sealed class Tray : IHostedService
             ContextMenuStrip = menu,
             Visible = true,
         };
-        _icon.DoubleClick += (_, _) => OpenUrl(SettingsUrl);
+        // a click on the icon opens the settings window, like the Mac app's menu bar icon; the right button keeps the menu
+        _icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) SettingsWindow.Show(SettingsUrl); };
+        // a second launch of the agent (Start menu, desktop shortcut) asks for the window through the local port
+        ShowSettingsRequested = () => { try { host.BeginInvoke(() => SettingsWindow.Show(SettingsUrl)); } catch { } };
         _adb.StateChanged += () =>
         {
             try { host.BeginInvoke(() => _icon.Text = Tooltip(UiCulture())); } catch { }
@@ -132,10 +135,8 @@ public sealed class Tray : IHostedService
         _icon.Dispose();
     }
 
-    private static void OpenUrl(string url)
-    {
-        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
-    }
+    /// <summary>Opens the settings window on the tray's thread; null until the tray runs.</summary>
+    public static Action? ShowSettingsRequested { get; private set; }
 
     private static void Open(string app, string path)
     {
@@ -145,21 +146,10 @@ public sealed class Tray : IHostedService
     /// <summary>Adds/removes a Startup-folder shortcut (only when the user clicks the menu item).</summary>
     private static void ToggleAutostart(CultureInfo culture)
     {
-        try
-        {
-            if (File.Exists(AppPaths.StartupShortcut)) { File.Delete(AppPaths.StartupShortcut); return; }
-            var shellType = Type.GetTypeFromProgID("WScript.Shell")!;
-            dynamic shell = Activator.CreateInstance(shellType)!;
-            dynamic lnk = shell.CreateShortcut(AppPaths.StartupShortcut);
-            lnk.TargetPath = Environment.ProcessPath;
-            lnk.WorkingDirectory = Path.GetDirectoryName(Environment.ProcessPath);
-            lnk.Description = "PhoneBox agent";
-            lnk.Save();
-        }
-        catch (Exception ex)
+        if (Autostart.Set(!Autostart.On) is { } error)
         {
             var options = culture.TextInfo.IsRightToLeft ? MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading : 0;
-            MessageBox.Show(string.Format(culture, Text("autostartError", culture), ex.Message), "PhoneBox",
+            MessageBox.Show(string.Format(culture, Text("autostartError", culture), error), "PhoneBox",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, options);
         }
     }

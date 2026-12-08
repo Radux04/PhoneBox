@@ -311,7 +311,7 @@ public sealed class DisplayConfig
     /// page holds more widgets. Off by default: turning it on changes how an arranged tablet looks.
     /// </summary>
     public bool TabletRows { get; set; }
-    /// <summary>default, amoled, midnight, warm or graphite.</summary>
+    /// <summary>default, amoled, midnight, warm, graphite, macos (native Mac app, shown for a Mac) or windows (Windows 11 Fluent, shown for a Windows PC).</summary>
     public string Theme { get; set; } = "default";
     /// <summary>Accent colour (background glow, page dots), e.g. "#2dd4bf".</summary>
     public string Accent { get; set; } = "#2dd4bf";
@@ -349,6 +349,9 @@ public sealed class DisplayConfig
     public bool OpenOnConnect { get; set; } = true;
     /// <summary>On macOS, sleep the connected phone when the computer locks; wake it and open PhoneBox after unlock.</summary>
     public bool FollowComputerLock { get; set; }
+    /// <summary>On Windows, the panels turn black and let their device sleep while this PC's screen is off (locked,
+    /// asleep, display off or screen saver), like the native Mac app's option. Any route: USB or Wi-Fi, Android or iOS.</summary>
+    public bool FollowScreen { get; set; }
     /// <summary>When the agent opens PhoneBox on a phone just plugged in over USB (with <see cref="OpenOnConnect"/> on),
     /// step over a swipe-only lock screen. A PIN, pattern or password is never passed. Off: the phone shows its lock
     /// screen. (Follow the computer lock has its own unlock and does not use this.)</summary>

@@ -13,7 +13,9 @@ enum Catalog {
                                               "w": 12, "h": 2, "minW": 1, "minH": 1]
     private static let every: [[String: Any]] = {
         guard let url = Bundle.main.url(forResource: "widgets", withExtension: "json"), let data = try? Data(contentsOf: url) else { return [] }
-        return ((try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []) + [dock]
+        // the shared catalog also lists it now (the .NET agent feeds it on Windows): this app's own entry, in Italian, wins
+        let shared = ((try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []).filter { $0["type"] as? String != "dock" }
+        return shared + [dock]
     }()
     static let all = every.filter { supported.contains($0["type"] as? String ?? "") }
     static let categories: [String] = all.reduce(into: []) { if let c = $1["category"] as? String, !$0.contains(c) { $0.append(c) } }

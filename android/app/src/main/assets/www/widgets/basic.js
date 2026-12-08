@@ -247,7 +247,15 @@ W.media = {
     }));
     // the cover picks what plays next: Music's library here (also when nothing plays); Spotify, which offers no list to other apps, comes forward on the Mac
     q('.art-wrap').addEventListener('click', () => {
-      if (media?.phone || D.state?.os !== 'macos') return;
+      if (media?.phone) return;
+      // Windows: the player (Spotify, Music, a browser…) comes forward on the PC
+      if (D.state?.os === 'windows') {
+        if (!media?.app) return;
+        haptic();
+        api('/dock/open?app=' + encodeURIComponent(media.app), 'POST', 4000).catch(() => toast(t('panel.pcNoAnswer'), 'err'));
+        return;
+      }
+      if (D.state?.os !== 'macos') return;
       if (!media || media.app === 'Music') openMusicLibrary(); // nothing playing: the library is where to start
       else if (media.app === 'Spotify') { haptic(); api('/dock/open?id=com.spotify.client', 'POST', 4000).catch(() => toast(t('panel.pcNoAnswer'), 'err')); }
     });
