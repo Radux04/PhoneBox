@@ -19,6 +19,13 @@
   Save are unchanged, and a save or a language change keeps your place (#967, #996,
   [Pacoaldev](https://github.com/Pacoaldev)).
 
+## 0.10.8 — 2026-12-08
+
+- Windows, Dock widget: the apps on every virtual desktop, not only the current one. Windows cloaks the windows of the
+  other desktops; the Dock now keeps a window cloaked by the shell when Windows names its desktop and that desktop is not
+  the current one, so windows shown nowhere (a closed Store app's frame) stay out. A tap brings the app forward on its
+  own desktop.
+
 ## 0.10.7 — 2026-12-08
 
 - Windows: an iPad or iPhone stays awake while it shows the panel. The iOS app holds the screen on only while the state
