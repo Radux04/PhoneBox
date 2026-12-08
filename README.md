@@ -52,7 +52,7 @@ No root, PhoneBox account or cloud service required.</p>
 
 This repository is based on [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). It adds a **native Mac app**, an
 **iPad layout** and a **macOS look** for the panel, and keeps the original agent for Windows, Linux and macOS with its
-**142 widgets** and **30 templates**.
+**143 widgets** and **30 templates**.
 
 ## What is new here
 
@@ -114,6 +114,11 @@ Docker, OBS, Home Assistant, Discord and the other integrations below belong to 
 only the widgets it can feed. Use one of the two on a Mac.
 
 ## Windows and Linux
+
+**Windows with this repository's features** (Dock widget, Windows 11 theme, settings window, following the PC's screen):
+download `PhoneBox-<version>-win-x64-setup.exe` from the [releases](https://github.com/Radux04/PhoneBox/releases) tagged
+`win-v…` and run it. It installs for the current user, without administrator rights. The exe is not signed, so SmartScreen
+may ask first (**More info › Run anyway**).
 
 The original agent also runs on macOS. It is maintained in [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox), and
 these commands install that project's releases, without the features above.

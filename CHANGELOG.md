@@ -19,6 +19,20 @@
   Save are unchanged, and a save or a language change keeps your place (#967, #996,
   [Pacoaldev](https://github.com/Pacoaldev)).
 
+## 0.10.5 — 2026-12-08
+
+Windows build of this repository (Radux04/PhoneBox), with the native Mac app's features.
+
+- Dock widget on Windows: the apps in Alt+Tab with their icons; a tap brings one forward (only with a Dock widget on a page).
+- The Now playing cover brings the player forward on a Windows PC.
+- Follow the PC's screen (Settings › Display): the panels turn black while Windows is locked, asleep, has its display off or
+  shows the screen saver.
+- A Windows 11 (Fluent) panel theme, shown only with a Windows PC.
+- The settings open in a PhoneBox window (WebView2) from the tray icon and on a second launch, instead of the browser.
+- Start with Windows as a setting in General, the same shortcut as the tray menu's item.
+- Updates come from Radux04/PhoneBox, also for a settings file that still names ersinkoc/phonebox.
+- An installer for Windows: PhoneBox-0.10.5-win-x64-setup.exe.
+
 ## 0.10.4 — 2026-11-30
 
 - Weather: a **Show humidity** option (off by default) adds the relative humidity after the feels-like temperature,
