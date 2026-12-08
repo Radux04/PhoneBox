@@ -132,7 +132,8 @@ public static class WindowsDock
         return list;
     }
 
-    /// <summary>What Alt+Tab shows: visible, unowned (or marked as an app window), not a tool window, not cloaked, titled.</summary>
+    /// <summary>What Alt+Tab set to "all desktops" shows: visible, unowned (or marked as an app window), not a tool window,
+    /// titled, and not cloaked, except by the shell for being on another virtual desktop.</summary>
     private static bool InAltTab(IntPtr hwnd)
     {
         if (!IsWindowVisible(hwnd) || GetWindowTextLength(hwnd) == 0) return false;
@@ -140,10 +141,46 @@ public static class WindowsDock
         if ((ex & WS_EX_TOOLWINDOW) != 0) return false;
         if (GetWindow(hwnd, GW_OWNER) != IntPtr.Zero && (ex & WS_EX_APPWINDOW) == 0) return false;
         if ((ex & WS_EX_NOACTIVATE) != 0 && (ex & WS_EX_APPWINDOW) == 0) return false;
-        if (DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, out var cloaked, sizeof(int)) == 0 && cloaked != 0) return false;
+        if (DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, out var cloaked, sizeof(int)) == 0 && cloaked != 0
+            && !(cloaked == DWM_CLOAKED_SHELL && OnOtherDesktop(hwnd))) return false;
         var cls = new StringBuilder(64);
         GetClassName(hwnd, cls, cls.Capacity);
         return cls.ToString() is not ("Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd");
+    }
+
+    /// <summary>
+    /// The shell cloaks the windows of the other virtual desktops, and also windows that are not shown anywhere (a closed
+    /// Store app's frame, for one). Only the first have a desktop: Windows names it, and it is not the current one.
+    /// </summary>
+    private static bool OnOtherDesktop(IntPtr hwnd)
+    {
+        try
+        {
+            var vdm = Desktops.Value;
+            if (vdm is null) return false;
+            if (vdm.GetWindowDesktopId(hwnd, out var desktop) != 0 || desktop == Guid.Empty) return false;
+            return vdm.IsWindowOnCurrentVirtualDesktop(hwnd, out var here) == 0 && !here;
+        }
+        catch { return false; }
+    }
+
+    private static readonly Lazy<IVirtualDesktopManager?> Desktops = new(() =>
+    {
+        try
+        {
+            return Type.GetTypeFromCLSID(new Guid("aa509086-5ca9-4c25-8f95-589d3c07b48a")) is { } t
+                ? Activator.CreateInstance(t) as IVirtualDesktopManager : null;
+        }
+        catch { return null; }
+    });
+
+    /// <summary>Windows' public virtual desktop interface (shobjidl_core.h).</summary>
+    [ComImport, Guid("a5cd92ff-29be-454c-8d04-d82879fb3f1b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IVirtualDesktopManager
+    {
+        [PreserveSig] int IsWindowOnCurrentVirtualDesktop(IntPtr topLevelWindow, [MarshalAs(UnmanagedType.Bool)] out bool onCurrentDesktop);
+        [PreserveSig] int GetWindowDesktopId(IntPtr topLevelWindow, out Guid desktopId);
+        [PreserveSig] int MoveWindowToDesktop(IntPtr topLevelWindow, ref Guid desktopId);
     }
 
     private static IntPtr Root(IntPtr hwnd) => hwnd == IntPtr.Zero ? hwnd : GetAncestor(hwnd, GA_ROOTOWNER);
@@ -229,7 +266,7 @@ public static class WindowsDock
 
     // ---------------------------------------------------------------- Win32
     private delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
-    private const int GWL_EXSTYLE = -20, GW_OWNER = 4, GA_ROOTOWNER = 3, SW_RESTORE = 9, DWMWA_CLOAKED = 14;
+    private const int GWL_EXSTYLE = -20, GW_OWNER = 4, GA_ROOTOWNER = 3, SW_RESTORE = 9, DWMWA_CLOAKED = 14, DWM_CLOAKED_SHELL = 2;
     private const long WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000, WS_EX_NOACTIVATE = 0x08000000;
     private const byte VK_MENU = 0x12;
     private const uint KEYEVENTF_KEYUP = 2, PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
