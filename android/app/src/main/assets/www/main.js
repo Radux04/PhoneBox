@@ -3248,10 +3248,12 @@ function applyWallpaper(w = {}) {
   }
 }
 
-// the macOS look is only for a Mac: any other computer, whatever its settings say, gets the usual panel
+// each system's own look only for that system: the macOS one for a Mac, the Windows 11 one for a Windows PC; any other
+// computer, whatever its settings say, gets the usual panel
 function applyTheme() {
   const theme = cfg.display?.theme;
-  const known = ['amoled', 'midnight', 'warm', 'graphite'].includes(theme) || (theme === 'macos' && D.state?.os === 'macos');
+  const known = ['amoled', 'midnight', 'warm', 'graphite'].includes(theme) || (theme === 'macos' && D.state?.os === 'macos')
+    || (theme === 'windows' && D.state?.os === 'windows');
   document.body.dataset.theme = known ? theme : 'default';
 }
 

@@ -626,6 +626,12 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
       <div class="card" data-area="system" id="controlSettings"></div>
       <p class="lead" data-i18n="s.general.lead">Weather, night mode, display behaviour and the phone connection.</p>
 
+      <!-- Windows only: the same Startup-folder shortcut as the tray menu's item; applied at once, not with Save -->
+      <div class="card" id="autostartCard" hidden>
+        <h3 data-i18n="s.autostart.title">Start with Windows</h3>
+        <label class="check"><input type="checkbox" id="autostartOpt"> <span data-i18n="s.autostart.label">Run PhoneBox when you sign in to Windows (in the tray, without opening a window)</span></label>
+      </div>
+
       <div class="card" data-status="weather.city" data-area="data">
         <h3 data-i18n="s.weather.title">Weather</h3>
         <div class="field">
@@ -857,7 +863,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <div class="field" style="margin:0"><label data-i18n="lang.label">Language</label>
             <select data-bind="display.language" id="displayLangSel"></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.theme">Theme</label>
-            <select data-bind="display.theme"><option value="default" data-i18n="s.display.theme.default">Default</option><option value="amoled" data-i18n="s.display.theme.amoled">AMOLED black</option><option value="midnight" data-i18n="s.display.theme.midnight">Midnight blue</option><option value="warm" data-i18n="s.display.theme.warm">Warm</option><option value="graphite" data-i18n="s.display.theme.graphite">Graphite</option></select></div>
+            <select data-bind="display.theme"><option value="default" data-i18n="s.display.theme.default">Default</option><option value="amoled" data-i18n="s.display.theme.amoled">AMOLED black</option><option value="midnight" data-i18n="s.display.theme.midnight">Midnight blue</option><option value="warm" data-i18n="s.display.theme.warm">Warm</option><option value="graphite" data-i18n="s.display.theme.graphite">Graphite</option><option value="windows" data-i18n="s.display.theme.windows">Windows 11 (Fluent)</option></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.accent">Accent colour</label><input type="color" data-bind="display.accent" style="width:56px;height:36px;padding:2px"></div>
           <label class="check" style="margin-bottom:8px"><input type="checkbox" data-bind="display.artTint"> <span data-i18n="s.display.artTint">Tint the background with the album art</span></label>
         </div>
@@ -948,6 +954,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <label class="check"><input type="checkbox" data-bind="display.keepAwake"> <span data-i18n="s.kiosk.keepAwake">Keep the phone awake: turn off Android's screen saver (it starts on the charger) and keep the screen on while plugged in (set over USB)</span></label>
         <label class="check"><input type="checkbox" data-bind="display.openOnConnect"> <span data-i18n="s.kiosk.openOnConnect">Open PhoneBox when the phone is plugged in: wake the phone and bring the panel to the front whenever it connects over USB (turn off to open it yourself, for a phone you also use for app testing)</span></label>
         <label class="check"><input type="checkbox" data-bind="display.wakeOnUnlock"> <span data-i18n="s.kiosk.wakeOnUnlock">Wake and unlock: when PhoneBox opens over USB, step over a swipe-only lock screen (a PIN, pattern or password is never passed)</span></label>
+        <label class="check" id="followScreenOption" style="display:none"><input type="checkbox" data-bind="display.followScreen"> <span data-i18n="s.kiosk.followScreen">Follow the PC's screen: the panel turns black and lets the phone or iPad sleep while Windows is locked, asleep, has its display off or shows the screen saver (USB or Wi-Fi)</span></label>
         <label class="check" id="followComputerLockOption" style="display:none"><input type="checkbox" data-bind="display.followComputerLock"> <span data-i18n="s.kiosk.followLock">Follow the computer lock: turn the phone screen off when macOS locks; wake it and open PhoneBox when macOS unlocks (ADB required; unlock phones secured by a PIN or password manually)</span></label>
         <label class="check"><input type="checkbox" data-bind="display.lockPhoneWithShortcut"> <span data-i18n="s.kiosk.lockPhoneWithShortcut">Sleep the phone with the Lock shortcut: also turn the phone screen off whenever the Lock shortcut is run (ADB required)</span></label>
       </div>
@@ -1400,6 +1407,28 @@ const plain = (text) => String(text == null ? '' : text).replace(EMOJI_RE, '').r
 const COLORS = ['#ef4444', '#f97316', '#f59e0b', '#e5b84b', '#84cc16', '#22c55e', '#14b8a6', '#0ea5e9', '#2f80ed', '#6366f1', '#a855f7', '#ec4899', '#d97757', '#64748b', '#9ca3af'];
 const EMOJIS = ['⌨️', '💻', '📁', '📝', '🌐', '🎧', '🎵', '💬', '📧', '📅', '🧮', '⚙️', '✂️', '📊', '🔇', '🔊', '🌙', '🔒', '🚀', '🐙', '🐳', '🧪', '🛠️', '📦', '🎮', '📷', '🎙️', '⭐', '✳️', '🦊'];
 let osName = 'windows';
+
+// Start with Windows (General): its own switch, applied at once through the agent (a Startup-folder shortcut)
+async function loadAutostart() {
+  try {
+    const r = await fetch('/api/settings/autostart');
+    if (!r.ok) return;
+    $('autostartOpt').checked = (await r.json()).on === true;
+    $('autostartCard').hidden = false;
+  } catch (_) {}
+}
+document.addEventListener('change', async (e) => {
+  if (e.target?.id !== 'autostartOpt') return;
+  const box = e.target, want = box.checked;
+  box.disabled = true;
+  try {
+    const r = await fetch('/api/settings/autostart?on=' + want, { method: 'POST' });
+    const d = await r.json().catch(() => ({}));
+    box.checked = d.on === true;
+    if (!r.ok) toast(d.error || 'Could not change the startup setting', true);
+  } catch (_) { box.checked = !want; }
+  box.disabled = false;
+});
 const PRESETS_LINUX = [
   ['', 'Pick a preset…'],
   ['x-terminal-emulator', 'Terminal'],
@@ -4886,6 +4915,8 @@ async function loadInfo() {
     if ($('phoneMicCard')) { $('phoneMicCard').hidden = osName !== 'windows'; if (osName === 'windows') renderPhoneMicState(); }
     $('deviceBatteriesCard').hidden = osName !== 'windows'; // the Corsair reader is Windows only
     $('followComputerLockOption').style.display = osName === 'macos' ? '' : 'none';
+    $('followScreenOption').style.display = osName === 'windows' ? '' : 'none';
+    if (osName === 'windows' && $('autostartCard').hidden) loadAutostart();
     $('bridgeCard').style.display = osName === 'macos' ? '' : 'none';
     refreshIndexStatus(); // the index offers only the settings this system has, so it follows those three lines
     // a setting that turned out not to exist here (the page opened it a moment ago, before detection) leaves an empty

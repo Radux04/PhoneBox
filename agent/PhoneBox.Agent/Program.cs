@@ -30,7 +30,19 @@ try { firstInstance = single.WaitOne(waitMs); }
 catch (AbandonedMutexException) { firstInstance = true; }
 if (!firstInstance)
 {
-    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo($"http://127.0.0.1:{Port}/") { UseShellExecute = true }); } catch { }
+    // Windows: the running instance opens its settings window; the browser only when it cannot (an older agent)
+    var shown = false;
+    if (OperatingSystem.IsWindows())
+    {
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+            shown = (await http.PostAsync($"http://127.0.0.1:{Port}/api/ui/settings-window", null)).IsSuccessStatusCode;
+        }
+        catch { }
+    }
+    if (!shown)
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo($"http://127.0.0.1:{Port}/") { UseShellExecute = true }); } catch { }
     return;
 }
 
@@ -691,7 +703,16 @@ object State(IServiceProvider sp, long? ev, bool includeAndroid = true)
         toggles = Shortcuts.States(sp.GetRequiredService<ConfigStore>().Get(), push, sp.GetRequiredService<AudioControl>()),
         cycles = Shortcuts.CycleStates(sp.GetRequiredService<ConfigStore>().Get()),
         phoneMic = sp.GetRequiredService<PhoneMic>().PhoneState(),
+        // Follow the PC's screen (Windows): absent unless the option is on, so the panels keep their own behaviour
+        screenOff = ScreenOffForPanel(sp.GetRequiredService<ConfigStore>().Get()),
     };
+}
+
+static bool? ScreenOffForPanel(AgentConfig c)
+{
+    if (!c.Display.FollowScreen || !OperatingSystem.IsWindows()) return null;
+    WindowsScreenWatch.Start();
+    return WindowsScreenWatch.Off;
 }
 
 // Upcoming calendar events (Agenda widget); the feed URLs stay here.
@@ -1374,6 +1395,37 @@ app.MapGet("/api/apps/icon", async (string id, AppCatalog apps, HttpResponse res
 });
 app.MapPost("/api/apps/open", (string id, AppCatalog apps, CancellationToken ct) =>
     apps.Open(id, ct) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { ok = true }));
+
+// A second launch asks the running agent for its settings window (Windows; local port only, not in Lan.AllowedOverLan).
+app.MapPost("/api/ui/settings-window", () =>
+{
+#if WINDOWS
+    if (Tray.ShowSettingsRequested is { } show) { show(); return Results.Ok(); }
+#endif
+    return Results.NotFound();
+});
+
+// Start with Windows (General): read and set the Startup-folder shortcut. Under /api/settings: local port only.
+app.MapGet("/api/settings/autostart", () => Autostart.Supported ? Results.Json(new { on = Autostart.On }) : Results.NotFound());
+app.MapPost("/api/settings/autostart", (bool on) =>
+    Autostart.Set(on) is { } error ? Results.Json(new { on = Autostart.On, error }, statusCode: 500) : Results.Json(new { on = Autostart.On }));
+
+// Dock widget (Windows): the apps with a window in Alt+Tab, their icons, and bringing one forward. Opening needs a
+// Dock widget on an enabled page; ?app= (the Now playing cover: its player) needs a Now playing or Dock widget.
+app.MapGet("/api/dock", () => Results.Json(new { apps = WindowsDock.List() }));
+app.MapGet("/api/dock/icon", (string id, HttpResponse res) =>
+{
+    if (WindowsDock.Icon(id) is not { } png) return Results.NotFound();
+    res.Headers.CacheControl = "private, max-age=86400";
+    return Results.File(png, "image/png");
+});
+app.MapPost("/api/dock/open", (string? id, string? app, ConfigStore cfg) =>
+{
+    var types = cfg.Get().Widgets(enabledPagesOnly: true).Select(w => w.Type).ToHashSet();
+    var allowed = types.Contains("dock") || (string.IsNullOrEmpty(id) && types.Contains("media"));
+    if (!allowed) return Results.Json(new { error = "no Dock widget on a page" }, statusCode: 403);
+    return WindowsDock.Show(id, app) ? Results.Ok(new { ok = true }) : Results.NotFound(new { ok = false });
+});
 
 // ?name=X ends every instance of X; ?pid=N ends one process together with its children.
 app.MapPost("/api/procs/kill", (string? name, int? pid, ProcessMonitor procs, ConfigStore cfg) =>
