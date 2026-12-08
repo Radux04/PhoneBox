@@ -708,11 +708,15 @@ object State(IServiceProvider sp, long? ev, bool includeAndroid = true)
     };
 }
 
+// The iOS app keeps the iPad or iPhone awake only while the state says "screenOff": false (PhoneBoxKit ScreenFollow), and
+// Android acts only on true. So on Windows the panel always hears it: false with the option off (the device stays lit
+// while connected), the real state with it on.
 static bool? ScreenOffForPanel(AgentConfig c)
 {
-    if (!c.Display.FollowScreen || !OperatingSystem.IsWindows()) return null;
+    if (!OperatingSystem.IsWindows()) return null;
+    if (!c.Display.FollowScreen) return false;
     WindowsScreenWatch.Start();
-    return WindowsScreenWatch.Off;
+    return WindowsScreenWatch.Off ?? false;
 }
 
 // Upcoming calendar events (Agenda widget); the feed URLs stay here.

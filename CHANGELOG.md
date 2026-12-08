@@ -19,6 +19,13 @@
   Save are unchanged, and a save or a language change keeps your place (#967, #996,
   [Pacoaldev](https://github.com/Pacoaldev)).
 
+## 0.10.7 — 2026-12-08
+
+- Windows: an iPad or iPhone stays awake while it shows the panel. The iOS app holds the screen on only while the state
+  says `"screenOff": false`, which the agent sent only with Follow the PC's screen on; with it off the device locked by
+  itself. The agent now always says it on Windows: false with the option off, the PC's real screen state with it on.
+  Android acts only on `true`, so phones are unchanged.
+
 ## 0.10.6 — 2026-12-08
 
 - Windows: the settings window opens also while Windows is updating its WebView2 runtime. The version it names can be a
