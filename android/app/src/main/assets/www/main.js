@@ -1933,7 +1933,15 @@ export function buildLayout() {
     sec.classList.toggle('has-glass', glass);
     // a page's photo background (Settings › Pages): a dimmed picture from the Photo frame's folder behind the
     // widgets; the layers crossfade like the Photo frame widget does
-    if (p.photoBg?.enabled) {
+    // the page's own wallpaper (Settings › Pages), chosen on purpose, wins over the photo background and covers the
+    // general wallpaper on this page only
+    if (p.wallpaperRev != null) {
+      const wp = h('div', 'page-wp');
+      wp.style.backgroundImage = `url("${API}/wallpaper?page=${encodeURIComponent(p.id)}&v=${encodeURIComponent(String(p.wallpaperRev))}")`;
+      // the page's own Darken (Settings › Pages), else the general wallpaper's from the root
+      if (Number.isFinite(p.wallpaperDim)) wp.style.setProperty('--wp-dim', String(Math.max(0, Math.min(90, p.wallpaperDim)) / 100));
+      sec.prepend(h('div', 'page-bg', wp));
+    } else if (p.photoBg?.enabled) {
       const dim = Math.max(0, Math.min(90, +p.photoBg.dim ?? 45));
       const bg = h('div', 'page-bg');
       const imgs = [h('img', 'page-bg-img'), h('img', 'page-bg-img')];
@@ -1944,11 +1952,6 @@ export function buildLayout() {
       sec.prepend(bg);
       // the tick drives the slideshow: fetch the list, then a new picture every minute on this page only
       photoBg.set(p.id, { id: p.id, layer: imgs, front: 0, inflight: null, order: [], pos: 0, listAt: 0, nextAt: 0, every: 60_000, urls: new Set(), alive: true });
-    } else if (p.wallpaperRev != null) {
-      // the page's own wallpaper (Settings › Pages) covers the general one on this page only
-      const wp = h('div', 'page-wp');
-      wp.style.backgroundImage = `url("${API}/wallpaper?page=${encodeURIComponent(p.id)}&v=${encodeURIComponent(String(p.wallpaperRev))}")`;
-      sec.prepend(h('div', 'page-bg', wp));
     }
     PhoneBoxAppearance.page(sec, grid, pageAppearance);
     sec.dataset.id = p.id;

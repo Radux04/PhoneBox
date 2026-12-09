@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Pages: each page can have a wallpaper of its own (Settings › Pages › Page wallpaper), drawn over the general one on
-  that page only, darkened and blurred like it. Kept as `wallpaper-<page id>.<ext>`; `?page=` on `GET /api/wallpaper`
+  that page only, with its own Darken (`wallpaperDim`, else the general one's) and the general Blur; it wins over the
+  page's Photo frame background. Kept as `wallpaper-<page id>.<ext>`; `?page=` on `GET /api/wallpaper`
   and on `POST`/`DELETE /api/settings/wallpaper`, and a `wallpaperRev` on each page of the panel's config.
 - Now Playing, Spotify: while Spotify plays (on the computer or on the phone), a tap on the cover opens a picker drawn
   like Spotify's app: the account's playlists (first 50), a playlist's songs (first 100), a song search (10 results,

@@ -5886,7 +5886,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "catalog": {
       "Page wallpaper": "Sfondo della pagina",
-      "A picture of your own behind this page only, over the general wallpaper. Darken and Blur come from Display › Wallpaper.": "Una tua immagine solo dietro questa pagina, al posto dello sfondo generale. Scurisci e Sfoca vengono da Schermo › Sfondo.",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Una tua immagine solo dietro questa pagina, al posto dello sfondo generale, con la sua oscurità. La sfocatura viene da Schermo › Sfondo.",
       "Choose picture…": "Scegli immagine…",
       "Remove": "Rimuovi",
       "Save the page first": "Salva prima la pagina",

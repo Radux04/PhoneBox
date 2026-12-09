@@ -128,6 +128,7 @@ public sealed class AgentConfig
             p.Id, p.Title, p.Icon, p.Enabled, p.IdleSec, p.Appearance, p.PhotoBg, p.Upright,
             // the page's own wallpaper (Settings › Pages), as text like the general one's
             wallpaperRev = pageWallpaperRev?.Invoke(p.Id)?.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            p.WallpaperDim,
             widgets = (p.Widgets ?? []).Select(w => new
             {
                 w.Id, w.Type, w.X, w.Y, w.W, w.H, w.Appearance, w.Upright, w.LandscapeHidden,
@@ -585,6 +586,8 @@ public sealed class PageConfig
     public List<WidgetConfig>? Widgets { get; set; }
     /// <summary>A dimmed photo behind this page's widgets, using the Photo frame's folder; null = off.</summary>
     public PhotoBgConfig? PhotoBg { get; set; }
+    /// <summary>How dark this page's own wallpaper is, 0–90 %; null uses the general wallpaper's Darken.</summary>
+    public int? WallpaperDim { get; set; }
     /// <summary>
     /// True when the page has its own upright layout, arranged in Settings › Pages › Upright: held upright, each
     /// widget sits at its <see cref="WidgetConfig.Upright"/> place and one without a place is left out. Null or false:
@@ -1345,6 +1348,7 @@ public sealed partial class ConfigStore(string path)
             if (p.IdleSec is { } idleSec) p.IdleSec = Math.Clamp(idleSec, 0, 86400);
             // a photo background is off unless enabled; its dim is a percentage like the wallpaper's
             if (p.PhotoBg is { } photoBg) { photoBg.Dim = Math.Clamp(photoBg.Dim, 0, 90); if (!photoBg.Enabled) p.PhotoBg = null; }
+            if (p.WallpaperDim is { } wallpaperDim) p.WallpaperDim = Math.Clamp(wallpaperDim, 0, 90);
             var originalId = p.Id;
             p.Id = reservedPages.TryGetValue(p, out var reservedPage)
                 ? reservedPage : UniqueLayoutId(LayoutId(tpl?.Id ?? p.Title, "page"), pageIds);
