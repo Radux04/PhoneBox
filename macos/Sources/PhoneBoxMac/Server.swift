@@ -56,7 +56,7 @@ final class Keys {
 /// HTTPS for the phone: a loopback port where "adb reverse" ends and, when turned on, the Wi-Fi port. One request per connection.
 final class Server {
     enum Via { case usb, wifi }
-    let keys = Keys(), codes = PairingCodes(), media = Media(), calendars = Calendars(), deck = Deck(), commands = Commands(), docker = Docker()
+    let keys = Keys(), codes = PairingCodes(), media = Media(), calendars = Calendars(), deck = Deck(), commands = Commands(), docker = Docker(), photos = Photos()
     private let push: Push
     let approvals: Approvals
     private let quotas = Quotas()
@@ -296,6 +296,10 @@ final class Server {
         case ("docker", 1):
             let control = Self.dockerControl(Screen.of(r.headers))
             work.async { reply(200, ["snapshot": self.docker.snapshot(), "control": control]) }
+        case ("photos", 1), ("photos", 2):
+            // the folder is read only for a Photos widget on a page
+            if !Config.shows("photos", Config.json() ?? [:], Screen.of(r.headers)) { reply(404, ["error": "no Photos widget on a page"]) }
+            else { work.async { if p.count == 1 { reply(200, self.photos.list()) } else if let jpeg = self.photos.jpeg(p[1]) { reply(200, jpeg, "image/jpeg") } else { reply(404, ["error": "no such photo"]) } } }
         case ("apps", 1):
             let canOpen = Config.shows("apps", Config.json() ?? [:], Screen.of(r.headers))
             DispatchQueue.main.async { reply(200, ["supported": true, "canOpen": canOpen, "apps": Apps.list().map { ["id": $0.id, "name": $0.name] }]) }

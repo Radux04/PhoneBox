@@ -200,6 +200,17 @@ private struct DataView: View {
             Toggle("Spegni il telefono insieme allo schermo del Mac", isOn: Binding(get: { agent.flag("followScreen") }, set: { agent.set("followScreen", $0) }))
             Text("Con il blocco, lo stop o il salvaschermo il pannello diventa nero e il telefono si spegne dopo il suo timeout; si riaccende quando sblocchi il Mac. Solo se PhoneBox è l'app in primo piano.").font(.caption).foregroundStyle(.secondary)
             }
+            Section("Foto") {
+            LabeledContent("Cartella del widget Foto") {
+                Button(Photos.folder.isEmpty ? "Scegli…" : (Photos.folder as NSString).lastPathComponent) {
+                    let panel = NSOpenPanel()
+                    panel.canChooseDirectories = true
+                    panel.canChooseFiles = false
+                    if panel.runModal() == .OK, let url = panel.url { agent.objectWillChange.send(); UserDefaults.standard.set(url.path, forKey: "photosFolder") }
+                }
+            }
+            Text("Il telefono riceve le foto una alla volta, ridotte a 1600 px, mai i nomi dei file. Comprese le sottocartelle, fino a 5000.").font(.caption).foregroundStyle(.secondary)
+            }
             Section("Control Deck") {
             Toggle("Stop, riavvio e spegnimento dal pannello", isOn: Binding(get: { agent.flag("allowPower") }, set: { agent.set("allowPower", $0) }))
             Text("Il widget Controlli di alimentazione li esegue solo tenendo premuto il pulsante per 2 secondi. Riavvio e spegnimento chiedono una volta il permesso di controllare Eventi di Sistema.").font(.caption).foregroundStyle(.secondary)

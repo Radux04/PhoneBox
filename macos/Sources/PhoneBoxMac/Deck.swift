@@ -1,4 +1,6 @@
 import AppKit
+import CryptoKit
+import ImageIO
 
 /// The Control Deck widgets' side on a Mac (/api/controls/state and /api/controls/command/<kind>), in the shape the .NET
 /// agent answers: Music and Spotify as players (position, shuffle, repeat, a sleep timer), lock and display off, sleep,
@@ -343,5 +345,45 @@ enum GitHub {
         var out: [String: Any] = ["reviewRequests": reviews, "myPrs": mine]
         out["user"] = viewer["login"] as? String
         return out
+    }
+}
+
+/// The Photos widget: the pictures in the folder chosen in the settings, by opaque id (the phone never sees a path),
+/// each sent as a JPEG of at most 1600 px. Only while a Photos widget is on a page. Thread-safe.
+final class Photos {
+    private let lock = NSLock()
+    private var listed: (folder: String, at: Date, paths: [String: URL], ids: [String])?
+    private let salt = UUID().uuidString // ids change with each launch: they cannot be matched to a file elsewhere
+    static let kinds: Set<String> = ["jpg", "jpeg", "png", "heic", "webp", "gif"]
+    static var folder: String { UserDefaults.standard.string(forKey: "photosFolder") ?? "" }
+
+    func list(_ folder: String = Photos.folder) -> [String: Any] {
+        guard !folder.isEmpty else { return ["ids": [String]()] }
+        lock.lock(); defer { lock.unlock() }
+        if let listed, listed.folder == folder, Date().timeIntervalSince(listed.at) < 600 { return ["ids": listed.ids] }
+        guard let files = FileManager.default.enumerator(at: URL(fileURLWithPath: folder), includingPropertiesForKeys: [.isSymbolicLinkKey, .isRegularFileKey],
+                                                         options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return ["ids": [String](), "error": "The photo folder cannot be read"] }
+        var paths: [String: URL] = [:], ids: [String] = []
+        for case let url as URL in files where Self.kinds.contains(url.pathExtension.lowercased()) {
+            let v = try? url.resourceValues(forKeys: [.isSymbolicLinkKey, .isRegularFileKey])
+            guard v?.isSymbolicLink != true, v?.isRegularFile == true else { continue }
+            let id = String(SHA256.hash(data: Data((salt + url.path).utf8)).map { String(format: "%02x", $0) }.joined().prefix(16))
+            paths[id] = url
+            ids.append(id)
+            if ids.count >= 5000 { break }
+        }
+        listed = (folder, Date(), paths, ids)
+        return ["ids": ids]
+    }
+
+    func jpeg(_ id: String) -> Data? {
+        lock.lock(); let url = listed?.paths[id]; lock.unlock()
+        guard let url, let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 1600,
+                                                                         kCGImageSourceCreateThumbnailWithTransform: true] as CFDictionary) else { return nil }
+        let out = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(out, "public.jpeg" as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
+        return CGImageDestinationFinalize(dest) ? out as Data : nil
     }
 }

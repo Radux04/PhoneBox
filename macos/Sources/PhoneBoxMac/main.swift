@@ -1,3 +1,4 @@
+import AppKit
 import CryptoKit
 import Foundation
 
@@ -135,6 +136,17 @@ func selfTest() {
     let ghMine = (gh["myPrs"] as? [[String: Any]])?.first
     precondition(gh["user"] as? String == "me" && ghMine?["ci"] as? String == "SUCCESS" && ghMine?["review"] as? String == "APPROVED" && ghMine?["draft"] as? Bool == true
         && ghMine?["updated"] as? Int == 1767323045000 && (gh["reviewRequests"] as? [[String: Any]])?.map { $0["author"] as? String } == ["a"])
+    // a photo folder: pictures only, by an id that is no path, sent smaller
+    let photoDir = FileManager.default.temporaryDirectory.appendingPathComponent("pb-photos-\(getpid())")
+    try? FileManager.default.createDirectory(at: photoDir.appendingPathComponent("sub"), withIntermediateDirectories: true)
+    let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 2400, pixelsHigh: 1200, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                  colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    try? bitmap.representation(using: .png, properties: [:])?.write(to: photoDir.appendingPathComponent("sub/a.PNG"))
+    try? Data("x".utf8).write(to: photoDir.appendingPathComponent("notes.txt"))
+    let photos = Photos(), photoIds = photos.list(photoDir.path)["ids"] as? [String] ?? []
+    let photo = photoIds.first.flatMap { photos.jpeg($0) }.flatMap { NSBitmapImageRep(data: $0) }
+    precondition(photoIds.count == 1 && !photoIds[0].contains("a.PNG") && photo?.pixelsWide == 1600 && photo?.pixelsHigh == 800)
+    try? FileManager.default.removeItem(at: photoDir)
     precondition(Commands.truncate(String(repeating: "x", count: 4001)).count == 4001 && Commands.truncate("ok") == "ok")
     let deckPlayer = Deck.player("Song\u{1f}playing\u{1f}1000\u{1f}200000\u{1f}true\u{1f}one", "Music")
     precondition(deckPlayer["title"] as? String == "Song" && deckPlayer["playing"] as? Bool == true && deckPlayer["repeat"] as? String == "Track"
