@@ -144,8 +144,13 @@ public sealed class SpotifyControlTests
     public async Task ThePickerListsPlayableTracksAndPlaysOnlyValidItems()
     {
         using var fixture=new Fixture(manual:true);var paths=new List<string>();
+        var shuffled=false;var shufflePuts=0;
         using var spotify=fixture.Create(r=>{
-            paths.Add(r.Method+" "+r.RequestUri!.PathAndQuery);
+            var path=r.RequestUri!.PathAndQuery;
+            paths.Add(r.Method+" "+path);
+            // like Spotify after Smart Shuffle was turned off: the first shuffle request is answered but not applied
+            if(r.Method==HttpMethod.Put&&path.StartsWith("/v1/me/player/shuffle")&&++shufflePuts>1)shuffled=path.Contains("state=true");
+            if(r.Method==HttpMethod.Get&&r.RequestUri.AbsolutePath=="/v1/me/player")return Task.FromResult(Json("{\"shuffle_state\":"+(shuffled?"true":"false")+"}"));
             // shuffle and repeat answer 200 with a bare text id, not JSON
             return Task.FromResult(r.Method==HttpMethod.Put?new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("VW8ICGe5sZ1MzQuYJnXrMAHC20")}:Json(
                 """{"items":[{"item":{"uri":"spotify:track:abcdefghijklmnopqrstuv","name":"Song","artists":[{"name":"A"}]}},{"item":{"uri":"spotify:local:x:y:z:1","name":"Local"}},{"item":null}]}"""));
@@ -160,14 +165,35 @@ public sealed class SpotifyControlTests
         Assert.False((await spotify.PlayFromLibrary(null,"spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",false,default)).Ok);
         Assert.Empty(paths);
         Assert.True((await spotify.PlayFromLibrary("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",null,true,default)).Ok);
-        Assert.Equal(["PUT /v1/me/player/shuffle?state=true","PUT /v1/me/player/play"],paths);
+        Assert.True(shuffled); // asked again after the ignored request
+        Assert.Equal(2,paths.Count(p=>p=="PUT /v1/me/player/shuffle?state=true"));
+        Assert.Equal("PUT /v1/me/player/play",paths[^1]);
         paths.Clear();
         Assert.False((await spotify.Act("repeat","all",default)).Ok);
-        Assert.False((await spotify.Act("shuffle","smart",default)).Ok);
+        Assert.False((await spotify.Act("shuffle","maybe",default)).Ok);
         Assert.Empty(paths);
         Assert.True((await spotify.Act("repeat","track",default)).Ok);
         Assert.True((await spotify.Act("shuffle","false",default)).Ok);
-        Assert.Equal(["PUT /v1/me/player/repeat?state=track","PUT /v1/me/player/shuffle?state=false"],paths);
+        Assert.False(shuffled);
+        Assert.Equal(["PUT /v1/me/player/repeat?state=track","PUT /v1/me/player/shuffle?state=false","GET /v1/me/player"],paths);
+    }
+
+    [Theory]
+    [InlineData(false, 2)] // off: shuffle, then Smart Shuffle
+    [InlineData(true, 1)]  // shuffle: Smart Shuffle
+    public async Task SmartShufflePressesTheDesktopButtonThroughItsCycle(bool shuffledAtStart, int presses)
+    {
+        using var fixture=new Fixture(manual:true);
+        var step=shuffledAtStart?1:0; // the app's cycle: 0 off, 1 shuffle, 2 Smart Shuffle
+        using var spotify=fixture.Create(r=>Task.FromResult(Json("{\"shuffle_state\":"+(step>0?"true":"false")+",\"smart_shuffle\":"+(step==2?"true":"false")+"}")));
+        var pressed=0;
+        spotify.PressDesktopShuffle=()=>{pressed++;step=(step+1)%3;return true;};
+        Assert.True((await spotify.Act("shuffle","smart",default)).Ok);
+        Assert.Equal(presses,pressed);
+        Assert.Equal(2,step);
+        spotify.PressDesktopShuffle=()=>false; // Spotify not open with its accessibility on
+        step=1;
+        Assert.False((await spotify.Act("shuffle","smart",default)).Ok);
     }
 
     [Theory]

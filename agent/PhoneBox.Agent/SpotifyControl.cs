@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
@@ -283,7 +283,13 @@ public sealed class SpotifyControl : IDisposable
             }
             // the player's modes; Smart Shuffle has no Web API switch: shuffle "false" turns it off, only Spotify itself turns it on
             else if (action == "shuffle" && id is "true" or "false")
-                await Request(HttpMethod.Put, "me/player/shuffle?state=" + id + DeviceQuery('&'), null, ct);
+            {
+                if (!await SetShuffle(id == "true", ct)) return new(false, "Spotify did not change shuffle; try again");
+            }
+            else if (action == "shuffle" && id == "smart")
+            {
+                if (await SmartShuffle(ct) is { } refused) return new(false, refused);
+            }
             else if (action == "repeat" && id is "off" or "context" or "track")
                 await Request(HttpMethod.Put, "me/player/repeat?state=" + id + DeviceQuery('&'), null, ct);
             else return new(false, "Unknown Spotify control");
@@ -358,7 +364,7 @@ public sealed class SpotifyControl : IDisposable
             else
             {
                 // the Shuffle and Play buttons set the player's shuffle mode first; a player that refuses it still plays
-                try { await Request(HttpMethod.Put, $"me/player/shuffle?state={(shuffle ? "true" : "false")}" + DeviceQuery('&'), null, ct); }
+                try { await SetShuffle(shuffle, ct); }
                 catch (IOException ex) when (ex.Message.StartsWith("Spotify returned HTTP", StringComparison.Ordinal)) { }
                 await Request(HttpMethod.Put, "me/player/play" + DeviceQuery(), new JsonObject { ["context_uri"] = list }, ct);
             }
@@ -384,6 +390,53 @@ public sealed class SpotifyControl : IDisposable
             if (now?["item"] is { } item && (item["uri"]?.GetValue<string>() == id || item["linked_from"]?["uri"]?.GetValue<string>() == id)) return true;
         }
         return false;
+    }
+    /// <summary>
+    /// Turns shuffle on or off and checks it took: Spotify can answer 200 and leave shuffle as it was (seen right after Smart
+    /// Shuffle was turned off), so it looks a few times, about a second, and asks once more.
+    /// </summary>
+    private async Task<bool> SetShuffle(bool on, CancellationToken ct)
+    {
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            await Request(HttpMethod.Put, "me/player/shuffle?state=" + (on ? "true" : "false") + DeviceQuery('&'), null, ct);
+            for (var look = 0; look < 4; look++)
+            {
+                await Task.Delay(PlayCheckDelay, ct);
+                if ((await Request(HttpMethod.Get, "me/player", null, ct))?["shuffle_state"]?.GetValue<bool>() == on) return true;
+            }
+        }
+        return false;
+    }
+    /// <summary>Presses the shuffle button of Spotify's desktop app once; false when there is none to press.</summary>
+#if WINDOWS
+    internal Func<bool> PressDesktopShuffle { get; set; } = SpotifyDesktop.PressShuffle;
+#else
+    internal Func<bool> PressDesktopShuffle { get; set; } = () => false;
+#endif
+
+    /// <summary>
+    /// Turns Smart Shuffle on, which the Web API cannot: through the desktop app's shuffle button, which goes shuffle, Smart
+    /// Shuffle, off. One press from shuffle, two from off; then it looks that it took. Null when on, else why not.
+    /// </summary>
+    private async Task<string?> SmartShuffle(CancellationToken ct)
+    {
+        var state = await Request(HttpMethod.Get, "me/player", null, ct);
+        if (state is null) return "No Spotify player is active";
+        if (state["smart_shuffle"]?.GetValue<bool>() == true) return null;
+        var presses = state["shuffle_state"]?.GetValue<bool>() == true ? 1 : 2;
+        for (var press = 0; press < presses; press++)
+        {
+            if (press > 0) await Task.Delay(PlayCheckDelay, ct); // the app relabels the button after a press
+            // UI Automation calls block: off the request's thread
+            if (!await Task.Run(PressDesktopShuffle, ct)) return "Open Spotify on the computer with its accessibility on to use Smart Shuffle";
+        }
+        for (var look = 0; look < 4; look++)
+        {
+            await Task.Delay(PlayCheckDelay, ct);
+            if ((await Request(HttpMethod.Get, "me/player", null, ct))?["smart_shuffle"]?.GetValue<bool>() == true) return null;
+        }
+        return "Spotify did not turn on Smart Shuffle";
     }
     private string DeviceQuery(char separator = '?') => _config.Get().Controls.SpotifyDevice is { Length: > 0 } id ? separator + "device_id=" + Uri.EscapeDataString(id) : "";
     public void Dispose() { _http.Dispose(); _tokenGate.Dispose(); _readGate.Dispose(); }

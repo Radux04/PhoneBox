@@ -141,8 +141,9 @@ function webCover(cls, url) {
   }
   return box;
 }
-// Spotify's shuffle and repeat, as two buttons that show the player's state. Repeat goes off, playlist, song. Smart Shuffle has
-// no switch in Spotify's Web API: it shows as such, and a tap turns shuffle off; only Spotify itself turns it on.
+// Spotify's shuffle and repeat, as two buttons that show the player's state. Like Spotify's own: shuffle goes off, shuffle,
+// Smart Shuffle; repeat goes off, playlist, song. Smart Shuffle is turned on through Spotify's app on the computer (its Web API
+// has no switch for it); where that can't be done, the shuffle button only goes on and off.
 function spotifyModes() {
   const shuffle = h('button', 'am-mode', icon('shuffle'));
   const repeat = h('button', 'am-mode');
@@ -156,20 +157,35 @@ function spotifyModes() {
     repeat.classList.toggle('on', mode.repeat === 'context' || mode.repeat === 'track');
     repeat.setAttribute('aria-label', tp(mode.repeat === 'track' ? 'Repeat song' : mode.repeat === 'context' ? 'Repeat playlist' : 'Repeat off'));
   };
-  const set = async (action, id, change) => {
+  // busy: changes on their way; changes: how many were made. A read that started before a change must not paint the old state back.
+  let busy = 0, changes = 0;
+  let smartOk = true; // false once the computer could not turn Smart Shuffle on: the button then goes only on and off
+  const set = async (action, id, change, refused) => {
     haptic();
     const before = mode;
     mode = { ...mode, ...change }; paint(); // optimistic; put back if Spotify refuses
+    busy++; changes++;
     try {
       const r = await api('/controls/spotify/action/' + action + '?id=' + id, 'POST', 8000);
-      if (r?.ok === false) { mode = before; paint(); toast(tp(r.error || 'Spotify is unavailable'), 'err'); }
-    } catch (_) { mode = before; paint(); toast(t('panel.pcNoAnswer'), 'err'); }
+      if (r?.ok === false) { mode = before; paint(); refused?.(); toast(tp(r.error || 'Spotify is unavailable'), 'err'); }
+    } catch (_) { mode = before; paint(); toast(t('panel.pcNoAnswer'), 'err'); } finally { busy--; }
   };
-  shuffle.addEventListener('click', () => set('shuffle', mode.shuffle ? 'false' : 'true', { shuffle: !mode.shuffle, smartShuffle: false }));
+  shuffle.addEventListener('click', () => {
+    if (mode.smartShuffle) set('shuffle', 'false', { shuffle: false, smartShuffle: false });
+    else if (mode.shuffle && smartOk) set('shuffle', 'smart', { shuffle: true, smartShuffle: true }, () => { smartOk = false; });
+    else set('shuffle', mode.shuffle ? 'false' : 'true', { shuffle: !mode.shuffle, smartShuffle: false });
+  });
   const nextRepeat = { off: 'context', context: 'track', track: 'off' };
   repeat.addEventListener('click', () => { const r = nextRepeat[mode.repeat] || 'context'; set('repeat', r, { repeat: r }); });
   paint();
-  api('/controls/spotify/state', 'GET', 8000).then((d) => { if (d?.connected) { mode = d; paint(); } }).catch(() => {});
+  // read again every 3 s while the sheet is open: a change made in Spotify itself, or one Spotify applies late, shows here
+  const refresh = () => {
+    if (busy) return;
+    const seen = changes;
+    api('/controls/spotify/state', 'GET', 8000).then((d) => { if (!busy && seen === changes && d?.connected) { mode = d; paint(); } }).catch(() => {});
+  };
+  refresh();
+  const timer = setInterval(() => { if (shuffle.isConnected) refresh(); else clearInterval(timer); }, 3000);
   return [shuffle, repeat];
 }
 // spotify: the same sheet for the Spotify account (playlists, their tracks, search), read and played through the agent
