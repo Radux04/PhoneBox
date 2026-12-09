@@ -316,12 +316,25 @@ final class Server {
             DispatchQueue.main.async { if let png = Apps.png(id) { reply(200, png, "image/png") } else { reply(404, [:]) } }
         case ("batteries", 1): work.async { reply(200, ["devices": self.batteries.snapshot()]) }
         case ("work", 1): work.async { reply(200, Self.workFeed()) }
+        case ("work", 2) where p[1] == "conversation":
+            let id = r.query["id"] ?? ""
+            work.async { reply(200, Transcript.forPhone(id, running: Sessions.snapshot())) }
         case ("push", 1): reply(200, push.snapshot)
         default: return false
         }
         return true
     }
 
+    /// Microphone and camera in use, for On air: read at most every 2 s, since the state goes out once a second.
+    private var privacyRead: (at: Date, value: [String: Any])?
+    private let privacyLock = NSLock()
+    private func privacy() -> [String: Any] {
+        privacyLock.lock(); defer { privacyLock.unlock() }
+        if let privacyRead, Date().timeIntervalSince(privacyRead.at) < 2 { return privacyRead.value }
+        let value = Devices.privacy()
+        privacyRead = (Date(), value)
+        return value
+    }
     private static func feedsOpen(_ config: [String: Any], _ screen: Screen) -> Bool {
         Config.widgets(config, screen).contains { $0["type"] as? String == "feeds" && ($0["options"] as? [String: Any])?["open"] as? Bool == true }
     }
@@ -337,7 +350,7 @@ final class Server {
     private func state(events: [[String: Any]] = []) -> [String: Any] {
         var body: [String: Any] = ["ts": Int(Date().timeIntervalSince1970 * 1000), "host": host, "os": "macos", "cfgVersion": Config.version, "pushVersion": push.version,
          "evSeq": push.seq, "events": events, "pc": stats.current ?? NSNull(), "media": media.snapshot(wanted: false) ?? NSNull(),
-         "audio": Audio.snapshot() ?? NSNull(), "rules": [Any](), "toggles": [String: Any](), "cycles": [String: Any]()]
+         "audio": Audio.snapshot() ?? NSNull(), "privacy": privacy(), "rules": [Any](), "toggles": [String: Any](), "cycles": [String: Any]()]
         if UserDefaults.standard.bool(forKey: "followScreen") { body["screenOff"] = ScreenWatch.off }
         return body
     }

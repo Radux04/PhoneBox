@@ -104,6 +104,7 @@ func selfTest() {
     precondition(hooks.count == 4 && (hooks["Stop"] as! [Any]).count == 2)
     precondition(NSDictionary(dictionary: try! ClaudeHook.edit(try! ClaudeHook.edit(installed, install: true), install: false)).isEqual(to: mine))
     precondition((try? ClaudeHook.edit(["hooks": 1], install: true)) == nil)
+    transcriptTest()
     let cl = Quotas.claudeLimits(["five_hour": ["utilization": 18, "resets_at": "2026-12-03T20:00:00.123456+00:00"]])
     precondition(cl.count == 1 && cl[0]["percent"] as? Double == 18 && cl[0]["resetsAt"] is Int)
     let cx = Quotas.codexProvider("{\"payload\":{\"rate_limits\":{\"primary\":{\"used_percent\":12.5,\"window_minutes\":300,\"resets_at\":4102444800}}}}\n", updated: Date())
@@ -187,4 +188,26 @@ func approvalsTest() {
     precondition(Approvals.detail("Bash", ["command": String(repeating: "x", count: 3001)]) == nil)
     precondition(Approvals.detail("Bash", ["command": "ls", "dangerouslyDisableSandbox": true])!.contains("dangerouslyDisableSandbox"))
     precondition(Approvals.highRisk("Bash") && Approvals.highRisk("mcp__x") && !Approvals.highRisk("Read"))
+}
+
+func transcriptTest() {
+    precondition(Transcript.program("cd /x && FOO=1 git status --short") == "git")
+    precondition(Transcript.program("echo \"$(rm -rf /)\"") == nil && Transcript.program("'sec ret' arg") == nil && Transcript.program("sudo -u x ls") == nil)
+    precondition(Transcript.program("/usr/bin/swift build; ls") == "swift")
+    precondition(Transcript.find("../../etc") == nil)
+    let lines = [
+        #"{"type":"user","timestamp":"2026-12-09T10:00:00.000Z","message":{"content":"ciao <system-reminder>x</system-reminder>"}}"#,
+        #"{"type":"assistant","message":{"content":[{"type":"text","text":"uno"},{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"npm test --secret"}}]}}"#,
+        #"{"type":"assistant","message":{"content":[{"type":"text","text":"due"},{"type":"tool_use","id":"t2","name":"Read","input":{"file_path":"/a/b/c.swift"}}]}}"#,
+        #"{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1"}]}}"#,
+        #"{"type":"user","isSidechain":true,"message":{"content":"hidden"}}"#, "{broken",
+    ]
+    let v = Transcript.parse(lines)
+    precondition(v.messages.count == 2 && v.messages[0]["text"] as? String == "ciao" && v.messages[1]["text"] as? String == "uno\n\ndue")
+    precondition(v.messages[0]["at"] as? Int == Int(ISO8601DateFormatter().date(from: "2026-12-09T10:00:00Z")!.timeIntervalSince1970 * 1000))
+    precondition(v.steps.count == 2 && v.steps[0]["detail"] as? String == "npm" && v.steps[0]["running"] as? Bool == false
+                 && v.steps[1]["detail"] as? String == "c.swift" && v.steps[1]["running"] as? Bool == true)
+    // the self-test shares the app's defaults: the switch is not touched here
+    let answer = Transcript.forPhone("claude:x", running: [])
+    precondition(Transcript.on ? (answer["messages"] as? [Any])?.isEmpty == true : answer.count == 1) // not running: nothing; off: only enabled = false
 }

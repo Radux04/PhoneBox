@@ -184,11 +184,14 @@ private struct DataView: View {
     @ObservedObject var agent: Agent
     var body: some View {
         Form {
+            Section("Meteo") { WeatherPlace() }
             Section("AI") {
             Toggle("Quote Claude", isOn: Binding(get: { agent.flag("claudeQuota") }, set: { agent.set("claudeQuota", $0) }))
             Text("Legge l'accesso di Claude Code dal Portachiavi e lo usa solo con api.anthropic.com.").font(.caption).foregroundStyle(.secondary)
             Toggle("Approvazioni di Claude Code dal telefono", isOn: Binding(get: { agent.flag("approvals") }, set: { agent.setApprovals($0) }))
             Text("Aggiunge gli hook a ~/.claude/settings.json (copia in settings.json.phonebox.bak). Comandi e percorsi vengono mostrati sul telefono.").font(.caption).foregroundStyle(.secondary)
+            Toggle("Conversazione di Claude Code sul telefono", isOn: Binding(get: { agent.flag("shareConversation") }, set: { agent.set("shareConversation", $0) }))
+            Text("Nei dettagli di una sessione: gli ultimi messaggi e i passi (nome del file, programma o sito, mai i comandi interi).").font(.caption).foregroundStyle(.secondary)
             }
             Section("Calendario e musica") {
             Toggle("Calendario", isOn: Binding(get: { agent.flag("calendar") }, set: { agent.setCalendar($0) }))
@@ -224,5 +227,55 @@ private struct DataView: View {
             if let e = agent.aiError { Text(e).foregroundStyle(.red) }
         }
         .formStyle(.grouped)
+    }
+}
+
+/// Where the weather widgets are: a city looked up with Open-Meteo's geocoding (only the typed name goes there), saved
+/// as "weather" in config.json, from which the panel asks Open-Meteo for the forecast.
+private final class WeatherSearch: ObservableObject {
+    struct Place: Hashable { let name: String, detail: String, lat: Double, lon: Double }
+    @Published var query = ""
+    @Published var found: [Place] = []
+    @Published var note = ""
+    @Published var current = (Config.json()?["weather"] as? [String: Any])?["city"] as? String ?? ""
+
+    func search() {
+        var url = URLComponents(string: "https://geocoding-api.open-meteo.com/v1/search")!
+        url.queryItems = [.init(name: "name", value: query.trimmingCharacters(in: .whitespaces)), .init(name: "count", value: "6"), .init(name: "language", value: "it")]
+        note = "Cerco…"
+        URLSession.shared.dataTask(with: url.url!) { data, _, _ in
+            let results = ((data.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any])?["results"] as? [[String: Any]] ?? []).compactMap { r -> Place? in
+                guard let name = r["name"] as? String, let lat = r["latitude"] as? Double, let lon = r["longitude"] as? Double else { return nil }
+                return Place(name: name, detail: [r["admin1"] as? String, r["country"] as? String].compactMap { $0 }.joined(separator: ", "), lat: lat, lon: lon)
+            }
+            DispatchQueue.main.async { self.found = results; self.note = data == nil ? "Open-Meteo non risponde" : results.isEmpty ? "Nessuna città trovata" : "" }
+        }.resume()
+    }
+
+    func choose(_ place: Place) {
+        do {
+            try Config.update { c in
+                var w = c["weather"] as? [String: Any] ?? [:]
+                w["city"] = place.name; w["lat"] = place.lat; w["lon"] = place.lon
+                c["weather"] = w
+            }
+            current = place.name; found = []; query = ""; note = "Salvata: il pannello la usa al prossimo aggiornamento."
+        } catch { note = "\(error)" }
+    }
+}
+
+private struct WeatherPlace: View {
+    @StateObject private var m = WeatherSearch()
+    var body: some View {
+        LabeledContent("Città attuale", value: m.current.isEmpty ? "—" : m.current)
+        HStack {
+            TextField("Cerca una città", text: $m.query).onSubmit(m.search)
+            Button("Cerca", action: m.search).disabled(m.query.trimmingCharacters(in: .whitespaces).count < 2)
+        }
+        ForEach(m.found, id: \.self) { place in
+            Button { m.choose(place) } label: { VStack(alignment: .leading) { Text(place.name); Text(place.detail).font(.caption).foregroundStyle(.secondary) } }
+                .buttonStyle(.plain)
+        }
+        if !m.note.isEmpty { Text(m.note).font(.caption).foregroundStyle(.secondary) }
     }
 }
