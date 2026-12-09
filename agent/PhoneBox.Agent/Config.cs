@@ -113,7 +113,8 @@ public sealed class AgentConfig
     /// <param name="standbyForPhone">Whether an ignored or unselected USB phone should use standby mode.</param>
     /// <param name="bridgeExists">Whether this computer has a phone bridge at all (null uses the platform default).</param>
     public object ToPublic(string? deviceId = null, Func<Shortcut, (long? Rev, bool Upload)>? shortcutIcon = null,
-        long? wallpaperRev = null, bool standbyForPhone = false, bool? bridgeExists = null) => new
+        long? wallpaperRev = null, bool standbyForPhone = false, bool? bridgeExists = null,
+        Func<string, long?>? pageWallpaperRev = null) => new
     {
         weather = Weather,
         codexBar = CodexBar,
@@ -125,6 +126,8 @@ public sealed class AgentConfig
         pages = PagesFor(deviceId).Select(p => new
         {
             p.Id, p.Title, p.Icon, p.Enabled, p.IdleSec, p.Appearance, p.PhotoBg, p.Upright,
+            // the page's own wallpaper (Settings › Pages), as text like the general one's
+            wallpaperRev = pageWallpaperRev?.Invoke(p.Id)?.ToString(System.Globalization.CultureInfo.InvariantCulture),
             widgets = (p.Widgets ?? []).Select(w => new
             {
                 w.Id, w.Type, w.X, w.Y, w.W, w.H, w.Appearance, w.Upright, w.LandscapeHidden,

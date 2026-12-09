@@ -7,8 +7,20 @@ namespace PhoneBox.Agent;
 /// folder as wallpaper.&lt;ext&gt; and drawn behind every page. The panel asks for it with its revision in the URL, so
 /// the phone may keep it as long as it likes and loads it again only when it changes.
 /// </summary>
-public sealed class WallpaperStore(string? dir = null)
+public sealed class WallpaperStore(string? dir = null, string name = "wallpaper")
 {
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, WallpaperStore> _pages = new();
+
+    /// <summary>
+    /// One page's own wallpaper (Settings › Pages), kept as wallpaper-&lt;page id&gt;.&lt;ext&gt; and drawn over the general one
+    /// on that page only. Null for an id that is not a page's: the id becomes part of a file name.
+    /// </summary>
+    // shortcut: deleting a page leaves its picture on disk (unused); sweep wallpaper-*.* on page delete if it matters
+    public WallpaperStore? ForPage(string? pageId, AgentConfig config) =>
+        pageId is { Length: > 0 and <= 64 } && System.Text.RegularExpressions.Regex.IsMatch(pageId, @"\A[A-Za-z0-9_-]+\z")
+            && config.Pages.Any(p => p.Id == pageId)
+            ? _pages.GetOrAdd(pageId, id => new WallpaperStore(_dir, "wallpaper-" + id)) : null;
+
     /// <summary>4 MB: a phone decodes the whole picture into memory, and the app fetches it again on each panel
     /// reload, so a smaller picture (a phone screen needs no more than about 2400 px) is kinder to both.</summary>
     public const int MaxBytes = 4 * 1024 * 1024;
@@ -25,7 +37,7 @@ public sealed class WallpaperStore(string? dir = null)
     // the content revision of the file it was computed from: a file replaced or deleted by hand gets a new one
     private (string Path, long Length, DateTime Written, long Revision)? _revision;
 
-    private string PathFor(string ext) => Path.Combine(_dir, "wallpaper" + ext);
+    private string PathFor(string ext) => Path.Combine(_dir, name + ext);
 
     /// <summary>A value that changes with the picture, or null when there is none. Hashed again only when the file
     /// changed (size or time); a file deleted by hand is noticed at once, and a failed read is not remembered.</summary>

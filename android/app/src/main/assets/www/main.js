@@ -1944,6 +1944,11 @@ export function buildLayout() {
       sec.prepend(bg);
       // the tick drives the slideshow: fetch the list, then a new picture every minute on this page only
       photoBg.set(p.id, { id: p.id, layer: imgs, front: 0, inflight: null, order: [], pos: 0, listAt: 0, nextAt: 0, every: 60_000, urls: new Set(), alive: true });
+    } else if (p.wallpaperRev != null) {
+      // the page's own wallpaper (Settings › Pages) covers the general one on this page only
+      const wp = h('div', 'page-wp');
+      wp.style.backgroundImage = `url("${API}/wallpaper?page=${encodeURIComponent(p.id)}&v=${encodeURIComponent(String(p.wallpaperRev))}")`;
+      sec.prepend(h('div', 'page-bg', wp));
     }
     PhoneBoxAppearance.page(sec, grid, pageAppearance);
     sec.dataset.id = p.id;
@@ -3234,6 +3239,10 @@ let wallpaperRev = null;
 function applyWallpaper(w = {}) {
   const rev = cfg.wallpaperRev ?? null;
   let el = document.getElementById('wallpaper');
+  // on the root, so a page's own wallpaper (.page-wp) is darkened and blurred the same way, with or without this one
+  const num = (v, def, max) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(max, Math.max(0, +v)) : def);
+  document.documentElement.style.setProperty('--wp-dim', String(num(w.dim, 45, 90) / 100));
+  document.documentElement.style.setProperty('--wp-blur', `${num(w.blur, 0, 20)}px`);
   document.body.classList.toggle('has-wallpaper', rev != null);
   if (rev == null) { el?.remove(); wallpaperRev = null; return; }
   if (!el) {
@@ -3242,9 +3251,6 @@ function applyWallpaper(w = {}) {
     el.setAttribute('aria-hidden', 'true');
     document.body.prepend(el);
   }
-  const num = (v, def, max) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(max, Math.max(0, +v)) : def);
-  el.style.setProperty('--wp-dim', String(num(w.dim, 45, 90) / 100));
-  el.style.setProperty('--wp-blur', `${num(w.blur, 0, 20)}px`);
   if (rev !== wallpaperRev) {
     el.style.backgroundImage = `url("${API}/wallpaper?v=${encodeURIComponent(String(rev))}")`;
     wallpaperRev = rev;

@@ -5885,6 +5885,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Non impostato"
     },
     "catalog": {
+      "Page wallpaper": "Sfondo della pagina",
+      "A picture of your own behind this page only, over the general wallpaper. Darken and Blur come from Display › Wallpaper.": "Una tua immagine solo dietro questa pagina, al posto dello sfondo generale. Scurisci e Sfoca vengono da Schermo › Sfondo.",
+      "Choose picture…": "Scegli immagine…",
+      "Remove": "Rimuovi",
+      "Save the page first": "Salva prima la pagina",
+      "Page wallpaper saved": "Sfondo della pagina salvato",
+      "Page wallpaper removed": "Sfondo della pagina rimosso",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "Lo stato della connessione MQTT e l'ora del suo ultimo messaggio, i valori che le tue sottoscrizioni mettono nei valori inviati e, se lo consenti, pulsanti, interruttori e cursori per le azioni impostate sul computer. Il broker, le sottoscrizioni e le azioni si impostano in Impostazioni › Generale › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Azioni da mostrare, per ID, separate da virgole (Impostazioni › Generale › MQTT › Azioni)",
