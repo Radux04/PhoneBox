@@ -387,3 +387,103 @@ final class Photos {
         return CGImageDestinationFinalize(dest) ? out as Data : nil
     }
 }
+
+/// The News feeds widget: the RSS and Atom feeds listed in the settings, read every 15 minutes while a feeds widget is
+/// on a page. Opening a headline on the Mac needs the widget's "open" option, and only an http(s) link opens.
+final class Feeds {
+    private let lock = NSLock()
+    private var items: [[String: Any]] = [], links: [String: URL] = [:], errors: [String] = [], at = Date.distantPast, busy = false
+    static var sources: [String] {
+        (UserDefaults.standard.string(forKey: "feeds") ?? "").split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+
+    func snapshot(canOpen: Bool) -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        if !busy, Date().timeIntervalSince(at) > 900 {
+            busy = true
+            at = Date()
+            DispatchQueue.global().async { self.refresh(Self.sources) }
+        }
+        return ["items": items, "updated": Int(at.timeIntervalSince1970 * 1000), "errors": errors, "canOpen": canOpen]
+    }
+    /// Forgets the headlines, so the next request reads the feeds again (the list changed).
+    func reset() { lock.lock(); at = .distantPast; lock.unlock() }
+
+    func open(_ id: String) -> String? {
+        lock.lock(); let link = links[id]; lock.unlock()
+        guard let link else { return "That headline is no longer in the list" }
+        return NSWorkspace.shared.open(link) ? nil : "Could not open it on the computer"
+    }
+
+    private func refresh(_ sources: [String]) {
+        var all: [(item: [String: Any], link: URL?)] = [], errors: [String] = []
+        for source in sources.prefix(30) {
+            guard let url = URL(string: source), ["http", "https"].contains(url.scheme) else { errors.append("\(source): not an http(s) address"); continue }
+            var request = URLRequest(url: url, timeoutInterval: 20)
+            request.setValue("PhoneBox", forHTTPHeaderField: "User-Agent")
+            var data: Data?
+            let done = DispatchSemaphore(value: 0)
+            URLSession.shared.dataTask(with: request) { d, r, _ in data = (r as? HTTPURLResponse)?.statusCode == 200 ? d : nil; done.signal() }.resume()
+            done.wait()
+            guard let data, let feed = FeedParser.parse(data) else { errors.append("\(url.host ?? source): not an RSS or Atom feed"); continue }
+            let name = feed.title.isEmpty ? url.host ?? "Feed" : feed.title
+            all += feed.items.prefix(50).map { i in
+                let link = i.link.flatMap { URL(string: $0, relativeTo: url)?.absoluteURL }.flatMap { ["http", "https"].contains($0.scheme) ? $0 : nil }
+                let id = String(SHA256.hash(data: Data((source + (i.link ?? i.title)).utf8)).map { String(format: "%02x", $0) }.joined().prefix(16))
+                return (["id": id, "title": i.title, "source": name, "published": Int((i.date?.timeIntervalSince1970 ?? 0) * 1000), "openable": link != nil, "category": ""], link)
+            }
+        }
+        // newest first; undated items after the dated ones, in feed order
+        let sorted = all.enumerated().sorted { ($0.element.item["published"] as! Int, -$0.offset) > ($1.element.item["published"] as! Int, -$1.offset) }.map(\.element).prefix(200)
+        lock.lock()
+        items = sorted.map(\.item)
+        links = Dictionary(sorted.compactMap { e in e.link.map { (e.item["id"] as! String, $0) } }, uniquingKeysWith: { a, _ in a })
+        self.errors = errors
+        busy = false
+        lock.unlock()
+    }
+}
+
+/// RSS 2.0, RSS 1.0 and Atom: the feed's title and its items' title, link and date.
+final class FeedParser: NSObject, XMLParserDelegate {
+    struct Item { var title = "", link: String?, date: Date? }
+    private var title = "", items: [Item] = [], current: Item?, text = "", depth = 0, ok = false
+
+    static func parse(_ data: Data) -> (title: String, items: [Item])? {
+        let p = FeedParser(), x = XMLParser(data: data)
+        x.delegate = p
+        x.shouldResolveExternalEntities = false
+        return x.parse() && p.ok ? (p.title, p.items) : nil
+    }
+    func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String] = [:]) {
+        if ["rss", "feed", "rdf:RDF"].contains(name) { ok = true }
+        if name == "item" || name == "entry" { current = Item() }
+        // Atom: the alternate link (or the first one) is the article
+        if name == "link", current != nil, let href = attributes["href"], attributes["rel"] == nil || attributes["rel"] == "alternate", current?.link == nil { current?.link = href }
+        text = ""
+    }
+    func parser(_ parser: XMLParser, foundCharacters string: String) { text += string }
+    func parser(_ parser: XMLParser, foundCDATA block: Data) { text += String(decoding: block, as: UTF8.self) }
+    func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?, qualifiedName: String?) {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        defer { text = "" }
+        guard current != nil else { if name == "title", title.isEmpty { title = value }; return }
+        switch name {
+        case "title": current?.title = value
+        case "link" where !value.isEmpty && current?.link == nil: current?.link = value
+        case "pubDate", "published", "updated", "dc:date": if current?.date == nil { current?.date = Self.date(value) }
+        case "item", "entry": if let c = current, !c.title.isEmpty { items.append(c) }; current = nil
+        default: break
+        }
+    }
+    static func date(_ s: String) -> Date? {
+        if let d = ISO8601DateFormatter().date(from: s) { return d }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        for format in ["EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz", "dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm Z"] {
+            f.dateFormat = format
+            if let d = f.date(from: s) { return d }
+        }
+        return nil
+    }
+}

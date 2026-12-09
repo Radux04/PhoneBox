@@ -147,6 +147,13 @@ func selfTest() {
     let photo = photoIds.first.flatMap { photos.jpeg($0) }.flatMap { NSBitmapImageRep(data: $0) }
     precondition(photoIds.count == 1 && !photoIds[0].contains("a.PNG") && photo?.pixelsWide == 1600 && photo?.pixelsHigh == 800)
     try? FileManager.default.removeItem(at: photoDir)
+    let rss = FeedParser.parse(Data("""
+    <rss version="2.0"><channel><title>News</title><item><title><![CDATA[A & B]]></title><link>https://e.com/a</link><pubDate>Tue, 08 Dec 2026 10:00:00 +0100</pubDate></item>
+    <item><title></title></item></channel></rss>
+    """.utf8))
+    let atom = FeedParser.parse(Data(#"<feed xmlns="http://www.w3.org/2005/Atom"><title>F</title><entry><title>T</title><link rel="self" href="x"/><link href="/b"/><updated>2026-12-08T09:00:00Z</updated></entry></feed>"#.utf8))
+    precondition(rss?.title == "News" && rss?.items.count == 1 && rss?.items[0].title == "A & B" && rss?.items[0].date == ISO8601DateFormatter().date(from: "2026-12-08T09:00:00Z")
+        && atom?.items.first?.link == "/b" && atom?.items.first?.date != nil && FeedParser.parse(Data("<html/>".utf8)) == nil)
     precondition(Commands.truncate(String(repeating: "x", count: 4001)).count == 4001 && Commands.truncate("ok") == "ok")
     let deckPlayer = Deck.player("Song\u{1f}playing\u{1f}1000\u{1f}200000\u{1f}true\u{1f}one", "Music")
     precondition(deckPlayer["title"] as? String == "Song" && deckPlayer["playing"] as? Bool == true && deckPlayer["repeat"] as? String == "Track"

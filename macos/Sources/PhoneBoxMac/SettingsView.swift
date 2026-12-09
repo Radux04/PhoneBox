@@ -211,6 +211,12 @@ private struct DataView: View {
             }
             Text("Il telefono riceve le foto una alla volta, ridotte a 1600 px, mai i nomi dei file. Comprese le sottocartelle, fino a 5000.").font(.caption).foregroundStyle(.secondary)
             }
+            Section("Notizie") {
+            TextField("Feed RSS o Atom, un indirizzo per riga", text: Binding(get: { UserDefaults.standard.string(forKey: "feeds") ?? "" }, set: {
+                agent.objectWillChange.send(); UserDefaults.standard.set($0, forKey: "feeds"); agent.server.feeds.reset()
+            }), axis: .vertical).lineLimit(3...8)
+            Text("Letti ogni 15 minuti, solo con un widget Notizie su una pagina.").font(.caption).foregroundStyle(.secondary)
+            }
             Section("Control Deck") {
             Toggle("Stop, riavvio e spegnimento dal pannello", isOn: Binding(get: { agent.flag("allowPower") }, set: { agent.set("allowPower", $0) }))
             Text("Il widget Controlli di alimentazione li esegue solo tenendo premuto il pulsante per 2 secondi. Riavvio e spegnimento chiedono una volta il permesso di controllare Eventi di Sistema.").font(.caption).foregroundStyle(.secondary)

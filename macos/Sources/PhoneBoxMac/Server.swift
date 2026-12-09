@@ -56,7 +56,7 @@ final class Keys {
 /// HTTPS for the phone: a loopback port where "adb reverse" ends and, when turned on, the Wi-Fi port. One request per connection.
 final class Server {
     enum Via { case usb, wifi }
-    let keys = Keys(), codes = PairingCodes(), media = Media(), calendars = Calendars(), deck = Deck(), commands = Commands(), docker = Docker(), photos = Photos()
+    let keys = Keys(), codes = PairingCodes(), media = Media(), calendars = Calendars(), deck = Deck(), commands = Commands(), docker = Docker(), photos = Photos(), feeds = Feeds()
     private let push: Push
     let approvals: Approvals
     private let quotas = Quotas()
@@ -214,6 +214,10 @@ final class Server {
         case ("POST", "docker", 3):
             let screen = Screen.of(r.headers)
             work.async { let error = self.docker.act(p[1], p[2]) { Self.dockerControl(screen) }; self.reply(c, error == nil ? 200 : 400, error.map { ["error": $0] } ?? ["ok": true]) }
+        case ("POST", "feeds", 2) where p[1] == "open":
+            guard Self.feedsOpen(Config.json() ?? [:], Screen.of(r.headers)) else { return reply(c, 400, ["error": "Opening articles is off: turn on \"Open articles on the PC\" in the News feeds widget's settings"]) }
+            let id = r.query["id"] ?? ""
+            DispatchQueue.main.async { let error = self.feeds.open(id); self.reply(c, error == nil ? 200 : 400, error.map { ["error": $0] } ?? ["ok": true]) }
         case ("POST", "apps", 2) where p[1] == "open":
             guard Config.shows("apps", Config.json() ?? [:], Screen.of(r.headers)) else { return reply(c, 403, ["error": "Add an All apps widget to a page to open apps from the phone"]) }
             let id = r.query["id"] ?? ""
@@ -300,6 +304,10 @@ final class Server {
             // the folder is read only for a Photos widget on a page
             if !Config.shows("photos", Config.json() ?? [:], Screen.of(r.headers)) { reply(404, ["error": "no Photos widget on a page"]) }
             else { work.async { if p.count == 1 { reply(200, self.photos.list()) } else if let jpeg = self.photos.jpeg(p[1]) { reply(200, jpeg, "image/jpeg") } else { reply(404, ["error": "no such photo"]) } } }
+        case ("feeds", 1):
+            let screen = Screen.of(r.headers), config = Config.json() ?? [:]
+            if !Config.shows("feeds", config, screen) { reply(404, ["error": "no News feeds widget on a page"]) }
+            else { reply(200, feeds.snapshot(canOpen: Self.feedsOpen(config, screen))) }
         case ("apps", 1):
             let canOpen = Config.shows("apps", Config.json() ?? [:], Screen.of(r.headers))
             DispatchQueue.main.async { reply(200, ["supported": true, "canOpen": canOpen, "apps": Apps.list().map { ["id": $0.id, "name": $0.name] }]) }
@@ -314,6 +322,9 @@ final class Server {
         return true
     }
 
+    private static func feedsOpen(_ config: [String: Any], _ screen: Screen) -> Bool {
+        Config.widgets(config, screen).contains { $0["type"] as? String == "feeds" && ($0["options"] as? [String: Any])?["open"] as? Bool == true }
+    }
     private static func dockerControl(_ screen: Screen) -> Bool {
         Config.widgets(Config.json() ?? [:], screen).contains { $0["type"] as? String == "docker" && ($0["options"] as? [String: Any])?["control"] as? Bool == true }
     }
