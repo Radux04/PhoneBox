@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Weather: **Use the phone's location (Android)** in Settings › General › Weather (`weather.phoneLocation`). The app
+  asks for the approximate-location permission once and gives the panel the position rounded to about 1 km (new
+  `location` bridge call); the place is named through BigDataCloud's reverse lookup. Until there is a position, and on
+  other devices, the city set on the computer is used. The Air quality widget still uses that city.
 - Pages: each page can have a wallpaper of its own (Settings › Pages › Page wallpaper), drawn over the general one on
   that page only, with its own Darken (`wallpaperDim`, else the general one's) and the general Blur; it wins over the
   page's Photo frame background. Kept as `wallpaper-<page id>.<ext>`; `?page=` on `GET /api/wallpaper`

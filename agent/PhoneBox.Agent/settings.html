@@ -639,6 +639,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <div class="row"><input type="text" id="citySearch" data-i18n-placeholder="s.weather.searchPlaceholder" placeholder="e.g. Tallinn, Berlin…" style="flex:1"><button class="btn" id="cityBtn" data-i18n="s.weather.searchBtn">Search</button></div>
           <div class="results" id="cityResults" hidden></div>
         </div>
+        <div class="row" style="margin:4px 0 12px"><label class="switch"><input type="checkbox" data-bind="weather.phoneLocation" aria-labelledby="weatherPhoneLocationLabel"><span></span></label> <span id="weatherPhoneLocationLabel" data-i18n="s.weather.phoneLocation">Use the phone's location (Android)</span></div>
         <div class="grid2">
           <div class="field"><label data-i18n="s.weather.displayName">Display name</label><input type="text" data-bind="weather.city"></div>
           <div class="row" style="gap:10px">

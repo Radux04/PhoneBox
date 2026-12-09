@@ -214,6 +214,9 @@ public sealed class WeatherConfig
     public string City { get; set; } = "Tallinn";
     public double Lat { get; set; } = 59.437;
     public double Lon { get; set; } = 24.745;
+    /// <summary>The Android app uses the phone's approximate position (and names it) instead of City/Lat/Lon, which
+    /// stay the place used until it has one and on devices without it.</summary>
+    public bool PhoneLocation { get; set; }
     /// <summary>
     /// "celsius" or "fahrenheit": how the panel shows temperatures. The forecast is always fetched in °C and converted
     /// on the phone, so a change applies to the cached forecast too and Custom HTML widgets keep Open-Meteo's values.
