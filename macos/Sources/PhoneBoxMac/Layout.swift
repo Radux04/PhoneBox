@@ -6,7 +6,8 @@ enum Catalog {
         "dock", "clock", "analog", "worldclock", "calendar", "agenda", "nextup", "progress", "countdown", "pomodoro", "focushistory", "timer", "water-intake",
         "stopwatch", "wordclock", "weather", "forecast", "sun", "air", "moon", "stat", "gauge", "chart", "meters", "topprocs", "processes", "media",
         "volume", "shortcuts", "button", "quotas", "quotaring", "sessions", "note", "checklist", "counter", "breathe", "quote", "label", "battery",
-        "batteries", "pcswitch", "push", "inbox", "hackernews", "exchange", "crypto", "chargecare", "pagebuttons", "stack", "prayer-times",
+        "batteries", "pcswitch", "push", "inbox", "hackernews", "exchange", "crypto", "chargecare", "pagebuttons", "stack", "prayer-times", "device-volume", "microphone", "audio-inputs", "audio-outputs",
+        "panic-mute", "push-to-talk", "onair", "meeting-status",
         "media-sources", "media-remote", "media-seek", "media-modes", "media-sleep", "system-keys", "power-controls", "app-dock", "image", "apps", "command", "docker", "github", "photos", "feeds",
     ]
     /// Only this app feeds it, so it is not in the shared catalog.

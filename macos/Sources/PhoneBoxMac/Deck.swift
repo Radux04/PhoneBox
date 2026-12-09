@@ -9,6 +9,9 @@ final class Deck {
     private var cache: (at: Date, players: [[String: Any]])?
     private var sleep: [String: Double] = [:] // player → when it pauses, in ms since 1970
     private var armed: [String: (action: String, at: Date)] = [:] // power confirmations
+    private var talk: [String: (device: String, started: Date, until: Date)] = [:] // push to talk: the microphones held open
+    private var talkWasMuted: [String: Bool] = [:] // each held microphone's mute before the first hold
+    private var panicMics: Set<String> = [] // the microphones panic muted, for "Unmute microphones"
     private static let powers = ["sleep", "restart", "shutdown"]
     static var allowPower: Bool { UserDefaults.standard.bool(forKey: "allowPower") }
 
@@ -20,9 +23,9 @@ final class Deck {
             if let app = ShortcutIcons.app(s), running.contains(app) { item["state"] = "Running" }
             return item
         }
-        return ["platform": "macos", "media": players(), "monitors": [Any](), "powerPlans": [Any](), "midi": [Any](), "actions": [Any](),
+        return ["platform": "macos", "audio": ["available": true, "devices": Devices.list(), "sessions": [Any]()], "media": players(), "monitors": [Any](), "powerPlans": [Any](), "midi": [Any](), "actions": [Any](),
                 "shortcuts": shortcuts, "profiles": [Any](), "allowListening": false, "allowPower": Self.allowPower, "ducking": false,
-                "micsToUnmute": 0, "sleep": sleep.map { ["id": $0.key, "at": $0.value] }]
+                "micsToUnmute": panicMics.count, "sleep": sleep.map { ["id": $0.key, "at": $0.value] }]
     }
 
     /// Answers with the .NET agent's DeckResult: ok, and an error or a lease.
@@ -49,6 +52,26 @@ final class Deck {
             }
             answer(true)
         case "lock", "monitor-off": answer(Shortcuts.builtin(kind) == true)
+        case "device":
+            if let muted = q["muted"] { return answer(Devices.setMuted(id, muted == "true")) }
+            guard q["op"] == nil || q["op"] == "", let value else { return answer(false) } // no left and right channels here
+            answer(Devices.setVolume(id, value))
+        case "default": answer(Devices.makeDefault(id))
+        case "panic":
+            // every output and microphone that can be muted; the microphones are remembered for "Unmute microphones"
+            var ok = true
+            for d in Devices.list() where d["muted"] as? Bool == false {
+                let did = d["id"] as! String
+                if Devices.setMuted(did, true) { if d["direction"] as? String == "input" { panicMics.insert(did) } } else if d["canControl"] as? Bool == true { ok = false }
+            }
+            answer(ok)
+        case "mics-on":
+            panicMics = panicMics.filter { !Devices.setMuted($0, false) }
+            answer(panicMics.isEmpty)
+        case "ptt":
+            var lease: String?
+            let ok = pushToTalk(id, q["op"] ?? "", q["lease"]) { lease = $0 }
+            if ok, let lease { done(["ok": true, "lease": lease]) } else { answer(ok, "No microphone is available") }
         case "power-arm":
             guard Self.allowPower, Self.powers.contains(id) else { return answer(false, "Enable power controls in desktop settings") }
             armed = armed.filter { Date().timeIntervalSince($0.value.at) <= 6 }
@@ -71,6 +94,41 @@ final class Deck {
             DispatchQueue.global().async { let error = Shortcuts.execute(String(id.dropFirst(9))); answer(error == nil, error ?? "") }
         default: answer(false, "Unknown control action")
         }
+    }
+
+    /// Push to talk: "begin" unmutes the microphone for a lease of 3 s, "renew" extends it (60 s at most), "end" or the
+    /// lease running out puts back the mute it had. False when it failed; a new lease goes to `lease` instead.
+    private func pushToTalk(_ device: String, _ op: String, _ id: String?, lease: (String) -> Void) -> Bool {
+        sweep()
+        switch op {
+        case "begin":
+            guard device.hasPrefix("in:"), talk.count < 32 else { return false }
+            if talkWasMuted[device] == nil { guard let muted = Devices.muted(device) else { return false }; talkWasMuted[device] = muted }
+            guard Devices.setMuted(device, false) else { restore(device); return false }
+            let new = UUID().uuidString
+            talk[new] = (device, Date(), Date().addingTimeInterval(3))
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.2) { self.sweep() }
+            lease(new)
+            return true
+        case "renew":
+            guard let id, let held = talk[id], Date().timeIntervalSince(held.started) < 60 else { return false }
+            talk[id]?.until = min(Date().addingTimeInterval(3), held.started.addingTimeInterval(60))
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.2) { self.sweep() }
+            return true
+        case "end":
+            guard let id, let held = talk.removeValue(forKey: id) else { return false }
+            restore(held.device)
+            return true
+        default: return false
+        }
+    }
+    private func sweep() {
+        for (id, held) in talk where held.until <= Date() { talk[id] = nil; restore(held.device) }
+    }
+    /// The microphone's own mute again, once no hold has it open.
+    private func restore(_ device: String) {
+        guard !talk.values.contains(where: { $0.device == device }), let muted = talkWasMuted[device] else { return }
+        if Devices.setMuted(device, muted) { talkWasMuted[device] = nil }
     }
 
     /// The AppleScript for a player's command; nil for an unknown player, command or value.
