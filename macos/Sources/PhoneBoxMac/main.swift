@@ -115,6 +115,14 @@ func selfTest() {
     precondition(Media.artHost(URL(string: "https://i.scdn.co/image/a")!) && !Media.artHost(URL(string: "https://i.scdn.co.evil.it/a")!) && !Media.artHost(URL(string: "http://i.scdn.co/a")!))
     precondition(UsbLink.due(since: 4, sinceChange: 9e9, settled: false, phones: false) && UsbLink.due(since: 4, sinceChange: 5, settled: true, phones: false))
     precondition(!UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: false) && UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: true))
+    // the deck's player commands: only the two players, known commands and values in range reach AppleScript
+    precondition(Deck.mediaScript("Music", "repeat", 1) == "set song repeat to one" && Deck.mediaScript("Spotify", "repeat", 2) == "set repeating to true"
+        && Deck.mediaScript("Spotify", "shuffle", 1) == "set shuffling to true" && Deck.mediaScript("Music", "seek", 1500) == "set player position to 1.5"
+        && Deck.mediaScript("Finder", "next", nil) == nil && Deck.mediaScript("Music", "repeat", 3) == nil && Deck.mediaScript("Music", "seek", -1) == nil
+        && Deck.mediaScript("Music", "quit", nil) == nil)
+    let deckPlayer = Deck.player("Song\u{1f}playing\u{1f}1000\u{1f}200000\u{1f}true\u{1f}one", "Music")
+    precondition(deckPlayer["title"] as? String == "Song" && deckPlayer["playing"] as? Bool == true && deckPlayer["repeat"] as? String == "Track"
+        && deckPlayer["duration"] as? Int == 200000 && Deck.player("", "Spotify")["canSeek"] as? Bool == false)
     precondition(Media.isId("0123456789ABCDEF") && !Media.isId("0123456789ABCDEG") && !Media.isId("\" & x") && !Media.playFromLibrary(playlist: "x\"", song: nil))
     print("self-test ok")
 }

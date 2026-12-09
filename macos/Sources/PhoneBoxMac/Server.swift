@@ -56,7 +56,7 @@ final class Keys {
 /// HTTPS for the phone: a loopback port where "adb reverse" ends and, when turned on, the Wi-Fi port. One request per connection.
 final class Server {
     enum Via { case usb, wifi }
-    let keys = Keys(), codes = PairingCodes(), media = Media(), calendars = Calendars()
+    let keys = Keys(), codes = PairingCodes(), media = Media(), calendars = Calendars(), deck = Deck()
     private let push: Push
     let approvals: Approvals
     private let quotas = Quotas()
@@ -209,6 +209,8 @@ final class Server {
         case ("POST", "run", 2):
             if r.query["hold"] == "true" || r.query["value"] != nil { return reply(c, 400, ["error": "not supported"]) }
             work.async { let error = Shortcuts.execute(p[1]); self.reply(c, error == nil ? 200 : 500, error.map { ["error": $0] } ?? ["ok": true]) }
+        case ("POST", "controls", 3) where p[1] == "command":
+            DispatchQueue.main.async { self.deck.command(p[2], r.query) { self.reply(c, 200, $0) } }
         case ("POST", "dock", 2) where p[1] == "open":
             // only while a visible page has the widget
             guard Config.shows("dock", Config.json() ?? [:], Screen.of(r.headers)) else { return reply(c, 403, ["error": "no Dock widget on a page"]) }
@@ -276,6 +278,7 @@ final class Server {
         case ("shortcuts", 2) where p[1] == "icon":
             let id = r.query["id"] ?? "", uploaded = r.query["upload"] == "true" // there are no uploads here
             DispatchQueue.main.async { if !uploaded, let png = ShortcutIcons.png(id) { reply(200, png, "image/png") } else { reply(404, [:]) } }
+        case ("controls", 2) where p[1] == "state": DispatchQueue.main.async { reply(200, self.deck.state()) }
         case ("dock", 1): DispatchQueue.main.async { reply(200, ["apps": Dock.list()]) }
         case ("dock", 2) where p[1] == "icon":
             let id = r.query["id"] ?? ""

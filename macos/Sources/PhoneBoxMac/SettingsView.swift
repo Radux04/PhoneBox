@@ -200,6 +200,10 @@ private struct DataView: View {
             Toggle("Spegni il telefono insieme allo schermo del Mac", isOn: Binding(get: { agent.flag("followScreen") }, set: { agent.set("followScreen", $0) }))
             Text("Con il blocco, lo stop o il salvaschermo il pannello diventa nero e il telefono si spegne dopo il suo timeout; si riaccende quando sblocchi il Mac. Solo se PhoneBox è l'app in primo piano.").font(.caption).foregroundStyle(.secondary)
             }
+            Section("Control Deck") {
+            Toggle("Stop, riavvio e spegnimento dal pannello", isOn: Binding(get: { agent.flag("allowPower") }, set: { agent.set("allowPower", $0) }))
+            Text("Il widget Controlli di alimentazione li esegue solo tenendo premuto il pulsante per 2 secondi. Riavvio e spegnimento chiedono una volta il permesso di controllare Eventi di Sistema.").font(.caption).foregroundStyle(.secondary)
+            }
             if let e = agent.aiError { Text(e).foregroundStyle(.red) }
         }
         .formStyle(.grouped)

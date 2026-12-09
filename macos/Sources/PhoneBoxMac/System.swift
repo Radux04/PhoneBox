@@ -112,10 +112,10 @@ final class Media {
         return NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.85])
     }
 
-    private static func running() -> [(name: String, bundle: String)] {
+    static func running() -> [(name: String, bundle: String)] {
         [("Spotify", "com.spotify.client"), ("Music", "com.apple.Music")].filter { !NSRunningApplication.runningApplications(withBundleIdentifier: $0.1).isEmpty }
     }
-    private static func script(_ app: String, _ body: String) -> String? {
+    static func script(_ app: String, _ body: String) -> String? {
         var error: NSDictionary?
         let source = "with timeout of 2 seconds\ntell application \"\(app)\"\n\(body)\nend tell\nend timeout"
         if compiled[source] == nil { compiled[source] = NSAppleScript(source: source) }
@@ -313,17 +313,7 @@ enum Shortcuts {
     static func execute(_ id: String) -> String? {
         guard let s = Config.shortcuts().first(where: { $0["id"] as? String == id }), let cmd = s["cmd"] as? String else { return "unknown shortcut" }
         let failed = "The shortcut failed."
-        switch cmd {
-        case "builtin:mute": return Audio.toggleMute() ? nil : failed
-        case "builtin:monitor-off": return (try? run("/usr/bin/pmset", ["displaysleepnow"])) == nil ? failed : nil
-        case "builtin:lock":
-            // the only way to lock at once without a permission; private, so it is looked up and may be missing
-            guard let lib = dlopen("/System/Library/PrivateFrameworks/login.framework/login", RTLD_NOW), let f = dlsym(lib, "SACLockScreenImmediate") else { return failed }
-            typealias Lock = @convention(c) () -> Int32
-            return unsafeBitCast(f, to: Lock.self)() == 0 ? nil : failed
-        default: break
-        }
-        if cmd.hasPrefix("builtin:") { return "not supported" }
+        if cmd.hasPrefix("builtin:") { return builtin(String(cmd.dropFirst(8))).map { $0 ? nil : failed } ?? "not supported" }
         if cmd.hasPrefix("https://") || cmd.hasPrefix("http://") {
             guard let url = URL(string: cmd) else { return failed }
             return NSWorkspace.shared.open(url) ? nil : failed
@@ -337,6 +327,20 @@ enum Shortcuts {
         p.standardError = FileHandle.nullDevice
         p.standardInput = FileHandle.nullDevice
         do { try p.run(); return nil } catch { return failed }
+    }
+
+    /// Whether it worked; nil for a builtin this app does not have.
+    static func builtin(_ name: String) -> Bool? {
+        switch name {
+        case "mute": return Audio.toggleMute()
+        case "monitor-off": return (try? run("/usr/bin/pmset", ["displaysleepnow"])) != nil
+        case "lock":
+            // the only way to lock at once without a permission; private, so it is looked up and may be missing
+            guard let lib = dlopen("/System/Library/PrivateFrameworks/login.framework/login", RTLD_NOW), let f = dlsym(lib, "SACLockScreenImmediate") else { return false }
+            typealias Lock = @convention(c) () -> Int32
+            return unsafeBitCast(f, to: Lock.self)() == 0
+        default: return nil
+        }
     }
 }
 
