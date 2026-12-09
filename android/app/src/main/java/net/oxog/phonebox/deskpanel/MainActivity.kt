@@ -4,7 +4,11 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.app.AlertDialog
 import android.content.ComponentName
+import android.Manifest
 import android.content.Context
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import android.content.BroadcastReceiver
 import android.app.KeyguardManager
 import android.content.Intent
@@ -868,6 +872,32 @@ class MainActivity : Activity(), SensorEventListener {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == Dictation.PERMISSION_REQUEST)
             dictation.onPermission(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+        if (requestCode == LOCATION_REQUEST && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+            refreshLocation(getSystemService(Context.LOCATION_SERVICE) as LocationManager)
+    }
+
+    // The weather's phone position (Bridge.location): the last fix Android gave this app, and one request at a time
+    @Volatile private var locationFix: Location? = null
+    @Volatile private var locationAsked = false
+    @Volatile private var locationAskedAt = 0L
+
+    private fun refreshLocation(lm: LocationManager) {
+        val now = System.currentTimeMillis()
+        if (now - locationAskedAt < 2 * 60_000L) return // one on its way (an old phone may never answer it)
+        locationAskedAt = now
+        runOnUiThread {
+            val provider = listOf(LocationManager.NETWORK_PROVIDER, "fused", LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+                .firstOrNull { try { lm.isProviderEnabled(it) } catch (_: Exception) { false } } ?: return@runOnUiThread
+            try {
+                if (Build.VERSION.SDK_INT >= 30) lm.getCurrentLocation(provider, null, mainExecutor) { if (it != null) locationFix = it }
+                else @Suppress("DEPRECATION") lm.requestSingleUpdate(provider, object : LocationListener {
+                    override fun onLocationChanged(location: Location) { locationFix = location }
+                    @Deprecated("Deprecated in Java") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+                    override fun onProviderEnabled(provider: String) {}
+                    override fun onProviderDisabled(provider: String) {}
+                }, mainLooper)
+            } catch (_: Exception) { } // SecurityException when the permission was taken back, IllegalArgumentException for a provider gone
+        }
     }
 
     private fun pushPhoneMedia(json: String) {
@@ -1081,6 +1111,25 @@ class MainActivity : Activity(), SensorEventListener {
         }
 
         /** Screen brightness 0..1; a negative value returns control to the system setting. */
+        /**
+         * The phone's approximate position for the weather (Settings › Weather › Use the phone's location), as
+         * {"lat":…,"lon":…} rounded to about 1 km, or null while there is none. The first call asks for the permission;
+         * a fix older than 30 minutes asks Android for a new one, which a later call returns.
+         */
+        @JavascriptInterface
+        fun location(key: String): String {
+            if (!ok(key)) return "null"
+            if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                if (!locationAsked) { locationAsked = true; runOnUiThread { requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), LOCATION_REQUEST) } }
+                return "null"
+            }
+            val lm = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+            val known = (listOf(locationFix) + lm.allProviders.map { p -> try { lm.getLastKnownLocation(p) } catch (_: Exception) { null } })
+                .filterNotNull().maxByOrNull { it.time }
+            if (known == null || System.currentTimeMillis() - known.time > 30 * 60_000L) refreshLocation(lm)
+            return known?.let { "{\"lat\":%.2f,\"lon\":%.2f}".format(java.util.Locale.ROOT, it.latitude, it.longitude) } ?: "null"
+        }
+
         @JavascriptInterface
         fun setBrightness(key: String, value: Float) {
             if (!ok(key)) return
@@ -1304,6 +1353,7 @@ class MainActivity : Activity(), SensorEventListener {
     companion object {
         private const val ASSET_HOST = "appassets.androidplatform.net"
         private const val PANEL_ORIGIN = "http://$ASSET_HOST"
+        private const val LOCATION_REQUEST = 42 // Dictation uses 41
         private const val STORAGE_MOVED = "storage-moved-to-http"
         private const val STORAGE_MOVE_FAILED = "storage-move-to-http-failed"
         private const val MOVED_KEYS = "phonebox-storage-move-done"

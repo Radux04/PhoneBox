@@ -66,7 +66,7 @@ Blur is redrawn by the phone; on older phones keep it at 0. In `config.json` the
 
 **Settings › Pages › Page wallpaper** gives one page a picture of its own, drawn over the general wallpaper on that
 page only, with the same Darken and Blur. Save a new page before choosing its picture. It is kept as
-`wallpaper-<page id>.<ext>`. A page with the Photo frame background shows that instead.
+`wallpaper-<page id>.<ext>`. It wins over the page's Photo frame background.
 
 ## Configuration
 

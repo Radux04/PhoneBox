@@ -14,4 +14,13 @@ public sealed class MediaAppNameTests
     [InlineData("SomeCompany.SomePlayer!App", "SomeCompany")]
     public void KnownPlayersGetTheirNameAndOthersTheirId(string id, string expected)
         => Assert.Equal(expected, MediaAppName.Friendly(id));
+
+    [Theory]
+    [InlineData("Spotify.exe", true)]
+    [InlineData("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify", true)]
+    [InlineData("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App", true)]
+    [InlineData("5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App", false)] // a voice message is not a song
+    [InlineData("Chrome", false)]
+    public void NowPlayingFollowsSpotifyAndAppleMusicOnly(string id, bool music)
+        => Assert.Equal(music, MediaAppName.Music(id));
 }

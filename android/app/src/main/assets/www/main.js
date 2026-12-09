@@ -65,7 +65,7 @@ export const $ = (id) => document.getElementById(id);
 // The native bridge (window.Android) is in every frame, sandboxed widgets included, so each call carries a key that only
 // the panel's own frames receive (MainActivity.bridgeKey). This wrapper adds it.
 const BRIDGE = ['battery', 'buzz', 'haptic', 'is24Hour', 'pcs', 'connectionSettings', 'selectPc', 'forgetPc', 'setBrightness', 'setHomeScreen', 'setOrientation',
-  'setPinned', 'setVolumeKeys', 'setStandby', 'setLanguage', 'transport', 'sensors', 'version', 'canListen', 'listen', 'stopListening', 'cancelListening', 'trackpad', 'canWake', 'wakePc', 'openBridge', 'phoneMedia', 'phoneMediaArt', 'phoneMediaControl', 'phoneAudio', 'phoneVolume', 'phoneMute', 'openGitHubPullRequest'];
+  'setPinned', 'setVolumeKeys', 'setStandby', 'setLanguage', 'transport', 'sensors', 'version', 'canListen', 'listen', 'stopListening', 'cancelListening', 'trackpad', 'canWake', 'wakePc', 'openBridge', 'phoneMedia', 'phoneMediaArt', 'phoneMediaControl', 'phoneAudio', 'phoneVolume', 'phoneMute', 'openGitHubPullRequest', 'location'];
 export const bridge = typeof Android === 'undefined' ? null : Object.fromEntries(BRIDGE.filter((m) => typeof Android[m] === 'function')
   .map((m) => [m, (...args) => Android[m](window.__phoneboxKey || '', ...args)]));
 // Live preview inside the agent's layout editor: the layout comes from the editor (unsaved), not from the agent.
@@ -702,12 +702,49 @@ export const wxDeg = (c) => Math.round(cfg.weather?.unit === 'fahrenheit' ? c * 
 let weatherRetry = 0;
 let weatherFor = ''; // the location the forecast in D.weather belongs to
 let unitShown = ''; // the unit the widgets last drew: a settings change redraws the cached forecast, no new request
+
+// Settings › Weather › Use the phone's location: the Android app gives an approximate position (about 1 km), named
+// once per place; until there is one, the place set on the computer is used
+let phonePlace = store.get('phonePlace', null), placeRetry = 0;
+const wxPlace = () => {
+  const w = cfg.weather || DEFAULT_CFG.weather;
+  return w.phoneLocation && phonePlace ? { ...w, lat: phonePlace.lat, lon: phonePlace.lon, city: phonePlace.city || w.city } : w;
+};
+export const wxCity = () => wxPlace().city || '';
+function readPhonePlace() {
+  if (!cfg.weather?.phoneLocation || !bridge?.location) return;
+  let p = null;
+  try { p = JSON.parse(bridge.location()); } catch (_) {}
+  if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.lon)) {
+    // the first answer comes after the permission prompt or Android's first fix: ask again soon
+    if (!placeRetry) placeRetry = setTimeout(() => { placeRetry = 0; loadWeather(); }, 30_000);
+    return;
+  }
+  if (phonePlace && phonePlace.lat === p.lat && phonePlace.lon === p.lon) return;
+  phonePlace = { lat: p.lat, lon: p.lon, city: '' };
+  store.set('phonePlace', phonePlace);
+  nameThePlace(phonePlace);
+}
+// the place's name for the widgets: a reverse lookup of the rounded position, once per place
+async function nameThePlace(place) {
+  try {
+    const r = await safeFetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${place.lat}&longitude=${place.lon}` +
+      `&localityLanguage=${encodeURIComponent(I18n?.getLang?.() || 'en')}`);
+    const j = await r.json();
+    const city = String(j.city || j.locality || '').slice(0, 60);
+    if (!city || phonePlace !== place) return;
+    place.city = city;
+    store.set('phonePlace', place);
+    emit('weather');
+  } catch (_) {}
+}
 // the model is part of the key: another model is another forecast, fetched now rather than in up to 14 minutes
-const weatherKey = () => { const { lat, lon } = cfg.weather || DEFAULT_CFG.weather; const model = wxModel(); return `v3:${lat},${lon}${model ? ':' + model : ''}`; };
+const weatherKey = () => { const { lat, lon } = wxPlace(); const model = wxModel(); return `v3:${lat},${lon}${model ? ':' + model : ''}`; };
 // the agent passes only known model names; this guard keeps a hand-edited cached config out of the URL as well
 const wxModel = () => (/^[a-z0-9_]{1,40}$/.test(cfg.weather?.model || '') ? cfg.weather.model : '');
 export async function loadWeather(force = false) {
-  const { lat, lon, unit } = cfg.weather || DEFAULT_CFG.weather;
+  if (anyNeeds('weather') || aodWeatherWanted()) readPhonePlace();
+  const { lat, lon, unit } = wxPlace();
   const key = weatherKey();
   const cached = store.get('wx', null);
   // a new place starts from its own cache or from "Loading…", never from the previous place's forecast
@@ -765,7 +802,7 @@ export function wxLines({ humidity = false } = {}) {
   return {
     icon: wxIcon(c.weather_code, c.is_day),
     temp: wxDeg(c.temperature_2m) + '°',
-    desc: `${desc} · ${cfg.weather?.city || ''}`,
+    desc: `${desc} · ${wxCity()}`,
     range: (hi != null ? isolate(`↑${hi}° ↓${lo}°`) + ' · ' : '') + feelsLike + wet,
   };
 }
@@ -1933,7 +1970,15 @@ export function buildLayout() {
     sec.classList.toggle('has-glass', glass);
     // a page's photo background (Settings › Pages): a dimmed picture from the Photo frame's folder behind the
     // widgets; the layers crossfade like the Photo frame widget does
-    if (p.photoBg?.enabled) {
+    // the page's own wallpaper (Settings › Pages), chosen on purpose, wins over the photo background and covers the
+    // general wallpaper on this page only
+    if (p.wallpaperRev != null) {
+      const wp = h('div', 'page-wp');
+      wp.style.backgroundImage = `url("${API}/wallpaper?page=${encodeURIComponent(p.id)}&v=${encodeURIComponent(String(p.wallpaperRev))}")`;
+      // the page's own Darken (Settings › Pages), else the general wallpaper's from the root
+      if (Number.isFinite(p.wallpaperDim)) wp.style.setProperty('--wp-dim', String(Math.max(0, Math.min(90, p.wallpaperDim)) / 100));
+      sec.prepend(h('div', 'page-bg', wp));
+    } else if (p.photoBg?.enabled) {
       const dim = Math.max(0, Math.min(90, +p.photoBg.dim ?? 45));
       const bg = h('div', 'page-bg');
       const imgs = [h('img', 'page-bg-img'), h('img', 'page-bg-img')];
@@ -1944,11 +1989,6 @@ export function buildLayout() {
       sec.prepend(bg);
       // the tick drives the slideshow: fetch the list, then a new picture every minute on this page only
       photoBg.set(p.id, { id: p.id, layer: imgs, front: 0, inflight: null, order: [], pos: 0, listAt: 0, nextAt: 0, every: 60_000, urls: new Set(), alive: true });
-    } else if (p.wallpaperRev != null) {
-      // the page's own wallpaper (Settings › Pages) covers the general one on this page only
-      const wp = h('div', 'page-wp');
-      wp.style.backgroundImage = `url("${API}/wallpaper?page=${encodeURIComponent(p.id)}&v=${encodeURIComponent(String(p.wallpaperRev))}")`;
-      sec.prepend(h('div', 'page-bg', wp));
     }
     PhoneBoxAppearance.page(sec, grid, pageAppearance);
     sec.dataset.id = p.id;
