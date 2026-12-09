@@ -339,7 +339,7 @@ private struct OptionRow: View {
                 let n = min((o["max"] as? NSNumber)?.doubleValue ?? 1e9, max((o["min"] as? NSNumber)?.doubleValue ?? -1e9, v))
                 if n != (value as? NSNumber)?.doubleValue { model.setOption(key, n == n.rounded() ? Int(n) as Any : n) }
             }), format: .number)
-        case "lines": LinesField(name: name, start: value as? [String] ?? []) { model.setOption(key, $0) }
+        case "lines", "stack-widgets": LinesField(name: name, start: value as? [String] ?? []) { model.setOption(key, $0) } // a stack: one widget type per line
         case "textarea": TextField(name, text: text, axis: .vertical).lineLimit(3...8)
         case "text", "color": TextField(name, text: text)
         default: EmptyView()

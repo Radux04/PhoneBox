@@ -120,6 +120,16 @@ func selfTest() {
         && Deck.mediaScript("Spotify", "shuffle", 1) == "set shuffling to true" && Deck.mediaScript("Music", "seek", 1500) == "set player position to 1.5"
         && Deck.mediaScript("Finder", "next", nil) == nil && Deck.mediaScript("Music", "repeat", 3) == nil && Deck.mediaScript("Music", "seek", -1) == nil
         && Deck.mediaScript("Music", "quit", nil) == nil)
+    // docker ps lines: running first, the compose project from the labels, stats by short id; podman's array too
+    let docker = Docker.parse("""
+    {"ID":"bbbbbbbbbbbbffff","Names":"web","Image":"nginx","State":"exited","Status":"Exited (0)","Labels":"a=b,com.docker.compose.project=site"}
+    {"ID":"aaaaaaaaaaaa","Names":"db","Image":"pg","State":"running","Status":"Up 2 hours","Labels":""}
+    not json
+    """, Docker.parseStats(#"{"ID":"aaaaaaaaaaaa","CPUPerc":"1.50%","MemUsage":"20MiB / 1GiB"}"#))
+    precondition(docker.count == 2 && docker[0]["name"] as? String == "db" && docker[0]["cpu"] as? Double == 1.5 && docker[0]["mem"] as? String == "20MiB"
+        && docker[1]["id"] as? String == "bbbbbbbbbbbb" && docker[1]["project"] as? String == "site" && docker[1]["cpu"] == nil)
+    precondition(Docker.parse(#"[{"Id":"c1","Names":["/p"],"State":"Running","IsInfra":false},{"Id":"i","IsInfra":true}]"#).map { $0["name"] as? String } == ["p"])
+    precondition(Commands.truncate(String(repeating: "x", count: 4001)).count == 4001 && Commands.truncate("ok") == "ok")
     let deckPlayer = Deck.player("Song\u{1f}playing\u{1f}1000\u{1f}200000\u{1f}true\u{1f}one", "Music")
     precondition(deckPlayer["title"] as? String == "Song" && deckPlayer["playing"] as? Bool == true && deckPlayer["repeat"] as? String == "Track"
         && deckPlayer["duration"] as? Int == 200000 && Deck.player("", "Spotify")["canSeek"] as? Bool == false)

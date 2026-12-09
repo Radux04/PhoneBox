@@ -56,7 +56,7 @@ final class Keys {
 /// HTTPS for the phone: a loopback port where "adb reverse" ends and, when turned on, the Wi-Fi port. One request per connection.
 final class Server {
     enum Via { case usb, wifi }
-    let keys = Keys(), codes = PairingCodes(), media = Media(), calendars = Calendars(), deck = Deck()
+    let keys = Keys(), codes = PairingCodes(), media = Media(), calendars = Calendars(), deck = Deck(), commands = Commands(), docker = Docker()
     private let push: Push
     let approvals: Approvals
     private let quotas = Quotas()
@@ -211,6 +211,13 @@ final class Server {
             work.async { let error = Shortcuts.execute(p[1]); self.reply(c, error == nil ? 200 : 500, error.map { ["error": $0] } ?? ["ok": true]) }
         case ("POST", "controls", 3) where p[1] == "command":
             DispatchQueue.main.async { self.deck.command(p[2], r.query) { self.reply(c, 200, $0) } }
+        case ("POST", "docker", 3):
+            let screen = Screen.of(r.headers)
+            work.async { let error = self.docker.act(p[1], p[2]) { Self.dockerControl(screen) }; self.reply(c, error == nil ? 200 : 400, error.map { ["error": $0] } ?? ["ok": true]) }
+        case ("POST", "apps", 2) where p[1] == "open":
+            guard Config.shows("apps", Config.json() ?? [:], Screen.of(r.headers)) else { return reply(c, 403, ["error": "Add an All apps widget to a page to open apps from the phone"]) }
+            let id = r.query["id"] ?? ""
+            DispatchQueue.main.async { Apps.open(id) { self.reply(c, $0 ? 200 : 400, $0 ? ["ok": true] : ["error": "unknown app"]) } }
         case ("POST", "dock", 2) where p[1] == "open":
             // only while a visible page has the widget
             guard Config.shows("dock", Config.json() ?? [:], Screen.of(r.headers)) else { return reply(c, 403, ["error": "no Dock widget on a page"]) }
@@ -283,6 +290,18 @@ final class Server {
         case ("dock", 2) where p[1] == "icon":
             let id = r.query["id"] ?? ""
             DispatchQueue.main.async { if let png = Dock.png(id) { reply(200, png, "image/png") } else { reply(404, [:]) } }
+        case ("widget", 3):
+            let screen = Screen.of(r.headers)
+            work.async { if let out = self.commands.get(page: p[1], widget: p[2], screen: screen, force: r.query["force"] == "true") { reply(200, out) } else { reply(404, ["error": "no such widget"]) } }
+        case ("docker", 1):
+            let control = Self.dockerControl(Screen.of(r.headers))
+            work.async { reply(200, ["snapshot": self.docker.snapshot(), "control": control]) }
+        case ("apps", 1):
+            let canOpen = Config.shows("apps", Config.json() ?? [:], Screen.of(r.headers))
+            DispatchQueue.main.async { reply(200, ["supported": true, "canOpen": canOpen, "apps": Apps.list().map { ["id": $0.id, "name": $0.name] }]) }
+        case ("apps", 2) where p[1] == "icon":
+            let id = r.query["id"] ?? ""
+            DispatchQueue.main.async { if let png = Apps.png(id) { reply(200, png, "image/png") } else { reply(404, [:]) } }
         case ("batteries", 1): work.async { reply(200, ["devices": self.batteries.snapshot()]) }
         case ("work", 1): work.async { reply(200, Self.workFeed()) }
         case ("push", 1): reply(200, push.snapshot)
@@ -291,6 +310,9 @@ final class Server {
         return true
     }
 
+    private static func dockerControl(_ screen: Screen) -> Bool {
+        Config.widgets(Config.json() ?? [:], screen).contains { $0["type"] as? String == "docker" && ($0["options"] as? [String: Any])?["control"] as? Bool == true }
+    }
     private static func workFeed() -> [String: Any] { ["sessions": Sessions.snapshot(), "github": NSNull()] }
 
     private func state(events: [[String: Any]] = []) -> [String: Any] {

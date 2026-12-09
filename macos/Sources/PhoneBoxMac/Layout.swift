@@ -7,7 +7,7 @@ enum Catalog {
         "stopwatch", "wordclock", "weather", "forecast", "sun", "air", "moon", "stat", "gauge", "chart", "meters", "topprocs", "processes", "media",
         "volume", "shortcuts", "button", "quotas", "quotaring", "sessions", "note", "checklist", "counter", "breathe", "quote", "label", "battery",
         "batteries", "pcswitch", "push", "inbox", "hackernews", "exchange", "crypto", "chargecare", "pagebuttons", "stack", "prayer-times",
-        "media-sources", "media-remote", "media-seek", "media-modes", "media-sleep", "system-keys", "power-controls", "app-dock", "image",
+        "media-sources", "media-remote", "media-seek", "media-modes", "media-sleep", "system-keys", "power-controls", "app-dock", "image", "apps", "command", "docker",
     ]
     /// Only this app feeds it, so it is not in the shared catalog.
     private static let dock: [String: Any] = ["type": "dock", "category": "Computer", "name": "Dock", "icon": "🧩", "desc": "Le app aperte sul Mac: toccane una per portarla davanti.",

@@ -121,3 +121,162 @@ final class Deck {
         }
     }
 }
+
+/// The Command widget: its shell command (set on this Mac, never sent to the phone) runs at most once per its interval,
+/// and only while a phone asks; the phone gets the last output. Thread-safe.
+final class Commands {
+    private let lock = NSLock()
+    private var results: [String: (command: String, at: Date, result: [String: Any])] = [:]
+    private var running = Set<String>()
+    static let maxOutput = 4000
+
+    /// nil when no enabled page has this Command widget.
+    func get(page: String, widget: String, screen: Screen, force: Bool) -> [String: Any]? {
+        guard let o = Self.options(page, widget, screen) else { return nil }
+        let command = Self.command(o), key = page + "/" + widget
+        let interval = min(86400, max(5, (o["interval"] as? NSNumber)?.doubleValue ?? 30))
+        lock.lock(); defer { lock.unlock() }
+        var kept = results[key].flatMap { $0.command == command ? $0 : nil }
+        if kept == nil { results[key] = nil }
+        if (force || kept.map { Date().timeIntervalSince($0.at) >= interval } ?? true), !command.isEmpty, running.insert(key).inserted {
+            DispatchQueue.global().async {
+                let result = Self.run(command)
+                self.lock.lock(); defer { self.lock.unlock() }
+                self.running.remove(key)
+                // a command changed or removed meanwhile does not get this output
+                if let now = Self.options(page, widget, screen), Self.command(now) == command { self.results[key] = (command, Date(), result) }
+            }
+        }
+        kept = results[key]
+        var out = kept?.result ?? ["output": command.isEmpty ? "(no command)" : "", "at": 0, "ok": true, "durationMs": 0]
+        out["running"] = running.contains(key)
+        return out
+    }
+
+    private static func options(_ page: String, _ widget: String, _ screen: Screen) -> [String: Any]? {
+        let p = Config.pages(Config.json() ?? [:], screen).first { $0["id"] as? String == page && $0["enabled"] as? Bool != false }
+        let w = (p?["widgets"] as? [[String: Any]])?.first { $0["id"] as? String == widget && $0["type"] as? String == "command" }
+        return w.map { $0["options"] as? [String: Any] ?? [:] }
+    }
+    private static func command(_ o: [String: Any]) -> String {
+        let unix = (o["commandUnix"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return unix.isEmpty ? (o["command"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines) : unix
+    }
+
+    /// A login shell, so the user's PATH (brew, docker…) is there; 20 s at most.
+    private static func run(_ command: String) -> [String: Any] {
+        let start = Date(), p = Process(), out = Pipe(), err = Pipe()
+        p.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        p.arguments = ["-lc", command]
+        p.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
+        p.standardOutput = out
+        p.standardError = err
+        p.standardInput = FileHandle.nullDevice
+        func done(_ output: String, _ ok: Bool) -> [String: Any] {
+            ["output": truncate(output), "at": Int(Date().timeIntervalSince1970 * 1000), "ok": ok, "durationMs": Date().timeIntervalSince(start) * 1000]
+        }
+        do { try p.run() } catch { return done(error.localizedDescription, false) }
+        let killer = DispatchWorkItem { if p.isRunning { p.terminate() } }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 20, execute: killer)
+        // read both while it runs: a full pipe would stop it; a background child holding the pipe is not waited for
+        var o = Data(), e = Data()
+        let group = DispatchGroup()
+        DispatchQueue.global().async(group: group) { o = out.fileHandleForReading.readDataToEndOfFile() }
+        DispatchQueue.global().async(group: group) { e = err.fileHandleForReading.readDataToEndOfFile() }
+        p.waitUntilExit()
+        killer.cancel()
+        if p.terminationReason == .uncaughtSignal && Date().timeIntervalSince(start) >= 20 { return done("timed out after 20 s", false) }
+        _ = group.wait(timeout: .now() + 1)
+        let text = String(decoding: o.prefix(64 * 1024), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        let error = String(decoding: e.prefix(64 * 1024), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        return done(text.isEmpty ? error : text, p.terminationStatus == 0)
+    }
+    static func truncate(_ s: String) -> String { s.count <= maxOutput ? s : String(s.prefix(maxOutput)) + "…" }
+}
+
+/// The Docker widget: `docker ps -a` (or Podman) at most every 4 s and `stats` every 15 s, only while a phone asks.
+/// Start, stop and restart only when a Docker widget on an enabled page allows it ("control").
+final class Docker {
+    private let lock = NSLock()
+    private var snap: (at: Date, body: [String: Any])?
+    private var stats: (at: Date, rows: [String: (cpu: Double, mem: String)]) = (.distantPast, [:])
+    private static let cli: String? = ["docker", "podman"].lazy.compactMap { name in
+        ["/usr/local/bin", "/opt/homebrew/bin", "/usr/bin", "/Applications/Docker.app/Contents/Resources/bin"].map { $0 + "/" + name }
+            .first { FileManager.default.isExecutableFile(atPath: $0) }
+    }.first
+
+    /// Off the main thread.
+    func snapshot() -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        if let snap, Date().timeIntervalSince(snap.at) < 4 { return snap.body }
+        let now = Int(Date().timeIntervalSince1970 * 1000)
+        guard let cli = Self.cli else { return ["available": false, "error": "Docker is not installed (no docker or podman command found)", "containers": [Any](), "updated": now] }
+        let format = cli.hasSuffix("podman") ? "json" : "{{json .}}"
+        let body: [String: Any]
+        do {
+            let out = try Self.exec(cli, ["ps", "-a", "--format", format])
+            if Date().timeIntervalSince(stats.at) > 15 {
+                stats.at = Date() // before the call: a slow stats does not hold every later poll
+                if let s = try? Self.exec(cli, ["stats", "--no-stream", "--format", format]) { stats.rows = Self.parseStats(s) }
+            }
+            body = ["available": true, "containers": Self.parse(out, stats.rows), "updated": now]
+        } catch { body = ["available": true, "error": "\(error)", "containers": (snap?.body["containers"] as? [Any]) ?? [], "updated": now] }
+        snap = (Date(), body)
+        return body
+    }
+
+    /// nil when it worked, else the reason.
+    func act(_ id: String, _ action: String, allowed: () -> Bool) -> String? {
+        guard allowed() else { return "starting and stopping containers is turned off in the widget's settings" }
+        guard ["start", "stop", "restart"].contains(action) else { return "unknown action" }
+        guard let cli = Self.cli else { return "no docker or podman command found" }
+        let known = (snapshot()["containers"] as? [[String: Any]] ?? []).contains { $0["id"] as? String == id }
+        guard known else { return "unknown container" }
+        lock.lock(); snap = nil; stats.at = .distantPast; lock.unlock()
+        do { _ = try Self.exec(cli, [action, id]); return nil } catch { return "docker \(action) failed" }
+    }
+
+    /// One JSON object per line (Docker) or one array (Podman).
+    private static func objects(_ raw: String) -> [[String: Any]] {
+        let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.hasPrefix("[") { return (try? JSONSerialization.jsonObject(with: Data(t.utf8))) as? [[String: Any]] ?? [] }
+        return t.split(separator: "\n").compactMap { (try? JSONSerialization.jsonObject(with: Data($0.utf8))) as? [String: Any] }
+    }
+    static func parse(_ raw: String, _ stats: [String: (cpu: Double, mem: String)] = [:]) -> [[String: Any]] {
+        let list = objects(raw).compactMap { j -> [String: Any]? in
+            guard let full = (j["ID"] ?? j["Id"] ?? j["id"]) as? String, !full.isEmpty, j["IsInfra"] as? Bool != true else { return nil }
+            let id = String(full.prefix(12))
+            let names = j["Names"] as? [String] ?? (j["Names"] as? String).map { [$0] } ?? []
+            let labels = (j["Labels"] as? String).map { $0.split(separator: ",").map(String.init) } ?? (j["Labels"] as? [String: String])?.map { "\($0.key)=\($0.value)" } ?? []
+            let project = labels.first { $0.hasPrefix("com.docker.compose.project=") || $0.hasPrefix("io.podman.compose.project=") }?.split(separator: "=", maxSplits: 1).last.map(String.init)
+            var c: [String: Any] = ["id": id, "name": (names.first ?? id).trimmingCharacters(in: CharacterSet(charactersIn: "/")),
+                                    "image": j["Image"] as? String ?? "", "state": (j["State"] as? String ?? "").lowercased(), "status": j["Status"] as? String ?? ""]
+            if let project, !project.isEmpty { c["project"] = project }
+            if let s = stats[id] { c["cpu"] = s.cpu; if !s.mem.isEmpty { c["mem"] = s.mem } }
+            return c
+        }
+        return list.sorted {
+            let a = $0["state"] as? String == "running", b = $1["state"] as? String == "running"
+            return a != b ? a : ($0["name"] as! String).localizedCaseInsensitiveCompare($1["name"] as! String) == .orderedAscending
+        }
+    }
+    static func parseStats(_ raw: String) -> [String: (cpu: Double, mem: String)] {
+        var out: [String: (cpu: Double, mem: String)] = [:]
+        for j in objects(raw) {
+            guard let id = (j["ID"] ?? j["id"] ?? j["ContainerID"] ?? j["Container"]) as? String, !id.isEmpty else { continue }
+            let cpu = Double(((j["CPUPerc"] ?? j["cpu_percent"]) as? String ?? "").replacingOccurrences(of: "%", with: "").trimmingCharacters(in: .whitespaces)) ?? 0
+            let mem = ((j["MemUsage"] ?? j["mem_usage"]) as? String ?? "").split(separator: "/").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+            out[String(id.prefix(12))] = (cpu, mem == "--" || mem == "0B" ? "" : mem)
+        }
+        return out
+    }
+    /// The helpers Docker Desktop and Podman call live in Homebrew's folders, which an app started from Finder lacks.
+    private static let path: Void = {
+        let now = ProcessInfo.processInfo.environment["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin"
+        if !now.contains("/opt/homebrew/bin") { setenv("PATH", now + ":/opt/homebrew/bin:/usr/local/bin", 1) } // once, before any child
+    }()
+    private static func exec(_ cli: String, _ args: [String]) throws -> String {
+        _ = path
+        return try run(cli, args, timeout: 20)
+    }
+}

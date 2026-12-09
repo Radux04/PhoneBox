@@ -307,6 +307,31 @@ enum Dock {
     }
 }
 
+/// The installed apps for the All apps widget, by bundle id: the phone never names a path. Main thread only.
+enum Apps {
+    private static var cached: (at: Date, list: [(id: String, name: String, url: URL)])?
+    static func list() -> [(id: String, name: String, url: URL)] {
+        if let cached, Date().timeIntervalSince(cached.at) < 60 { return cached.list }
+        let fm = FileManager.default, home = fm.homeDirectoryForCurrentUser.path
+        var seen = Set<String>(), list: [(id: String, name: String, url: URL)] = []
+        for dir in ["/Applications", "/Applications/Utilities", "/System/Applications", "/System/Applications/Utilities", home + "/Applications"] {
+            for file in (try? fm.contentsOfDirectory(atPath: dir)) ?? [] where file.hasSuffix(".app") {
+                let url = URL(fileURLWithPath: dir).appendingPathComponent(file)
+                guard let id = Bundle(url: url)?.bundleIdentifier, seen.insert(id).inserted else { continue }
+                list.append((id, (fm.displayName(atPath: url.path) as NSString).deletingPathExtension, url))
+            }
+        }
+        list.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        cached = (Date(), list)
+        return list
+    }
+    static func png(_ id: String) -> Data? { list().first { $0.id == id }.flatMap { ShortcutIcons.png($0.url) } }
+    static func open(_ id: String, _ done: @escaping (Bool) -> Void) {
+        guard let url = list().first(where: { $0.id == id })?.url else { return done(false) }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { _, error in done(error == nil) }
+    }
+}
+
 /// Runs a shortcut by id. Never through a shell; "args" is a list, so nothing is split or expanded.
 enum Shortcuts {
     /// nil when it ran. The reason stays short: it goes to the phone and must not carry the command.
