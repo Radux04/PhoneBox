@@ -2,6 +2,11 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "ja": {
     "strings": {
+      "s.pages.ipadRowsOn": "iPad のレイアウト：「タブレットで行を増やす」（表示）がオンになりました。保存すると iPad に送られます。",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Windows と一緒に起動",
+      "s.autostart.label": "Windows へのサインイン時に PhoneBox を実行（通知領域に、ウインドウを開かずに）",
+      "s.kiosk.followScreen": "PC の画面に合わせる：Windows がロック中、スリープ中、ディスプレイがオフ、またはスクリーンセーバー表示中は、パネルが黒くなり電話や iPad をスリープさせます（USB または Wi-Fi）",
       "s.llamaswap.title": "llama-swap ステータス",
       "s.llamaswap.hint": "ローカル LLM ルーターを llama-swap ウィジェットに表示します：ロード済みのモデル、経過時間を付した実行中のリクエスト、本日のリクエスト数とトークン数、生成速度（デフォルトでは無効）。スマートフォンに送信されるのはカウント、モデル名、実行中リクエストの id と経過時間だけで、プロンプト・リクエスト・応答は送信されません。 ルーターのバージョンと最後のリクエストの時刻も送信されます。",
       "s.llamaswap.url": "サーバーアドレス（空欄で無効）",
@@ -1210,6 +1215,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "未設定"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "コンピュータで開いている App を Mac の Dock のように一列に、アイコン付きで表示（Windows）：点が前面の App を示し、タップでその App を前面に出します。",
+      "Page wallpaper": "ページの壁紙",
+      "A picture of your own behind this page only, over the general wallpaper. Darken and Blur come from Display › Wallpaper.": "このページの後ろだけに表示する自分の画像で、全体の壁紙の上に重なります。暗くするとぼかしは 表示 › 壁紙 の設定に従います。",
+      "Choose picture…": "画像を選択…",
+      "Page wallpaper saved": "ページの壁紙を保存しました",
+      "Page wallpaper removed": "ページの壁紙を削除しました",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "MQTT 接続の状態と最後のメッセージの時刻、購読がプッシュ値に入れた値、そして許可すれば、コンピューターで設定したアクションのボタン、トグル、スライダーを表示します。ブローカー、購読、アクションは「設定 › 一般 › MQTT」で設定します。",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "表示するアクション (ID、カンマ区切り。設定 › 一般 › MQTT › アクション)",
@@ -1969,6 +1981,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex プレイリスト（未選択 = すべて）"
     },
     "panel": {
+      "Search in playlist": "プレイリスト内を検索",
+      "Previous page": "前のページ",
+      "Next page": "次のページ",
+      "Page {n} of {m}": "{n} / {m} ページ",
+      "In {p}": "「{p}」内",
+      "Like": "いいね",
       "Play": "再生",
       "Songs": "曲",
       "{n} songs": "{n} 曲",

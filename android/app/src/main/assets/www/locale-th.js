@@ -2,6 +2,11 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "th": {
     "strings": {
+      "s.pages.ipadRowsOn": "เลย์เอาต์ iPad: \"แถวเพิ่มเติมบนแท็บเล็ต\" (การแสดงผล) เปิดอยู่แล้ว บันทึกเพื่อส่งไปยัง iPad",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "เริ่มพร้อม Windows",
+      "s.autostart.label": "เรียกใช้ PhoneBox เมื่อลงชื่อเข้า Windows (ในถาดระบบ โดยไม่เปิดหน้าต่าง)",
+      "s.kiosk.followScreen": "ตามหน้าจอ PC: แผงจะเป็นสีดำและปล่อยให้โทรศัพท์หรือ iPad พักเครื่องขณะที่ Windows ล็อกอยู่ พักเครื่อง ปิดจอ หรือแสดงโปรแกรมรักษาหน้าจอ (USB หรือ Wi-Fi)",
       "s.llamaswap.title": "สถิติ llama-swap",
       "s.llamaswap.hint": "แสดง LLM router บนเครื่องใน widget llama-swap: โมเดลที่โหลด คำขอที่กำลังทำงานพร้อมเวลาที่ใช้แล้ว คำขอและโทเคนวันนี้ และความเร็วในการสร้าง (ปิดตามค่าเริ่มต้น) มีเพียงตัวนับ ชื่อโมเดล และ id กับเวลาของคำขอที่กำลังทำงานที่ถูกส่งขึ้นโทรศัพท์ — ไม่เคยส่ง prompt คำขอ หรือคำตอบ. เวอร์ชันของเราเตอร์และเวลาของคำขอล่าสุดจะถูกส่งไปด้วย",
       "s.llamaswap.url": "ที่อยู่เซิร์ฟเวอร์ (ว่าง = ปิด)",
@@ -1210,6 +1215,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "ยังไม่ตั้งค่า"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "แอปที่เปิดอยู่บนคอมพิวเตอร์เรียงเป็นแถวเหมือน Dock ของ Mac พร้อมไอคอน (Windows): จุดแสดงแอปที่อยู่ด้านหน้า แตะเพื่อนำแอปมาไว้ด้านหน้า",
+      "Page wallpaper": "วอลเปเปอร์ของหน้า",
+      "A picture of your own behind this page only, over the general wallpaper. Darken and Blur come from Display › Wallpaper.": "รูปของคุณเองเฉพาะด้านหลังหน้านี้ ซ้อนบนวอลเปเปอร์ทั่วไป การทำให้มืดและเบลอมาจาก การแสดงผล › วอลเปเปอร์",
+      "Choose picture…": "เลือกรูป…",
+      "Page wallpaper saved": "บันทึกวอลเปเปอร์ของหน้าแล้ว",
+      "Page wallpaper removed": "ลบวอลเปเปอร์ของหน้าแล้ว",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "สถานะการเชื่อมต่อ MQTT และเวลาของข้อความล่าสุด ค่าที่การสมัครรับของคุณใส่ไว้ในค่าที่ถูกพุช และหากคุณอนุญาต ปุ่ม สวิตช์ และแถบเลื่อนสำหรับการทำงานที่ตั้งไว้ในคอมพิวเตอร์ ตั้งค่าโบรกเกอร์ การสมัครรับ และการทำงานได้ที่ การตั้งค่า › ทั่วไป › MQTT",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "การทำงานที่จะแสดง ตาม ID คั่นด้วยจุลภาค (การตั้งค่า › ทั่วไป › MQTT › การทำงาน)",
@@ -1969,6 +1981,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "เพลย์ลิสต์ Plex (ไม่เลือกเลย = ทั้งหมด)"
     },
     "panel": {
+      "Search in playlist": "ค้นหาในเพลย์ลิสต์",
+      "Previous page": "หน้าก่อนหน้า",
+      "Next page": "หน้าถัดไป",
+      "Page {n} of {m}": "หน้า {n} จาก {m}",
+      "In {p}": "ใน {p}",
+      "Like": "ถูกใจ",
       "Play": "เล่น",
       "Songs": "เพลง",
       "{n} songs": "{n} เพลง",

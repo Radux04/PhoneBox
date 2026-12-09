@@ -2,6 +2,11 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "ro": {
     "strings": {
+      "s.pages.ipadRowsOn": "Aranjare iPad: „Mai multe rânduri pe tabletă” (Afișaj) este acum activat. Salvează pentru a o trimite pe iPad.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Pornește cu Windows",
+      "s.autostart.label": "Rulează PhoneBox la conectarea în Windows (în zona de notificare, fără a deschide o fereastră)",
+      "s.kiosk.followScreen": "Urmează ecranul PC-ului: panoul devine negru și lasă telefonul sau iPad-ul să doarmă cât timp Windows este blocat, în repaus, cu ecranul stins sau cu protectorul de ecran (USB sau Wi-Fi)",
       "s.llamaswap.title": "Statistici llama-swap",
       "s.llamaswap.hint": "Afișează routerul LLM local pe un widget llama-swap: ce modele sunt încărcate, cererile în curs cu durata lor, cererile și tokenii de astăzi și viteza de generare (oprit implicit). Doar contoarele, numele modelelor și id-ul și durata fiecărei cereri în curs sunt trimise pe telefon — niciodată prompturi, cereri sau răspunsuri. Se trimit și versiunea routerului și ora ultimei cereri.",
       "s.llamaswap.url": "Adresa serverului (gol = oprit)",
@@ -1205,6 +1210,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Nesetat"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Aplicațiile deschise ale computerului pe un rând ca Dock-ul de pe Mac, cu pictogramele lor (Windows): punctul o marchează pe cea din față, o atingere aduce una în față.",
+      "Page wallpaper": "Fundalul paginii",
+      "A picture of your own behind this page only, over the general wallpaper. Darken and Blur come from Display › Wallpaper.": "O imagine proprie doar în spatele acestei pagini, peste fundalul general. Întunecarea și Estomparea vin din Afișaj › Fundal.",
+      "Choose picture…": "Alege imaginea…",
+      "Page wallpaper saved": "Fundalul paginii a fost salvat",
+      "Page wallpaper removed": "Fundalul paginii a fost eliminat",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "Starea conexiunii MQTT și ora ultimului său mesaj, valorile pe care abonamentele tale le pun în valori trimise și, dacă permiți, butoane, comutatoare și glisoare pentru acțiunile setate pe calculator. Brokerul, abonamentele și acțiunile se setează în Setări › General › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Acțiuni de afișat, după ID-urile lor, separate prin virgule (Setări › General › MQTT › Acțiuni)",
@@ -1964,6 +1976,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlisturi Plex (niciunul bifat = toate)"
     },
     "panel": {
+      "Search in playlist": "Caută în playlist",
+      "Previous page": "Pagina anterioară",
+      "Next page": "Pagina următoare",
+      "Page {n} of {m}": "Pagina {n} din {m}",
+      "In {p}": "În {p}",
+      "Like": "Îmi place",
       "Play": "Redă",
       "Songs": "Melodii",
       "{n} songs": "{n} melodii",

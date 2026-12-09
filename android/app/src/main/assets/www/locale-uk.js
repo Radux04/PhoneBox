@@ -2,6 +2,11 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "uk": {
     "strings": {
+      "s.pages.ipadRowsOn": "Макет iPad: «Більше рядків на планшеті» (Екран) тепер увімкнено. Збережіть, щоб надіслати на iPad.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Запуск разом із Windows",
+      "s.autostart.label": "Запускати PhoneBox під час входу в Windows (в області сповіщень, без вікна)",
+      "s.kiosk.followScreen": "Стежити за екраном ПК: панель стає чорною й дає телефону чи iPad заснути, поки Windows заблоковано, вона спить, екран вимкнено або показано заставку (USB чи Wi-Fi)",
       "s.llamaswap.title": "Статистика llama-swap",
       "s.llamaswap.hint": "Показує локальний LLM-роутер на віджето llama-swap: які моделі завантажено, поточні запити з їхнім часом, запити й токени за сьогодні, і швидкість генерації (вимкнено за замовчуванням). На телефон надсилаються лише лічильники, назви моделей, а також ідентифікатор і час кожного поточного запиту — ніколи промпти, запити чи відповіді. Також надсилаються версія маршрутизатора й час останнього запиту.",
       "s.llamaswap.url": "Адреса сервера (порожньо = вимкнено)",
@@ -1210,6 +1215,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Не задано"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Відкриті програми комп'ютера в ряд, як Dock на Mac, з їхніми значками (Windows): крапка позначає активну, дотик виводить програму на передній план.",
+      "Page wallpaper": "Фон сторінки",
+      "A picture of your own behind this page only, over the general wallpaper. Darken and Blur come from Display › Wallpaper.": "Власне зображення лише за цією сторінкою, поверх загального фону. Затемнення й Розмиття беруться з Екран › Фон.",
+      "Choose picture…": "Вибрати зображення…",
+      "Page wallpaper saved": "Фон сторінки збережено",
+      "Page wallpaper removed": "Фон сторінки видалено",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "Стан підключення MQTT і час останнього повідомлення, значення, які ваші підписки записують у надіслані значення, і, якщо ви дозволите, кнопки, перемикачі й повзунки для дій, налаштованих на комп'ютері. Брокер, підписки й дії налаштовуються в Налаштування › Загальні › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Дії для показу за їхніми ID, через кому (Налаштування › Загальні › MQTT › Дії)",
@@ -1969,6 +1981,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Плейлисти Plex (нічого не позначено = усі)"
     },
     "panel": {
+      "Search in playlist": "Пошук у плейлисті",
+      "Previous page": "Попередня сторінка",
+      "Next page": "Наступна сторінка",
+      "Page {n} of {m}": "Сторінка {n} з {m}",
+      "In {p}": "У «{p}»",
+      "Like": "Подобається",
       "Play": "Відтворити",
       "Songs": "Пісні",
       "{n} songs": "Пісень: {n}",

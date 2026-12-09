@@ -533,6 +533,9 @@ body.night #navCard, body.night #navChip { display: none; }
 /* Align: Center (an option of the widget): the cover with the track, a shorter progress bar, and the buttons with a
    shorter volume row, all in the middle of the card; a narrow card keeps the bar across its width */
 .w-media.media-centered :is(.m-top, .m-controls) { justify-content: center; }
+/* centered: the heart sits at the row's end without pulling the cover and the track off the middle */
+.w-media.media-centered .m-top { position: relative; }
+.w-media.media-centered .m-like { position: absolute; right: 0; top: 50%; translate: 0 -50%; }
 .w-media.media-centered .m-progress { align-self: center; width: 70%; min-width: min(100%, 240px); }
 .w-media.media-centered .vol { flex: 0 1 40%; }
 .vol-val { font-size: 11px; color: var(--muted); width: 22px; text-align: right; }

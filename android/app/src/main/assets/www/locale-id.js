@@ -2,6 +2,11 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "id": {
     "strings": {
+      "s.pages.ipadRowsOn": "Tata letak iPad: \"Baris lebih banyak di tablet\" (Tampilan) sekarang aktif. Simpan untuk mengirimnya ke iPad.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Mulai bersama Windows",
+      "s.autostart.label": "Jalankan PhoneBox saat masuk ke Windows (di baki sistem, tanpa membuka jendela)",
+      "s.kiosk.followScreen": "Ikuti layar PC: panel menjadi hitam dan membiarkan ponsel atau iPad tidur saat Windows terkunci, tidur, layarnya mati, atau menampilkan screensaver (USB atau Wi-Fi)",
       "s.llamaswap.title": "Statistik llama-swap",
       "s.llamaswap.hint": "Tampilkan router LLM lokal di widget llama-swap: model mana yang dimuat, permintaan yang berjalan beserta waktunya, permintaan dan token hari ini, serta kecepatan generasi (nonaktif secara bawaan). Hanya penghitung, nama model, serta id dan waktu berjalan setiap permintaan yang berjalan yang dikirim ke ponsel — tidak pernah prompt, permintaan, atau respons. Versi router dan waktu permintaan terakhir juga dikirim.",
       "s.llamaswap.url": "Alamat server (kosong = nonaktif)",
@@ -1210,6 +1215,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Belum diatur"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Aplikasi yang terbuka di komputer berjajar seperti Dock di Mac, dengan ikonnya (Windows): titik menandai yang di depan, ketuk untuk membawa satu ke depan.",
+      "Page wallpaper": "Wallpaper halaman",
+      "A picture of your own behind this page only, over the general wallpaper. Darken and Blur come from Display › Wallpaper.": "Gambar milik Anda sendiri hanya di belakang halaman ini, di atas wallpaper umum. Gelapkan dan Buramkan diambil dari Tampilan › Wallpaper.",
+      "Choose picture…": "Pilih gambar…",
+      "Page wallpaper saved": "Wallpaper halaman disimpan",
+      "Page wallpaper removed": "Wallpaper halaman dihapus",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "Status koneksi MQTT dan waktu pesan terakhirnya, nilai yang dimasukkan langganan Anda ke nilai yang didorong, dan, jika Anda izinkan, tombol, sakelar, dan penggeser untuk tindakan yang diatur di komputer. Broker, langganan, dan tindakan diatur di Pengaturan › Umum › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Tindakan yang ditampilkan, menurut ID, dipisahkan koma (Pengaturan › Umum › MQTT › Tindakan)",
@@ -1969,6 +1981,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Daftar putar Plex (tidak ada yang dicentang = semua)"
     },
     "panel": {
+      "Search in playlist": "Cari di playlist",
+      "Previous page": "Halaman sebelumnya",
+      "Next page": "Halaman berikutnya",
+      "Page {n} of {m}": "Halaman {n} dari {m}",
+      "In {p}": "Di {p}",
+      "Like": "Suka",
       "Play": "Putar",
       "Songs": "Lagu",
       "{n} songs": "{n} lagu",
