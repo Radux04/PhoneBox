@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.9 — 2026-12-09
+
 - Weather: **Use the phone's location (Android)** in Settings › General › Weather (`weather.phoneLocation`). The app
   asks for the approximate-location permission once and gives the panel the position rounded to about 1 km (new
   `location` bridge call); the place is named through BigDataCloud's reverse lookup. Until there is a position, and on
