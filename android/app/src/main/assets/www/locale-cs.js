@@ -2,6 +2,11 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "cs": {
     "strings": {
+      "s.pages.ipadRowsOn": "Rozložení iPadu: „Více řádků na tabletu“ (Zobrazení) je nyní zapnuto. Uložte, aby se odeslalo do iPadu.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Spouštět s Windows",
+      "s.autostart.label": "Spouštět PhoneBox po přihlášení do Windows (v oznamovací oblasti, bez okna)",
+      "s.kiosk.followScreen": "Sledovat obrazovku PC: panel zčerná a nechá telefon nebo iPad usnout, když je Windows zamčený, spí, má vypnutý displej nebo ukazuje spořič obrazovky (USB nebo Wi-Fi)",
       "s.llamaswap.title": "Statistiky llama-swap",
       "s.llamaswap.hint": "Zobrazí lokální LLM router na widgetu llama-swap: které modely jsou načteny, běžící požadavky s jejich dobou, požadavky a tokeny za dnešek, a rychlost generování (výchozí: vypnuto). Na telefon se posílají pouze počítadla, rychlost generování, názvy modelů a identifikátor a délka každého běžícího požadavku — nikdy prompty, požadavky ani odpovědi. Odesílá se také verze routeru a čas posledního požadavku.",
       "s.llamaswap.url": "Adresa serveru (prázdné = vypnuto)",
@@ -447,6 +452,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.general.lead": "Počasí, noční režim, chování displeje a připojení telefonu.",
       "s.weather.title": "Počasí",
       "s.weather.searchCity": "Hledat město",
+      "s.weather.phoneLocation": "Použít polohu telefonu (Android)",
       "s.weather.searchPlaceholder": "např. Tallinn, Berlín…",
       "s.weather.searchBtn": "Hledat",
       "s.weather.displayName": "Zobrazované jméno",
@@ -1210,6 +1216,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Nenastaveno"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Otevřené aplikace počítače v řadě jako Dock na Macu, s jejich ikonami (Windows): tečka označuje tu vpředu, klepnutím přenesete aplikaci dopředu.",
+      "Page wallpaper": "Tapeta stránky",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Vlastní obrázek jen za touto stránkou, nad obecnou tapetou, s vlastním Ztmavením. Rozmazání se bere ze Zobrazení › Tapeta.",
+      "Choose picture…": "Vybrat obrázek…",
+      "Page wallpaper saved": "Tapeta stránky uložena",
+      "Page wallpaper removed": "Tapeta stránky odstraněna",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "Stav připojení MQTT a čas poslední zprávy, hodnoty, které vaše odběry ukládají do odeslaných hodnot, a pokud to povolíte, tlačítka, přepínače a posuvníky pro akce nastavené v počítači. Broker, odběry a akce se nastavují v Nastavení › Obecné › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Akce k zobrazení, podle jejich ID, oddělené čárkami (Nastavení › Obecné › MQTT › Akce)",
@@ -1969,6 +1982,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlisty Plex (nic nezaškrtnuto = všechny)"
     },
     "panel": {
+      "Search in playlist": "Hledat v playlistu",
+      "Previous page": "Předchozí stránka",
+      "Next page": "Další stránka",
+      "Page {n} of {m}": "Stránka {n} z {m}",
+      "In {p}": "V {p}",
+      "Like": "To se mi líbí",
       "Play": "Přehrát",
       "Songs": "Skladby",
       "{n} songs": "Skladby: {n}",

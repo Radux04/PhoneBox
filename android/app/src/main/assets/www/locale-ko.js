@@ -2,6 +2,11 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "ko": {
     "strings": {
+      "s.pages.ipadRowsOn": "iPad 레이아웃: '태블릿에서 행 더 보기'(디스플레이)가 이제 켜져 있습니다. 저장하면 iPad로 전송됩니다.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Windows와 함께 시작",
+      "s.autostart.label": "Windows에 로그인할 때 PhoneBox 실행(알림 영역에서, 창을 열지 않음)",
+      "s.kiosk.followScreen": "PC 화면 따라가기: Windows가 잠겨 있거나, 잠자기 중이거나, 디스플레이가 꺼져 있거나, 화면 보호기를 표시하는 동안 패널이 검게 되고 휴대폰이나 iPad가 잠들도록 합니다(USB 또는 Wi-Fi)",
       "s.llamaswap.title": "llama-swap 통계",
       "s.llamaswap.hint": "로컬 LLM 라우터를 llama-swap 위젯에 표시합니다: 로드된 모델, 경과 시간을 가진 진행 중인 요청, 오늘의 요청 및 토큰 수, 생성 속도 (기본값: 꺼짐). 카운터, 모델 이름, 진행 중인 요청의 id와 경과 시간만 전화로 전송되며 프롬프트, 요청, 응답은 전송되지 않습니다. 라우터 버전과 마지막 요청 시간도 전송됩니다.",
       "s.llamaswap.url": "서버 주소 (비어 있음 = 꺼짐)",
@@ -447,6 +452,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.general.lead": "날씨, 나이트 모드, 디스플레이 동작 및 전화 연결.",
       "s.weather.title": "날씨",
       "s.weather.searchCity": "도시 검색",
+      "s.weather.phoneLocation": "휴대폰 위치 사용 (Android)",
       "s.weather.searchPlaceholder": "예를 들어 탈린, 베를린...",
       "s.weather.searchBtn": "검색",
       "s.weather.displayName": "표시 이름",
@@ -1210,6 +1216,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "설정 안 됨"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "컴퓨터에서 열려 있는 앱을 Mac의 Dock처럼 한 줄로 아이콘과 함께 표시(Windows): 점은 앞에 있는 앱을 표시하고, 탭하면 그 앱을 앞으로 가져옵니다.",
+      "Page wallpaper": "페이지 배경화면",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "이 페이지 뒤에만 표시되는 나만의 그림으로, 전체 배경화면 위에 놓이며 자체 어둡게 설정이 있습니다. 흐리게는 디스플레이 › 배경화면에서 가져옵니다.",
+      "Choose picture…": "그림 선택…",
+      "Page wallpaper saved": "페이지 배경화면을 저장했습니다",
+      "Page wallpaper removed": "페이지 배경화면을 제거했습니다",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "MQTT 연결 상태와 마지막 메시지 시간, 구독이 푸시 값에 넣은 값, 그리고 허용하면 컴퓨터에서 설정한 동작을 위한 버튼, 토글, 슬라이더를 보여 줍니다. 브로커, 구독, 동작은 설정 › 일반 › MQTT에서 설정합니다.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "표시할 동작, ID로, 쉼표로 구분 (설정 › 일반 › MQTT › 동작)",
@@ -1969,6 +1982,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex 재생목록 (선택 안 함 = 전체)"
     },
     "panel": {
+      "Search in playlist": "플레이리스트에서 검색",
+      "Previous page": "이전 페이지",
+      "Next page": "다음 페이지",
+      "Page {n} of {m}": "{n}/{m} 페이지",
+      "In {p}": "{p}에서",
+      "Like": "좋아요",
       "Play": "재생",
       "Songs": "노래",
       "{n} songs": "노래 {n}곡",

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.10.9 — 2026-12-09
+
+- Now Playing on Windows and Android follows Spotify and Apple Music only: a WhatsApp voice message, a browser video
+  or another app no longer takes it over. On Windows the agent shows the current session when it is one of them, else
+  the one of them that plays.
+- Weather: **Use the phone's location (Android)** in Settings › General › Weather (`weather.phoneLocation`). The app
+  asks for the approximate-location permission once and gives the panel the position rounded to about 1 km (new
+  `location` bridge call); the place is named through BigDataCloud's reverse lookup. Until there is a position, and on
+  other devices, the city set on the computer is used. The Air quality widget still uses that city.
+- Pages: each page can have a wallpaper of its own (Settings › Pages › Page wallpaper), drawn over the general one on
+  that page only, with its own Darken (`wallpaperDim`, else the general one's) and the general Blur; it wins over the
+  page's Photo frame background. Kept as `wallpaper-<page id>.<ext>`; `?page=` on `GET /api/wallpaper`
+  and on `POST`/`DELETE /api/settings/wallpaper`, and a `wallpaperRev` on each page of the panel's config.
 - Now Playing, Spotify: while Spotify plays (on the computer or on the phone), a tap on the cover opens a picker drawn
   like Spotify's app: the account's playlists (first 50), a playlist's songs (first 100), a song search (10 results,
   Spotify's limit), Play and Shuffle. A song plays inside its playlist. New `GET`/`POST /api/controls/spotify/library`,

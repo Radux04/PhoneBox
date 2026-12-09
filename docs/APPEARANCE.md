@@ -64,6 +64,10 @@ time the panel reloads (over USB or Wi-Fi), so a picture about the size of the p
 Blur is redrawn by the phone; on older phones keep it at 0. In `config.json` the look is `display.wallpaper`:
 `{ "dim": 45, "blur": 0 }`.
 
+**Settings › Pages › Page wallpaper** gives one page a picture of its own, drawn over the general wallpaper on that
+page only, with the same Darken and Blur. Save a new page before choosing its picture. It is kept as
+`wallpaper-<page id>.<ext>`. It wins over the page's Photo frame background.
+
 ## Configuration
 
 The same optional object is supported at `display.appearance`, `pages[].appearance` and

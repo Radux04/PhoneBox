@@ -52,8 +52,9 @@ No root, PhoneBox account or cloud service required.</p>
 <p align="center"><img src="docs/screenshots/ipad.jpg" width="900" alt="PhoneBox on an iPad with the macOS theme: clock, Claude quotas, CPU and RAM, sessions, music controls, Dock and app shortcuts"><br>
 <sub>The panel on an iPad, with the computer's name blurred.</sub></p>
 
-This repository is based on [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox). It keeps the original agent for
-Windows, Linux and macOS, with its **143 widgets** and **30 templates**, and adds:
+This project started as a fork of an existing repository, [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox),
+and has grown on its own since. It keeps the original agent for Windows, Linux and macOS, with its **143 widgets** and
+**30 templates**, and adds:
 
 - a **Windows build** with a Dock widget, a Windows 11 panel theme, a settings window and an installer;
 - a **Spotify picker** on the Now Playing widget: your playlists, their songs, search, shuffle, Smart Shuffle and repeat;
@@ -70,7 +71,7 @@ it can feed.
 |---|---|---|
 | **Windows 10/11** x64 | This repository's agent, with the Windows features below | `PhoneBox-<version>-win-x64-setup.exe` from the [releases](https://github.com/Radux04/PhoneBox/releases) tagged `win-v…`, or [from source](#from-source-on-windows) |
 | **macOS 15+** | The native Mac app (Swift, menu bar), or the original .NET agent | `PhoneBox-Native-<version>-macos.zip` from the releases tagged `mac-v…` |
-| **Linux** x64 / ARM64 (glibc) | The original .NET agent | [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox) releases, or `dotnet publish` from source |
+| **Linux** x64 / ARM64 (glibc) | The original .NET agent | `dotnet publish` from source: see the [installation guide](docs/SETUP.md) |
 
 | Device | App | How to install it |
 |---|---|---|
@@ -149,18 +150,6 @@ The Intel build is compiled but has never been run. To build from source, with t
 ```sh
 macos/build-app.sh
 open "dist/PhoneBox Native.app"
-```
-
-**Linux, or the original agent on Windows and macOS:** these commands install the releases of
-[ersinkoc/phonebox](https://github.com/ersinkoc/phonebox), without this repository's features. Read the scripts first:
-[Windows](setup.ps1) · [Linux/macOS](setup.sh).
-
-```powershell
-irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.ps1 | iex
-```
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | bash
 ```
 
 The [installation guide](docs/SETUP.md) covers options, other ways to install, Wi-Fi, Tailscale and troubleshooting.
@@ -331,56 +320,13 @@ Open <http://127.0.0.1:8790/panel/> or <http://127.0.0.1:8790/settings/>.
 See [development commands](docs/DEVELOPMENT.md#development) for running the agent, building the APK and testing changes.
 Contributions are welcome; start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Code signing policy
+## Signing and privacy
 
-This repository's Windows releases (`win-v…`) are not signed, and its Mac app has an ad-hoc signature. The policy below
-is the original project's, for the releases of [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox).
-
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/).
-
-- **Windows agent:** SignPath Foundation accepted the project and a test-signed build passed; releases stay unsigned
-  until the Foundation's release certificate is issued.
-  The intended signing target is `PhoneBoxAgent.exe` in the `win-x64` and `win-arm64` release zips, built by the
-  [release workflow](.github/workflows/release.yml). Every signing request requires manual approval.
-  Bundled runtime and library notices are in [THIRD-PARTY-NOTICES.txt](agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt).
-- **Android app:** release APKs use the project's own signing key, independently of SignPath.
-- **Team roles:** committer, reviewer and signing approver: [ersinkoc](https://github.com/ersinkoc).
-  Pull requests from other contributors are reviewed before merging.
-- **Privacy:** see the [privacy policy](PRIVACY.md).
-
-## Thanks
-
-People who tested PhoneBox on their own hardware:
-
-- [anandyakshit](https://github.com/anandyakshit): Android 7 support, on an Android 7.1.1 phone ([#73](https://github.com/ersinkoc/phonebox/issues/73)).
-
-## Sponsor
-
-<!-- sponsor: WrongStack -->
-<p align="center">
-  <a href="https://wrongstack.com">
-    <img src="docs/sponsors/wrongstack.svg" width="900" alt="Sponsored by WrongStack — open-source AI coding with durable memory and multi-agent workflows. Explore wrongstack.com.">
-  </a>
-</p>
-<p align="center">
-  <strong>Supported by <a href="https://wrongstack.com">WrongStack</a></strong> ·
-  An open-source AI coding agent that remembers your codebase.<br>
-  <a href="https://wrongstack.com"><strong>Explore WrongStack →</strong></a> ·
-  <a href="https://github.com/wrongstack/wrongstack"><strong>View on GitHub &amp; give it a star ★</strong></a>
-</p>
-<!-- /sponsor: WrongStack -->
-
-## Star History
-
-<a href="https://www.star-history.com/#ersinkoc/phonebox&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ersinkoc/phonebox&type=Date&theme=dark">
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ersinkoc/phonebox&type=Date">
-    <img alt="Star history of ersinkoc/phonebox" src="https://api.star-history.com/svg?repos=ersinkoc/phonebox&type=Date">
-  </picture>
-</a>
+The Windows releases (`win-v…`) are not signed, and the Mac app has an ad-hoc signature. Bundled runtime and library
+notices are in [THIRD-PARTY-NOTICES.txt](agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt); see also the
+[privacy policy](PRIVACY.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). This project is a fork of [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox), also MIT; its
+copyright notice is kept in the license file.
