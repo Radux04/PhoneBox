@@ -4,6 +4,9 @@
 
 ## 0.10.9 — 2026-12-09
 
+- Now Playing on Windows and Android follows Spotify and Apple Music only: a WhatsApp voice message, a browser video
+  or another app no longer takes it over. On Windows the agent shows the current session when it is one of them, else
+  the one of them that plays.
 - Weather: **Use the phone's location (Android)** in Settings › General › Weather (`weather.phoneLocation`). The app
   asks for the approximate-location permission once and gives the panel the position rounded to about 1 km (new
   `location` bridge call); the place is named through BigDataCloud's reverse lookup. Until there is a position, and on

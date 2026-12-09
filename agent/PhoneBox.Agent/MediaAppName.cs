@@ -19,4 +19,7 @@ internal static class MediaAppName
         if (l.Contains("vlc")) return "VLC";
         return Path.GetFileNameWithoutExtension(id.Split('!')[0]);
     }
+
+    /// <summary>Now Playing follows music players only: a WhatsApp voice message or a video in the browser is not a song.</summary>
+    internal static bool Music(string id) => Friendly(id) is "Spotify" or "Apple Music";
 }
