@@ -129,8 +129,10 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
         {
             _state = "checking";
             var repo = cfg.Get().Updates.Repo;
-            using var doc = JsonDocument.Parse(await ApiStringAsync($"https://api.github.com/repos/{repo}/releases/latest", ct));
-            var r = doc.RootElement;
+            // The newest release with something for this machine, not GitHub's "latest": a repo that also releases other apps
+            // (mac-v…/win-v… tags) can have one without this agent or the phone app marked latest. Drafts and previews are skipped.
+            using var doc = JsonDocument.Parse(await ApiStringAsync($"https://api.github.com/repos/{repo}/releases?per_page=30", ct));
+            var r = Usable(doc.RootElement, AppPaths.Rid) ?? throw new InvalidOperationException($"no release in {repo} has PhoneBox for this computer or the phone");
             foreach (var a in r.GetProperty("assets").EnumerateArray())
                 if (a.GetProperty("browser_download_url").GetString() is { } url && a.TryGetProperty("url", out var api) && api.GetString() is { } apiUrl)
                     _apiUrls[url] = apiUrl;
@@ -719,9 +721,26 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
             if (name.StartsWith("PhoneBox-", StringComparison.OrdinalIgnoreCase) && name.EndsWith($"-{rid}.dmg", StringComparison.OrdinalIgnoreCase)) dmg = url;
             if (name.StartsWith("SHA256SUMS-", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)) sums = url;
         }
+        // the version from the first digit on: "v0.9.9" and "win-v0.10.8" both give the number
         var tag = release.GetProperty("tag_name").GetString() ?? "";
-        return new Release(tag.TrimStart('v', 'V'), release.GetProperty("html_url").GetString(), apk, zip, sums, dmg);
+        var digit = tag.IndexOfAny("0123456789".ToCharArray());
+        return new Release(digit < 0 ? tag : tag[digit..], release.GetProperty("html_url").GetString(), apk, zip, sums, dmg);
     }
+
+    /// <summary>The first (newest) published release with this machine's agent or the phone app; null when none has.</summary>
+    internal static JsonElement? Usable(JsonElement releases, string rid)
+    {
+        foreach (var candidate in releases.EnumerateArray())
+        {
+            if (Flag(candidate, "draft") || Flag(candidate, "prerelease")) continue;
+            var found = SelectAssets(candidate, rid);
+            if (found.AgentZip is not null || found.Apk is not null || found.AgentDmg is not null) return candidate;
+        }
+        return null;
+    }
+
+    private static bool Flag(JsonElement release, string name) =>
+        release.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
 
     /// <summary>
     /// The phones to update: all connected ones, or, when the app the phones report is already current, only those whose

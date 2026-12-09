@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Now Playing, Spotify: while Spotify plays (on the computer or on the phone), a tap on the cover opens a picker drawn
+  like Spotify's app: the account's playlists (first 50), a playlist's songs (first 100), a song search (10 results,
+  Spotify's limit), Play and Shuffle. A song plays inside its playlist. New `GET`/`POST /api/controls/spotify/library`,
+  allowed over USB and Wi-Fi; the sign-in asks also for `playlist-read-private` and `playlist-read-collaborative`, so a
+  connected account has to connect again. Covers of playlists also come from Spotify's mosaic and image CDN servers.
+- Spotify picker: shuffle (off, shuffle, Smart Shuffle) and repeat (off, playlist, song) buttons that follow the player
+  every 3 s. Smart Shuffle has no Web API switch: on Windows the agent presses the shuffle button of Spotify's desktop
+  app through accessibility (MSAA), which needs Spotify started with `--force-renderer-accessibility`; elsewhere the
+  button only turns shuffle on and off. The Spotify state now also says `shuffle`, `smartShuffle` and `repeat`.
+- Spotify: a command no longer reports a failure when Spotify answers it with a text id instead of JSON (shuffle and
+  repeat did), and shuffle is checked after it is set and asked once more when Spotify accepted it without applying it.
+- Updates: the agent takes the newest release of the update repository that has its own files (agent zip, APK or disk
+  image), instead of GitHub's "latest", which in Radux04/PhoneBox can be a Mac app release. Drafts and previews are
+  skipped, and the version is read from the first digit of the tag (`win-v0.10.8` is 0.10.8).
 - Home Assistant dashboard: an open dashboard no longer loads again every few minutes, nor when the phone turns upright
   or back. With a `.local` address the agent asked Windows for any address of the name, which often answered with its
   IPv6 addresses alone; the IPv4 address to try then came and went, and each change built the panel's pages again. The

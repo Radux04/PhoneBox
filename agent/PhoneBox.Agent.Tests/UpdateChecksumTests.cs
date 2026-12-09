@@ -147,6 +147,28 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  PhoneBoxAgent-
     }
 
     [Fact]
+    public void TheNewestReleaseWithThisMachinesAgentIsChosenNotGitHubsLatest()
+    {
+        // as in a repo that also releases a Mac app: its release is newer, a draft and a preview come before the Windows one
+        using var doc = JsonDocument.Parse("""
+            [ { "tag_name": "win-v0.11.0", "draft": true, "html_url": "https://example.invalid", "assets": [
+                  { "name": "PhoneBoxAgent-0.11.0-win-x64.zip", "browser_download_url": "https://example.invalid/a.zip" } ] },
+              { "tag_name": "mac-v0.2.0", "html_url": "https://example.invalid", "assets": [
+                  { "name": "PhoneBox-Native-0.2.0-macos.zip", "browser_download_url": "https://example.invalid/m.zip" } ] },
+              { "tag_name": "win-v0.10.9", "prerelease": true, "html_url": "https://example.invalid", "assets": [
+                  { "name": "PhoneBoxAgent-0.10.9-win-x64.zip", "browser_download_url": "https://example.invalid/b.zip" } ] },
+              { "tag_name": "win-v0.10.8", "html_url": "https://example.invalid", "assets": [
+                  { "name": "PhoneBoxAgent-0.10.8-win-x64.zip", "browser_download_url": "https://example.invalid/c.zip" },
+                  { "name": "SHA256SUMS-windows-0.10.8.txt", "browser_download_url": "https://example.invalid/s.txt" } ] } ]
+            """);
+        var chosen = UpdateService.SelectAssets(UpdateService.Usable(doc.RootElement, "win-x64")!.Value, "win-x64");
+        Assert.Equal("0.10.8", chosen.Version);
+        Assert.Equal("https://example.invalid/c.zip", chosen.AgentZip);
+        Assert.NotNull(chosen.Sums);
+        Assert.Null(UpdateService.Usable(doc.RootElement, "linux-arm64"));
+    }
+
+    [Fact]
     public void AFileMatchesOnlyItsOwnHash()
     {
         var file = Path.Combine(Path.GetTempPath(), "phonebox-hash-" + Guid.NewGuid().ToString("N"));
@@ -631,8 +653,8 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  PhoneBoxAgent-
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var u = request.RequestUri!.AbsoluteUri;
-            if (u.EndsWith("/releases/latest"))
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(relJson, Encoding.UTF8, "application/json") });
+            if (u.Contains("/releases?per_page="))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("[" + relJson + "]", Encoding.UTF8, "application/json") });
             if (u.EndsWith(".txt"))
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(sums, Encoding.UTF8, "text/plain") });
             onApk?.Invoke();
