@@ -163,7 +163,8 @@ public sealed class SpotifyControl : IDisposable
                 throw new IOException("Spotify is rate limited; try again later");
             }
             if (!response.IsSuccessStatusCode) throw new IOException($"Spotify returned HTTP {(int)response.StatusCode}; check account permissions and the active player");
-            if (response.StatusCode == HttpStatusCode.NoContent) return null;
+            // a command's answer is not read: shuffle and repeat answer 200 with a bare text id, which is not JSON
+            if (response.StatusCode == HttpStatusCode.NoContent || method != HttpMethod.Get) return null;
             var text = await response.Content.ReadAsStringAsync(ct);
             return string.IsNullOrWhiteSpace(text) ? null : JsonNode.Parse(text);
         }
@@ -194,10 +195,13 @@ public sealed class SpotifyControl : IDisposable
                 string? context = null;
                 try
                 {
-                    // episodes too: without additional_types an episode that is playing comes back empty
-                    var playing = await Request(HttpMethod.Get, "me/player/currently-playing?additional_types=track,episode", null, ct);
+                    // episodes too: without additional_types an episode that is playing comes back empty. The player (not only
+                    // currently-playing) also says shuffle, Smart Shuffle and repeat, for the media widget's Spotify picker.
+                    var playing = await Request(HttpMethod.Get, "me/player?additional_types=track,episode", null, ct);
                     var queue = await Request(HttpMethod.Get, "me/player/queue?additional_types=track,episode", null, ct);
                     value = new() { ["connected"] = true, ["current"] = TrackOf(playing?["item"]), ["playing"] = playing?["is_playing"]?.DeepClone(),
+                        ["shuffle"] = playing?["shuffle_state"]?.DeepClone(), ["smartShuffle"] = playing?["smart_shuffle"]?.DeepClone(),
+                        ["repeat"] = playing?["repeat_state"]?.DeepClone(),
                         ["queue"] = new JsonArray((queue?["queue"] as JsonArray ?? []).Take(30).Select(TrackOf).ToArray()) };
                     context = ContextUri(playing?["context"]?["uri"]);
                 }
@@ -277,6 +281,11 @@ public sealed class SpotifyControl : IDisposable
                     : new JsonObject { ["context_uri"] = configured.Target };
                 await Request(HttpMethod.Put, "me/player/play" + DeviceQuery(), body, ct);
             }
+            // the player's modes; Smart Shuffle has no Web API switch: shuffle "false" turns it off, only Spotify itself turns it on
+            else if (action == "shuffle" && id is "true" or "false")
+                await Request(HttpMethod.Put, "me/player/shuffle?state=" + id + DeviceQuery('&'), null, ct);
+            else if (action == "repeat" && id is "off" or "context" or "track")
+                await Request(HttpMethod.Put, "me/player/repeat?state=" + id + DeviceQuery('&'), null, ct);
             else return new(false, "Unknown Spotify control");
             _snapshot = null; return new(true);
         }
@@ -349,7 +358,7 @@ public sealed class SpotifyControl : IDisposable
             else
             {
                 // the Shuffle and Play buttons set the player's shuffle mode first; a player that refuses it still plays
-                try { await Request(HttpMethod.Put, $"me/player/shuffle?state={(shuffle ? "true" : "false")}" + DeviceQuery().Replace('?', '&'), null, ct); }
+                try { await Request(HttpMethod.Put, $"me/player/shuffle?state={(shuffle ? "true" : "false")}" + DeviceQuery('&'), null, ct); }
                 catch (IOException ex) when (ex.Message.StartsWith("Spotify returned HTTP", StringComparison.Ordinal)) { }
                 await Request(HttpMethod.Put, "me/player/play" + DeviceQuery(), new JsonObject { ["context_uri"] = list }, ct);
             }
@@ -376,6 +385,6 @@ public sealed class SpotifyControl : IDisposable
         }
         return false;
     }
-    private string DeviceQuery() => _config.Get().Controls.SpotifyDevice is { Length: > 0 } id ? "?device_id=" + Uri.EscapeDataString(id) : "";
+    private string DeviceQuery(char separator = '?') => _config.Get().Controls.SpotifyDevice is { Length: > 0 } id ? separator + "device_id=" + Uri.EscapeDataString(id) : "";
     public void Dispose() { _http.Dispose(); _tokenGate.Dispose(); _readGate.Dispose(); }
 }

@@ -594,6 +594,47 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 .am-song-text b, .am-song-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .am-song-text b { font-size: 16px; font-weight: 400; }
 .am-song-text span { font-size: 14px; color: #8e8e93; }
+/* shuffle and repeat (Spotify): grey when off, the accent when on, a spark for Smart Shuffle */
+.am-mode { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: #8e8e93; }
+.am-mode svg { width: 22px; height: 22px; }
+.am-mode.on { color: var(--am-red); }
+.am-mode.on::before { content: ''; position: absolute; bottom: 2px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.am-mode.smart::after { content: '✦'; position: absolute; top: 2px; right: 3px; font-size: 11px; line-height: 1; }
+/* Spotify: drawn like its own app (near-black, green, rounded search, cards, a big round Play) */
+.am-spotify { --am-red: #1ed760; background: #121212; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.am-spotify .am-back { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; background: #000; color: #fff; font-size: 0; }
+.am-spotify .am-back::before { content: '‹'; font-size: 26px; line-height: 1; margin-top: -3px; }
+.am-spotify .am-back[hidden] { display: none; }
+.am-spotify .am-search { border-radius: 500px; background: #242424; padding: 10px 18px; font-size: 16px; }
+.am-spotify .am-search::placeholder { color: #a7a7a7; }
+.am-spotify .am-close { background: #242424; color: #b3b3b3; }
+.am-spotify .am-title { font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+.am-spotify .am-empty { color: #a7a7a7; }
+.am-spotify .am-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.am-spotify .am-tile { gap: 10px; padding: 12px; border-radius: 8px; background: #181818; }
+.am-spotify .am-tile:active { background: #282828; }
+.am-spotify .am-tile:active .am-cover { transform: none; }
+.am-spotify .am-tile b { font-size: 15px; font-weight: 700; }
+.am-spotify .am-cover { border-radius: 6px; box-shadow: 0 8px 24px #00000080; background: #282828; color: #7a7a7a; }
+.am-spotify .am-head { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 6px 20px; margin: 0 -18px 12px; padding: 18px 18px 16px; text-align: start;
+  background: linear-gradient(#535353, #121212); }
+.am-spotify .am-hero { width: min(190px, 38vw); margin: 0; border-radius: 4px; box-shadow: 0 8px 40px #00000080; background: #282828; color: #7a7a7a; }
+.am-spotify .am-name { flex: 1 1 200px; font-size: clamp(26px, 6vw, 44px); font-weight: 900; letter-spacing: -.03em; line-height: 1.05; }
+.am-spotify .am-count { flex-basis: 100%; color: #b3b3b3; }
+.am-spotify .am-pills { flex-basis: 100%; align-items: center; gap: 18px; margin-top: 8px; width: auto; }
+.am-spotify .am-pill { flex: 0 0 auto; padding: 0; border-radius: 0; background: none; color: #b3b3b3; font-size: 15px; font-weight: 700; }
+.am-spotify .am-pill svg { width: 26px; height: 26px; }
+.am-spotify .am-pill:first-child { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #1ed760; color: #000; font-size: 0; }
+.am-spotify .am-pill:first-child svg { width: 24px; height: 24px; margin-left: 3px; }
+.am-spotify .am-pill:active { background: none; color: #fff; }
+.am-spotify .am-pill:first-child:active { background: #3be477; transform: scale(.96); }
+.am-spotify .am-songs { gap: 2px; }
+.am-spotify .am-song { padding: 6px 8px; margin: 0 -8px; border-radius: 6px; }
+.am-spotify .am-song:active { background: #2a2a2a; }
+.am-spotify .am-art { width: 44px; height: 44px; border-radius: 4px; background: #282828; color: #7a7a7a; }
+.am-spotify .am-song-text { border-bottom: 0; }
+.am-spotify .am-song-text b { font-size: 16px; }
+.am-spotify .am-song-text span { color: #b3b3b3; }
 /* the buttons' size, an option of the widget */
 .w-media.ctl-sized [data-media] { width: calc(44px * var(--ctl)); height: calc(44px * var(--ctl)); }
 .w-media.ctl-sized [data-media] svg { width: calc(24px * var(--ctl)); height: calc(24px * var(--ctl)); }

@@ -141,6 +141,37 @@ function webCover(cls, url) {
   }
   return box;
 }
+// Spotify's shuffle and repeat, as two buttons that show the player's state. Repeat goes off, playlist, song. Smart Shuffle has
+// no switch in Spotify's Web API: it shows as such, and a tap turns shuffle off; only Spotify itself turns it on.
+function spotifyModes() {
+  const shuffle = h('button', 'am-mode', icon('shuffle'));
+  const repeat = h('button', 'am-mode');
+  let mode = {};
+  const paint = () => {
+    shuffle.classList.toggle('on', !!mode.shuffle);
+    shuffle.classList.toggle('smart', !!mode.smartShuffle);
+    shuffle.setAttribute('aria-pressed', String(!!mode.shuffle));
+    shuffle.setAttribute('aria-label', tp(mode.smartShuffle ? 'Smart Shuffle' : 'Shuffle'));
+    repeat.replaceChildren(icon(mode.repeat === 'track' ? 'repeat-1' : 'repeat'));
+    repeat.classList.toggle('on', mode.repeat === 'context' || mode.repeat === 'track');
+    repeat.setAttribute('aria-label', tp(mode.repeat === 'track' ? 'Repeat song' : mode.repeat === 'context' ? 'Repeat playlist' : 'Repeat off'));
+  };
+  const set = async (action, id, change) => {
+    haptic();
+    const before = mode;
+    mode = { ...mode, ...change }; paint(); // optimistic; put back if Spotify refuses
+    try {
+      const r = await api('/controls/spotify/action/' + action + '?id=' + id, 'POST', 8000);
+      if (r?.ok === false) { mode = before; paint(); toast(tp(r.error || 'Spotify is unavailable'), 'err'); }
+    } catch (_) { mode = before; paint(); toast(t('panel.pcNoAnswer'), 'err'); }
+  };
+  shuffle.addEventListener('click', () => set('shuffle', mode.shuffle ? 'false' : 'true', { shuffle: !mode.shuffle, smartShuffle: false }));
+  const nextRepeat = { off: 'context', context: 'track', track: 'off' };
+  repeat.addEventListener('click', () => { const r = nextRepeat[mode.repeat] || 'context'; set('repeat', r, { repeat: r }); });
+  paint();
+  api('/controls/spotify/state', 'GET', 8000).then((d) => { if (d?.connected) { mode = d; paint(); } }).catch(() => {});
+  return [shuffle, repeat];
+}
 // spotify: the same sheet for the Spotify account (playlists, their tracks, search), read and played through the agent
 function openMusicLibrary(spotify = false) {
   haptic();
@@ -219,7 +250,8 @@ function openMusicLibrary(spotify = false) {
     }, 400);
   });
   back.addEventListener('click', () => { search.value = ''; playlists(); });
-  panel.append(h('div', 'am-bar', back, search, close), body);
+  panel.append(h('div', 'am-bar', back, search, ...(spotify ? spotifyModes() : []), close), body);
+  panel.classList.toggle('am-spotify', spotify); // drawn like Spotify's own app when the music comes from there
   backdrop.append(panel);
   document.body.append(backdrop);
   document.addEventListener('keydown', onKey);

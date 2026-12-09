@@ -146,7 +146,8 @@ public sealed class SpotifyControlTests
         using var fixture=new Fixture(manual:true);var paths=new List<string>();
         using var spotify=fixture.Create(r=>{
             paths.Add(r.Method+" "+r.RequestUri!.PathAndQuery);
-            return Task.FromResult(r.Method==HttpMethod.Put?new HttpResponseMessage(HttpStatusCode.NoContent):Json(
+            // shuffle and repeat answer 200 with a bare text id, not JSON
+            return Task.FromResult(r.Method==HttpMethod.Put?new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("VW8ICGe5sZ1MzQuYJnXrMAHC20")}:Json(
                 """{"items":[{"item":{"uri":"spotify:track:abcdefghijklmnopqrstuv","name":"Song","artists":[{"name":"A"}]}},{"item":{"uri":"spotify:local:x:y:z:1","name":"Local"}},{"item":null}]}"""));
         });
         var songs=(await spotify.Library("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",null,default))["songs"]!.AsArray();
@@ -160,6 +161,13 @@ public sealed class SpotifyControlTests
         Assert.Empty(paths);
         Assert.True((await spotify.PlayFromLibrary("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",null,true,default)).Ok);
         Assert.Equal(["PUT /v1/me/player/shuffle?state=true","PUT /v1/me/player/play"],paths);
+        paths.Clear();
+        Assert.False((await spotify.Act("repeat","all",default)).Ok);
+        Assert.False((await spotify.Act("shuffle","smart",default)).Ok);
+        Assert.Empty(paths);
+        Assert.True((await spotify.Act("repeat","track",default)).Ok);
+        Assert.True((await spotify.Act("shuffle","false",default)).Ok);
+        Assert.Equal(["PUT /v1/me/player/repeat?state=track","PUT /v1/me/player/shuffle?state=false"],paths);
     }
 
     [Theory]
