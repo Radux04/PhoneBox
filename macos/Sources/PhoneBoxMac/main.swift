@@ -1,3 +1,4 @@
+import AppKit
 import CryptoKit
 import Foundation
 
@@ -115,6 +116,48 @@ func selfTest() {
     precondition(Media.artHost(URL(string: "https://i.scdn.co/image/a")!) && !Media.artHost(URL(string: "https://i.scdn.co.evil.it/a")!) && !Media.artHost(URL(string: "http://i.scdn.co/a")!))
     precondition(UsbLink.due(since: 4, sinceChange: 9e9, settled: false, phones: false) && UsbLink.due(since: 4, sinceChange: 5, settled: true, phones: false))
     precondition(!UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: false) && UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: true))
+    // the deck's player commands: only the two players, known commands and values in range reach AppleScript
+    precondition(Deck.mediaScript("Music", "repeat", 1) == "set song repeat to one" && Deck.mediaScript("Spotify", "repeat", 2) == "set repeating to true"
+        && Deck.mediaScript("Spotify", "shuffle", 1) == "set shuffling to true" && Deck.mediaScript("Music", "seek", 1500) == "set player position to 1.5"
+        && Deck.mediaScript("Finder", "next", nil) == nil && Deck.mediaScript("Music", "repeat", 3) == nil && Deck.mediaScript("Music", "seek", -1) == nil
+        && Deck.mediaScript("Music", "quit", nil) == nil)
+    // docker ps lines: running first, the compose project from the labels, stats by short id; podman's array too
+    let docker = Docker.parse("""
+    {"ID":"bbbbbbbbbbbbffff","Names":"web","Image":"nginx","State":"exited","Status":"Exited (0)","Labels":"a=b,com.docker.compose.project=site"}
+    {"ID":"aaaaaaaaaaaa","Names":"db","Image":"pg","State":"running","Status":"Up 2 hours","Labels":""}
+    not json
+    """, Docker.parseStats(#"{"ID":"aaaaaaaaaaaa","CPUPerc":"1.50%","MemUsage":"20MiB / 1GiB"}"#))
+    precondition(docker.count == 2 && docker[0]["name"] as? String == "db" && docker[0]["cpu"] as? Double == 1.5 && docker[0]["mem"] as? String == "20MiB"
+        && docker[1]["id"] as? String == "bbbbbbbbbbbb" && docker[1]["project"] as? String == "site" && docker[1]["cpu"] == nil)
+    precondition(Docker.parse(#"[{"Id":"c1","Names":["/p"],"State":"Running","IsInfra":false},{"Id":"i","IsInfra":true}]"#).map { $0["name"] as? String } == ["p"])
+    let gh = GitHub.parse(["viewer": ["login": "me", "pullRequests": ["nodes": [["number": 7, "title": "t", "isDraft": true, "reviewDecision": "APPROVED",
+        "updatedAt": "2026-01-02T03:04:05Z", "repository": ["nameWithOwner": "o/r"], "commits": ["nodes": [["commit": ["statusCheckRollup": ["state": "SUCCESS"]]]]]]]]],
+        "search": ["nodes": [["number": 9, "title": "x", "author": ["login": "a"], "repository": ["nameWithOwner": "o/s"]], [String: Any]()]]])
+    let ghMine = (gh["myPrs"] as? [[String: Any]])?.first
+    precondition(gh["user"] as? String == "me" && ghMine?["ci"] as? String == "SUCCESS" && ghMine?["review"] as? String == "APPROVED" && ghMine?["draft"] as? Bool == true
+        && ghMine?["updated"] as? Int == 1767323045000 && (gh["reviewRequests"] as? [[String: Any]])?.map { $0["author"] as? String } == ["a"])
+    // a photo folder: pictures only, by an id that is no path, sent smaller
+    let photoDir = FileManager.default.temporaryDirectory.appendingPathComponent("pb-photos-\(getpid())")
+    try? FileManager.default.createDirectory(at: photoDir.appendingPathComponent("sub"), withIntermediateDirectories: true)
+    let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 2400, pixelsHigh: 1200, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                  colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    try? bitmap.representation(using: .png, properties: [:])?.write(to: photoDir.appendingPathComponent("sub/a.PNG"))
+    try? Data("x".utf8).write(to: photoDir.appendingPathComponent("notes.txt"))
+    let photos = Photos(), photoIds = photos.list(photoDir.path)["ids"] as? [String] ?? []
+    let photo = photoIds.first.flatMap { photos.jpeg($0) }.flatMap { NSBitmapImageRep(data: $0) }
+    precondition(photoIds.count == 1 && !photoIds[0].contains("a.PNG") && photo?.pixelsWide == 1600 && photo?.pixelsHigh == 800)
+    try? FileManager.default.removeItem(at: photoDir)
+    let rss = FeedParser.parse(Data("""
+    <rss version="2.0"><channel><title>News</title><item><title><![CDATA[A & B]]></title><link>https://e.com/a</link><pubDate>Tue, 08 Dec 2026 10:00:00 +0100</pubDate></item>
+    <item><title></title></item></channel></rss>
+    """.utf8))
+    let atom = FeedParser.parse(Data(#"<feed xmlns="http://www.w3.org/2005/Atom"><title>F</title><entry><title>T</title><link rel="self" href="x"/><link href="/b"/><updated>2026-12-08T09:00:00Z</updated></entry></feed>"#.utf8))
+    precondition(rss?.title == "News" && rss?.items.count == 1 && rss?.items[0].title == "A & B" && rss?.items[0].date == ISO8601DateFormatter().date(from: "2026-12-08T09:00:00Z")
+        && atom?.items.first?.link == "/b" && atom?.items.first?.date != nil && FeedParser.parse(Data("<html/>".utf8)) == nil)
+    precondition(Commands.truncate(String(repeating: "x", count: 4001)).count == 4001 && Commands.truncate("ok") == "ok")
+    let deckPlayer = Deck.player("Song\u{1f}playing\u{1f}1000\u{1f}200000\u{1f}true\u{1f}one", "Music")
+    precondition(deckPlayer["title"] as? String == "Song" && deckPlayer["playing"] as? Bool == true && deckPlayer["repeat"] as? String == "Track"
+        && deckPlayer["duration"] as? Int == 200000 && Deck.player("", "Spotify")["canSeek"] as? Bool == false)
     precondition(Media.isId("0123456789ABCDEF") && !Media.isId("0123456789ABCDEG") && !Media.isId("\" & x") && !Media.playFromLibrary(playlist: "x\"", song: nil))
     print("self-test ok")
 }
