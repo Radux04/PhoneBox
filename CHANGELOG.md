@@ -14,7 +14,9 @@
 - Spotify picker: a playlist's songs come in pages of 100 (`page` on `GET /api/controls/spotify/library`), and the
   search inside a playlist looks at all its songs (up to 5000, read once a minute), not only the page shown.
 - Now Playing, Spotify: a heart saves the song playing to Liked Songs and, when the playlist playing is the account's
-  own or collaborative, adds it there too (once). New `GET`/`POST /api/controls/spotify/like`, allowed over USB and
+  own or collaborative, adds it there too (once). The heart is full for a song in Liked Songs or already in the
+  playlist playing, so only new songs (a Smart Shuffle suggestion say) show it empty; off, it takes the song out of
+  Liked Songs and of that own playlist. New `GET`/`POST /api/controls/spotify/like`, allowed over USB and
   Wi-Fi; the sign-in asks also for `user-library-read`, `playlist-modify-public` and `playlist-modify-private`.
 - Spotify: a command no longer reports a failure when Spotify answers it with a text id instead of JSON (shuffle and
   repeat did), and shuffle is checked after it is set and asked once more when Spotify accepted it without applying it.

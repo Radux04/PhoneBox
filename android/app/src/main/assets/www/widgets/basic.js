@@ -346,7 +346,8 @@ W.media = {
       try {
         const r = await api('/controls/spotify/like?id=' + encodeURIComponent(likeId) + '&on=' + on, 'POST', 15000);
         if (r?.ok === false) { paintLike(!on); toast(tp(r.error || 'Spotify is unavailable'), 'err'); return; }
-        toast(!on ? tp('Removed from Liked Songs') : r?.playlist ? tpv('Added to Liked Songs and {p}', { p: r.playlist }) : tp('Added to Liked Songs'));
+        toast(r?.playlist ? tpv(on ? 'Added to Liked Songs and {p}' : 'Removed from Liked Songs and {p}', { p: r.playlist })
+          : tp(on ? 'Added to Liked Songs' : 'Removed from Liked Songs'));
       } catch (_) { paintLike(!on); toast(t('panel.pcNoAnswer'), 'err'); }
     });
     let artId = -1, volTimer = 0, volumeRelease = 0;

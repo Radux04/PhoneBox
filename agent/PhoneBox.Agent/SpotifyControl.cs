@@ -388,26 +388,46 @@ public sealed class SpotifyControl : IDisposable
         return rows;
     }
 
+    private async Task<bool> InPlaylist(string playlist, string id, CancellationToken ct) =>
+        (await AllItems(playlist, ct)).Any(r => r?["id"]?.GetValue<string>() == id);
+
     /// <summary>
-    /// The song playing (from the state the panel already reads) and whether it is in Liked Songs. Asked by the media
-    /// widget when the song changes, not with every state read. Liked is null when it can't be told: an account connected
-    /// before the heart came has no user-library-read.
+    /// The song playing (from the state the panel already reads) and whether the heart is full, as in Spotify: the song is
+    /// in Liked Songs or already in the playlist playing. A Smart Shuffle suggestion is in neither, so its heart is empty.
+    /// Asked by the media widget when the song changes, not with every state read. Liked is null when it can't be told.
     /// </summary>
     public async Task<JsonObject> LikedState(CancellationToken ct)
     {
         var state = await Snapshot(ct);
         if (state["current"]?["id"]?.GetValue<string>() is not { } id || !PlaybackUri(id))
             return new() { ["connected"] = state["connected"]?.DeepClone(), ["error"] = state["error"]?.DeepClone() };
-        JsonNode? liked = null;
-        try { liked = (await Request(HttpMethod.Get, "me/library/contains?uris=" + Uri.EscapeDataString(id), null, ct) as JsonArray)?.FirstOrDefault()?.DeepClone(); }
+        bool? liked = null;
+        try { liked = (await Request(HttpMethod.Get, "me/library/contains?uris=" + Uri.EscapeDataString(id), null, ct) as JsonArray)?.FirstOrDefault()?.GetValue<bool>(); }
         catch (IOException ex) when (ex.Message.StartsWith("Spotify returned HTTP", StringComparison.Ordinal)) { }
+        if (liked != true && _snapshot is { } entry && ReferenceEquals(entry.Value, state) && entry.Context is { } context && IsPlaylist(context))
+        {
+            try { if (await InPlaylist(context, id, ct)) liked = true; }
+            catch (Exception ex) when (ex is IOException or HttpRequestException or JsonException) { }
+        }
         return new() { ["connected"] = true, ["id"] = id, ["name"] = state["current"]?["name"]?.DeepClone(), ["liked"] = liked };
+    }
+
+    /// <summary>The playlist the song plays in, when it is the account's own or a collaborative one; null otherwise.</summary>
+    private async Task<(string Uri, JsonNode? Name)?> OwnPlaylistPlaying(string id, CancellationToken ct)
+    {
+        var player = await Request(HttpMethod.Get, "me/player?additional_types=track,episode", null, ct);
+        var context = player?["item"]?["uri"]?.GetValue<string>() == id ? player?["context"]?["uri"]?.GetValue<string>() : null;
+        if (context is null || !IsPlaylist(context)) return null;
+        var list = await Request(HttpMethod.Get, $"playlists/{PlaylistId(context)}?fields=name,collaborative,owner(id)", null, ct);
+        _userId ??= (await Request(HttpMethod.Get, "me", null, ct))?["id"]?.GetValue<string>();
+        var mine = list?["owner"]?["id"]?.GetValue<string>() is { } owner && owner == _userId || list?["collaborative"]?.GetValue<bool>() == true;
+        return mine ? (context, list?["name"]?.DeepClone()) : null;
     }
 
     /// <summary>
     /// The heart, as in Spotify: on, the song goes to Liked Songs and, when it plays inside a playlist of the account's own
     /// (or a collaborative one) that doesn't have it yet, a Smart Shuffle suggestion say, to that playlist too. Off, it
-    /// leaves Liked Songs only. The answer names the playlist it was added to.
+    /// leaves Liked Songs and that playlist. The answer names the playlist it was added to or removed from.
     /// </summary>
     public async Task<JsonObject> Like(string? id, bool on, CancellationToken ct)
     {
@@ -415,24 +435,16 @@ public sealed class SpotifyControl : IDisposable
             return new() { ["ok"] = false, ["error"] = "Unknown Spotify item" };
         try
         {
-            var uris = "?uris=" + Uri.EscapeDataString(id);
             _snapshot = null;
-            if (!on) { await Request(HttpMethod.Delete, "me/library" + uris, null, ct); return new() { ["ok"] = true, ["liked"] = false }; }
-            await Request(HttpMethod.Put, "me/library" + uris, null, ct);
-            var player = await Request(HttpMethod.Get, "me/player?additional_types=track,episode", null, ct);
-            var context = player?["item"]?["uri"]?.GetValue<string>() == id ? player?["context"]?["uri"]?.GetValue<string>() : null;
-            if (context is null || !IsPlaylist(context)) return new() { ["ok"] = true, ["liked"] = true };
-            var list = await Request(HttpMethod.Get, $"playlists/{PlaylistId(context)}?fields=name,collaborative,owner(id)", null, ct);
-            _userId ??= (await Request(HttpMethod.Get, "me", null, ct))?["id"]?.GetValue<string>();
-            var mine = list?["owner"]?["id"]?.GetValue<string>() is { } owner && owner == _userId || list?["collaborative"]?.GetValue<bool>() == true;
-            if (!mine) return new() { ["ok"] = true, ["liked"] = true };
-            var all = await AllItems(context, ct);
-            if (!all.Any(r => r?["id"]?.GetValue<string>() == id))
-            {
-                await Request(HttpMethod.Post, $"playlists/{PlaylistId(context)}/items", new JsonObject { ["uris"] = new JsonArray(id) }, ct);
-                _allItems = null; // the playlist changed: read it again next time
-            }
-            return new() { ["ok"] = true, ["liked"] = true, ["playlist"] = list?["name"]?.DeepClone() };
+            await Request(on ? HttpMethod.Put : HttpMethod.Delete, "me/library?uris=" + Uri.EscapeDataString(id), null, ct);
+            var result = new JsonObject { ["ok"] = true, ["liked"] = on };
+            if (await OwnPlaylistPlaying(id, ct) is not { } own || await InPlaylist(own.Uri, id, ct) == on) return result;
+            if (on) await Request(HttpMethod.Post, $"playlists/{PlaylistId(own.Uri)}/items", new JsonObject { ["uris"] = new JsonArray(id) }, ct);
+            else await Request(HttpMethod.Delete, $"playlists/{PlaylistId(own.Uri)}/items",
+                new JsonObject { ["items"] = new JsonArray(new JsonObject { ["uri"] = id }) }, ct);
+            _allItems = null; // the playlist changed: read it again next time
+            result["playlist"] = own.Name;
+            return result;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex) when (ex is IOException or HttpRequestException or JsonException or OperationCanceledException or InvalidOperationException)

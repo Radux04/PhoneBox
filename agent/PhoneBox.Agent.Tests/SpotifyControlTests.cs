@@ -201,13 +201,17 @@ public sealed class SpotifyControlTests
         var second=await spotify.Library(list,null,1,default);
         Assert.Equal(50,second["songs"]!.AsArray().Count);Assert.Equal(150,(int)second["total"]!);
         Assert.Equal("Song 142",(string?)Assert.Single((await spotify.Library(list,"song 142",0,default))["songs"]!.AsArray())!["name"]);
+        // the heart is full for a song already in the playlist playing, empty (unknown here) for a new one
+        Assert.Equal(alreadyThere?true:null,(bool?)(await spotify.LikedState(default))["liked"]);
         var res=await spotify.Like(song,true,default);
         Assert.True((bool)res["ok"]!);
         Assert.Contains(calls,c=>c.StartsWith("PUT /v1/me/library?uris=spotify%3Atrack%3A"));
         Assert.Equal(added,calls.Contains($"POST /v1/playlists/{list[17..]}/items"));
-        Assert.Equal(owner=="me"?"Spaka":null,(string?)res["playlist"]);
+        Assert.Equal(added?"Spaka":null,(string?)res["playlist"]); // named only when the playlist changed
         Assert.True((bool)(await spotify.Like(song,false,default))["ok"]!);
         Assert.Contains(calls,c=>c.StartsWith("DELETE /v1/me/library?uris="));
+        // off leaves the own playlist too, when the song is in it
+        Assert.Equal(owner=="me"&&alreadyThere,calls.Contains($"DELETE /v1/playlists/{list[17..]}/items"));
         Assert.False((bool)(await spotify.Like("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",true,default))["ok"]!);
     }
 

@@ -6649,6 +6649,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Added to Liked Songs": "Aggiunto a Brani che ti piacciono",
       "Added to Liked Songs and {p}": "Aggiunto a Brani che ti piacciono e a {p}",
       "Removed from Liked Songs": "Rimosso da Brani che ti piacciono",
+      "Removed from Liked Songs and {p}": "Rimosso da Brani che ti piacciono e da {p}",
       "Spotify is unavailable": "Spotify non è disponibile",
       "Connect Spotify in desktop settings": "Collega Spotify nelle impostazioni del computer",
       "No Spotify player is active": "Nessun player Spotify è attivo",
