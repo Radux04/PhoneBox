@@ -243,7 +243,17 @@ app.MapPost("/api/controls/spotify/action/{action}", async (string action, strin
         : await spotify.Act(action, id, ct);
     return Results.Json(res);
 });
-app.MapGet("/api/controls/plex/state", async (PlexControl plex, CancellationToken ct) => Results.Json(await plex.Snapshot(ct)));
+// the media widget's Spotify picker: playlists, a playlist's tracks, a search (GET) and playing what was chosen (POST)
+app.MapGet("/api/controls/spotify/library", async (string? playlist, string? q, SpotifyControl spotify, CancellationToken ct) =>
+    Results.Json(await spotify.Library(playlist, q, ct)));
+app.MapPost("/api/controls/spotify/library", async (string? playlist, string? song, bool? shuffle, SpotifyControl spotify, ControlDeck deck, CancellationToken ct) =>
+    Results.Json(await deck.RunWithMediaFocusAsync(async token =>
+    {
+        var result = await spotify.PlayFromLibrary(playlist, song, shuffle == true, token);
+        if (result.Ok) deck.StopAllRadios();
+        return result;
+    }, ct)));
+app.MapGet("/api/controls/plex/state",async (PlexControl plex, CancellationToken ct) => Results.Json(await plex.Snapshot(ct)));
 app.MapPost("/api/controls/plex/action/{action}", async (string action, string? id, PlexControl plex, ControlDeck deck, CancellationToken ct) =>
 {
     var res = action is "play-queued" or "playlist"

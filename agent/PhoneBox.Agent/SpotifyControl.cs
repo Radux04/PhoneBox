@@ -48,7 +48,7 @@ public sealed class SpotifyControl : IDisposable
         {
             ["client_id"] = client, ["response_type"] = "code", ["redirect_uri"] = RedirectUri, ["state"] = pending.State,
             ["code_challenge_method"] = "S256", ["code_challenge"] = Base64(SHA256.HashData(Encoding.ASCII.GetBytes(pending.Verifier))),
-            ["scope"] = "user-read-playback-state user-read-currently-playing user-modify-playback-state user-library-modify",
+            ["scope"] = "user-read-playback-state user-read-currently-playing user-modify-playback-state user-library-modify playlist-read-private playlist-read-collaborative",
         };
         return "https://accounts.spotify.com/authorize?" + string.Join('&', query.Select(p => Uri.EscapeDataString(p.Key) + "=" + Uri.EscapeDataString(p.Value)));
     }
@@ -236,9 +236,11 @@ public sealed class SpotifyControl : IDisposable
         return new JsonObject { ["id"] = item["uri"]?.DeepClone(), ["name"] = item["name"]?.DeepClone(), ["artist"] = artist, ["image"] = cover };
     }
 
-    /// <summary>Only covers on Spotify's image server reach the phone, which loads them itself.</summary>
+    /// <summary>Only covers on Spotify's image servers reach the phone, which loads them itself: albums on i.scdn.co,
+    /// playlists as a four-cover mosaic or an uploaded picture on Spotify's image CDN.</summary>
     internal static bool CoverUrl(string? url) => url is not null && url.Length <= 200
-        && System.Text.RegularExpressions.Regex.IsMatch(url, @"\Ahttps://i\.scdn\.co/image/[A-Za-z0-9]+\z");
+        && System.Text.RegularExpressions.Regex.IsMatch(url,
+            @"\Ahttps://(?:i\.scdn\.co/image/|mosaic\.scdn\.co/[0-9]{2,4}/|image-cdn-[a-z]{2}\.spotifycdn\.com/image/)[A-Za-z0-9]+\z");
 
     /// <summary>The playing context when a track can be started inside it: Spotify takes an offset only in a playlist or an album.</summary>
     internal static string? ContextUri(JsonNode? uri) =>
@@ -260,23 +262,9 @@ public sealed class SpotifyControl : IDisposable
             {
                 var state = await Snapshot(ct);
                 if (id is null || !PlaybackUri(id) || (state["queue"] as JsonArray)?.Any(t => t?["id"]?.GetValue<string>() == id) != true) return new(false, "That queue item is no longer available");
-                // Inside the playlist or album playing, so the tracks after it keep coming from there (#441). A track that
-                // isn't part of it (queued by hand, or one Spotify suggests after the playlist) may be refused, or accepted
-                // without anything playing: either way it then plays on its own as before.
-                var played = false;
                 // the context of the same snapshot the queue was checked against, not of one a refresh put in its place
                 var entry = _snapshot;
-                if (ReferenceEquals(entry?.Value, state) && entry.Context is { } context && id.StartsWith("spotify:track:"))
-                {
-                    try
-                    {
-                        await Request(HttpMethod.Put, "me/player/play" + DeviceQuery(),
-                            new JsonObject { ["context_uri"] = context, ["offset"] = new JsonObject { ["uri"] = id } }, ct);
-                        played = await Playing(id, ct);
-                    }
-                    catch (IOException ex) when (ex.Message.StartsWith("Spotify returned HTTP", StringComparison.Ordinal)) { }
-                }
-                if (!played) await Request(HttpMethod.Put, "me/player/play" + DeviceQuery(), new JsonObject { ["uris"] = new JsonArray(id) }, ct);
+                await PlayIn(ReferenceEquals(entry?.Value, state) ? entry.Context : null, id, ct);
             }
             else if (action == "playlist")
             {
@@ -296,6 +284,82 @@ public sealed class SpotifyControl : IDisposable
         catch (Exception ex) when (ex is IOException or HttpRequestException or JsonException or OperationCanceledException)
         { return new(false, ex is IOException ? ex.Message : "Spotify is unavailable"); }
     }
+    /// <summary>
+    /// Plays a track or an episode, inside a playlist or album when one is given, so the tracks after it keep coming from there (#441).
+    /// A track that isn't part of it may be refused, or accepted without anything playing: either way it then plays on its own.
+    /// </summary>
+    private async Task PlayIn(string? context, string id, CancellationToken ct)
+    {
+        if (context is not null && id.StartsWith("spotify:track:", StringComparison.Ordinal))
+        {
+            try
+            {
+                await Request(HttpMethod.Put, "me/player/play" + DeviceQuery(),
+                    new JsonObject { ["context_uri"] = context, ["offset"] = new JsonObject { ["uri"] = id } }, ct);
+                if (await Playing(id, ct)) return;
+            }
+            catch (IOException ex) when (ex.Message.StartsWith("Spotify returned HTTP", StringComparison.Ordinal)) { }
+        }
+        await Request(HttpMethod.Put, "me/player/play" + DeviceQuery(), new JsonObject { ["uris"] = new JsonArray(id) }, ct);
+    }
+
+    /// <summary>
+    /// The phone's picker: the account's playlists, one playlist's tracks, or a track search. Rows have the shape of
+    /// <see cref="TrackOf"/>; only items that can be played by URI are kept (local files and removed tracks are not).
+    /// </summary>
+    // shortcut: first 50 playlists and first 100 tracks of a playlist, no paging; add offset paging if a library outgrows it
+    public async Task<JsonObject> Library(string? playlist, string? q, CancellationToken ct)
+    {
+        static JsonArray Rows(IEnumerable<JsonNode?> items) => new(items.Select(TrackOf)
+            .Where(r => r?["id"] is JsonValue v && v.TryGetValue<string>(out var s) && PlaybackUri(s)).ToArray<JsonNode?>());
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                var text = q.Trim();
+                // Spotify caps a search at 10 results since February 2026
+                var found = await Request(HttpMethod.Get, "search?type=track&limit=10&q=" + Uri.EscapeDataString(text[..Math.Min(text.Length, 100)]), null, ct);
+                return new() { ["songs"] = Rows(found?["tracks"]?["items"] as JsonArray ?? []) };
+            }
+            if (!string.IsNullOrEmpty(playlist))
+            {
+                if (!PlaybackUri(playlist) || !playlist.StartsWith("spotify:playlist:", StringComparison.Ordinal)) return new() { ["error"] = "Unknown Spotify playlist" };
+                var items = await Request(HttpMethod.Get, $"playlists/{playlist["spotify:playlist:".Length..]}/items?limit=100&additional_types=track,episode", null, ct);
+                return new() { ["songs"] = Rows((items?["items"] as JsonArray ?? []).Select(i => i?["item"] ?? i?["track"])) };
+            }
+            var lists = await Request(HttpMethod.Get, "me/playlists?limit=50", null, ct);
+            return new() { ["playlists"] = Rows(lists?["items"] as JsonArray ?? []) };
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or JsonException or OperationCanceledException or InvalidOperationException)
+        { return new() { ["error"] = ex is IOException ? ex.Message : "Spotify is unavailable" }; }
+    }
+
+    /// <summary>Plays what the picker chose: a song (inside its playlist when one is given), or a whole playlist, shuffled or in order.</summary>
+    public async Task<DeckResult> PlayFromLibrary(string? playlist, string? song, bool shuffle, CancellationToken ct)
+    {
+        var list = string.IsNullOrEmpty(playlist) ? null : playlist;
+        var track = string.IsNullOrEmpty(song) ? null : song;
+        var listOk = list is null || (PlaybackUri(list) && list.StartsWith("spotify:playlist:", StringComparison.Ordinal));
+        var trackOk = track is null || (PlaybackUri(track) && (track.StartsWith("spotify:track:", StringComparison.Ordinal) || track.StartsWith("spotify:episode:", StringComparison.Ordinal)));
+        if ((list is null && track is null) || !listOk || !trackOk) return new(false, "Unknown Spotify item");
+        try
+        {
+            if (track is not null) await PlayIn(list, track, ct);
+            else
+            {
+                // the Shuffle and Play buttons set the player's shuffle mode first; a player that refuses it still plays
+                try { await Request(HttpMethod.Put, $"me/player/shuffle?state={(shuffle ? "true" : "false")}" + DeviceQuery().Replace('?', '&'), null, ct); }
+                catch (IOException ex) when (ex.Message.StartsWith("Spotify returned HTTP", StringComparison.Ordinal)) { }
+                await Request(HttpMethod.Put, "me/player/play" + DeviceQuery(), new JsonObject { ["context_uri"] = list }, ct);
+            }
+            _snapshot = null; return new(true);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or JsonException or OperationCanceledException)
+        { return new(false, ex is IOException ? ex.Message : "Spotify is unavailable"); }
+    }
+
     /// <summary>How long to wait between looks at what plays after a play request.</summary>
     internal TimeSpan PlayCheckDelay { get; init; } = TimeSpan.FromMilliseconds(300);
 

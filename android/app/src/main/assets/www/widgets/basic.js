@@ -1,7 +1,7 @@
 import { $, API, D, LEVEL_COLOR, alarmWake, phoneMediaArt, phoneMediaControl, phoneAudio, phoneMute, phoneVolume, setMediaChoice, swapOn, swapPhone, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, media, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, registerProcessesSorter, renderStatus, ringSvg, setArtColor, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, gotoPageRef } from '../main.js';
 import { W } from '../registry.js';
 import { weekStartDay } from './time.js';
-import { invalidateDeckState } from './controls.js';
+import { invalidateDeckState, SPOTIFY_COVER } from './controls.js';
 import { parseWidgets } from './stack.js';
 import { every } from './helpers.js';
 
@@ -131,8 +131,21 @@ function libCover(cls, query) {
   requestAnimationFrame(() => seen.observe(box));
   return box;
 }
-function openMusicLibrary() {
+// Spotify's covers come from its image server, which the phone loads itself (as the Spotify queue does)
+function webCover(cls, url) {
+  const box = h('div', cls, icon('music'));
+  if (SPOTIFY_COVER.test(url || '')) {
+    const img = h('img'); img.alt = ''; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+    img.onload = () => { box.replaceChildren(img); box.classList.add('on'); };
+    img.src = url;
+  }
+  return box;
+}
+// spotify: the same sheet for the Spotify account (playlists, their tracks, search), read and played through the agent
+function openMusicLibrary(spotify = false) {
   haptic();
+  const base = spotify ? '/controls/spotify/library' : '/media/library';
+  const cover = (cls, query, url) => (spotify ? webCover(cls, url) : libCover(cls, query));
   const backdrop = h('div', 'session-backdrop am-backdrop');
   const panel = h('div', 'am');
   panel.setAttribute('role', 'dialog');
@@ -153,37 +166,46 @@ function openMusicLibrary() {
     const mine = ++shown;
     body.replaceChildren(h('div', 'am-empty', t('w.loading')));
     try {
-      const d = await api('/media/library' + query, 'GET', 15000);
+      const d = await api(base + query, 'GET', 15000);
       if (mine !== shown) return;
       if (d.error) throw new Error(d.error);
       body.replaceChildren(...draw(d));
       body.scrollTop = 0;
-    } catch (_) { if (mine === shown) body.replaceChildren(h('div', 'am-empty', tp('Open Music on the Mac and try again'))); }
+    } catch (e) {
+      // Spotify says why (not connected, rate limited…); the Mac's Music only fails when it is closed
+      if (mine === shown) body.replaceChildren(h('div', 'am-empty', spotify ? tp(e.message || 'Spotify is unavailable') : tp('Open Music on the Mac and try again')));
+    }
   };
   const play = async (q) => {
     haptic();
-    try { await api('/media/library?' + q, 'POST', 8000); dismiss(); emit('tick'); } catch (_) { toast(t('panel.pcNoAnswer'), 'err'); }
+    try {
+      const r = await api(base + '?' + q, 'POST', 8000);
+      // Spotify refuses with a reason: no Premium, no active player
+      if (r && r.ok === false) { toast(tp(r.error || 'Spotify is unavailable'), 'err'); return; }
+      dismiss(); emit('tick');
+    } catch (_) { toast(t('panel.pcNoAnswer'), 'err'); }
   };
   const songRows = (songs, playlist) => (songs.length ? [h('div', 'am-songs', ...songs.map((s) => {
-    const row = h('button', 'am-song', libCover('am-art', 'song=' + s.id), h('div', 'am-song-text', h('b', null, s.name), h('span', null, s.artist)));
-    row.addEventListener('click', () => play((playlist ? 'playlist=' + playlist + '&' : '') + 'song=' + s.id));
+    const row = h('button', 'am-song', cover('am-art', 'song=' + s.id, s.image), h('div', 'am-song-text', h('b', null, s.name), h('span', null, s.artist)));
+    row.addEventListener('click', () => play((playlist ? 'playlist=' + encodeURIComponent(playlist) + '&' : '') + 'song=' + encodeURIComponent(s.id)));
     return row;
   }))] : [h('div', 'am-empty', tp('No songs'))]);
   const playlists = () => {
     back.hidden = true;
     load('', (d) => [h('h1', 'am-title', tp('Playlists')), h('div', 'am-grid', ...d.playlists.map((p) => {
-      const tile = h('button', 'am-tile', libCover('am-cover', 'playlist=' + p.id), h('b', null, p.name));
+      const tile = h('button', 'am-tile', cover('am-cover', 'playlist=' + p.id, p.image), h('b', null, p.name));
       tile.addEventListener('click', () => open(p));
       return tile;
     }))]);
   };
   const open = (p) => {
     back.hidden = false;
+    const id = encodeURIComponent(p.id);
     const playAll = h('button', 'am-pill', icon('play'), tp('Play'));
     const shuffle = h('button', 'am-pill', icon('shuffle'), tp('Shuffle'));
-    playAll.addEventListener('click', () => play('playlist=' + p.id));
-    shuffle.addEventListener('click', () => play('playlist=' + p.id + '&shuffle=true'));
-    load('?playlist=' + p.id, (d) => [h('div', 'am-head', libCover('am-hero', 'playlist=' + p.id), h('h1', 'am-name', p.name),
+    playAll.addEventListener('click', () => play('playlist=' + id));
+    shuffle.addEventListener('click', () => play('playlist=' + id + '&shuffle=true'));
+    load('?playlist=' + id, (d) => [h('div', 'am-head', cover('am-hero', 'playlist=' + p.id, p.image), h('h1', 'am-name', p.name),
       h('div', 'am-count', tpv('{n} songs', { n: d.songs.length })), h('div', 'am-pills', playAll, shuffle)), ...songRows(d.songs, p.id)]);
   };
   let typing = 0;
@@ -245,8 +267,11 @@ W.media = {
         emit('tick');
       } catch (_) {}
     }));
-    // the cover picks what plays next: Music's library here (also when nothing plays); Spotify, which offers no list to other apps, comes forward on the Mac
+    // the cover picks what plays next: Music's library here (also when nothing plays); Spotify's playlists and search (through
+    // its Web API, connected in desktop settings) on any computer, and when Spotify plays on the phone itself (the account's
+    // active device is the phone then, so what is picked plays there)
     q('.art-wrap').addEventListener('click', () => {
+      if (media?.app === 'Spotify') { openMusicLibrary(true); return; }
       if (media?.phone) return;
       // Windows: the player (Spotify, Music, a browser…) comes forward on the PC
       if (D.state?.os === 'windows') {

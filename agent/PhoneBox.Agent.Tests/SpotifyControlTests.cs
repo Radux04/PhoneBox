@@ -134,6 +134,35 @@ public sealed class SpotifyControlTests
     }
 
     [Theory]
+    [InlineData("https://mosaic.scdn.co/300/ab67616d00001e02047b0f218d8143ec85f56c52", true)]
+    [InlineData("https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da84d7489340c96cfa9b56259481", true)]
+    [InlineData("https://mosaic.scdn.co/300/../x", false)]
+    [InlineData("https://image-cdn-fa.spotifycdn.com.evil.example/image/abc", false)]
+    public void PlaylistCoversComeFromSpotifyImageServersOnly(string url, bool ok) => Assert.Equal(ok, SpotifyControl.CoverUrl(url));
+
+    [Fact]
+    public async Task ThePickerListsPlayableTracksAndPlaysOnlyValidItems()
+    {
+        using var fixture=new Fixture(manual:true);var paths=new List<string>();
+        using var spotify=fixture.Create(r=>{
+            paths.Add(r.Method+" "+r.RequestUri!.PathAndQuery);
+            return Task.FromResult(r.Method==HttpMethod.Put?new HttpResponseMessage(HttpStatusCode.NoContent):Json(
+                """{"items":[{"item":{"uri":"spotify:track:abcdefghijklmnopqrstuv","name":"Song","artists":[{"name":"A"}]}},{"item":{"uri":"spotify:local:x:y:z:1","name":"Local"}},{"item":null}]}"""));
+        });
+        var songs=(await spotify.Library("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",null,default))["songs"]!.AsArray();
+        Assert.Equal("spotify:track:abcdefghijklmnopqrstuv",(string?)Assert.Single(songs)!["id"]);
+        Assert.Contains(paths,p=>p.StartsWith("GET /v1/playlists/37i9dQZF1DXcBWIGoYBM5M/items"));
+        Assert.NotNull((await spotify.Library("../me",null,default))["error"]);
+        paths.Clear();
+        Assert.False((await spotify.PlayFromLibrary(null,null,false,default)).Ok);
+        Assert.False((await spotify.PlayFromLibrary("spotify:album:4aawyAB9vmqN3uQ7FjRGTy",null,false,default)).Ok);
+        Assert.False((await spotify.PlayFromLibrary(null,"spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",false,default)).Ok);
+        Assert.Empty(paths);
+        Assert.True((await spotify.PlayFromLibrary("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",null,true,default)).Ok);
+        Assert.Equal(["PUT /v1/me/player/shuffle?state=true","PUT /v1/me/player/play"],paths);
+    }
+
+    [Theory]
     [InlineData("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M", 204, true, true)]   // inside the playlist: the rest of it follows
     [InlineData("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M", 204, false, false)] // accepted, but nothing plays (a suggested or
                                                                                // hand-queued track, #441): on its own
