@@ -571,7 +571,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Bilgisayarda açık uygulamalar, Mac'teki Dock gibi bir sırada, simgeleriyle (Windows): nokta öndekini gösterir, dokunmak birini öne getirir.",
       "Page wallpaper": "Sayfa duvar kağıdı",
-      "A picture of your own behind this page only, over the general wallpaper. Darken and Blur come from Display › Wallpaper.": "Yalnızca bu sayfanın arkasında, genel duvar kağıdının üstünde kendi resminiz. Karartma ve Bulanıklık Ekran › Duvar kağıdı ayarından gelir.",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Yalnızca bu sayfanın arkasında, genel duvar kağıdının üstünde kendi resminiz, kendi Karartma ayarıyla. Bulanıklık Ekran › Duvar kağıdı ayarından gelir.",
       "Choose picture…": "Resim seç…",
       "Page wallpaper saved": "Sayfa duvar kağıdı kaydedildi",
       "Page wallpaper removed": "Sayfa duvar kağıdı kaldırıldı",
