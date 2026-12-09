@@ -115,3 +115,32 @@ enum Devices {
         }
     }
 }
+
+/// The displays and the brightness of those macOS sets itself (the built-in one, Apple displays), through the private
+/// DisplayServices, looked up at run time; others (DDC/CI) show no level.
+enum Displays {
+    private typealias Get = @convention(c) (CGDirectDisplayID, UnsafeMutablePointer<Float>) -> Int32
+    private typealias Set = @convention(c) (CGDirectDisplayID, Float) -> Int32
+    private static let lib = dlopen("/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices", RTLD_NOW)
+    private static let getter = lib.flatMap { dlsym($0, "DisplayServicesGetBrightness") }.map { unsafeBitCast($0, to: Get.self) }
+    private static let setter = lib.flatMap { dlsym($0, "DisplayServicesSetBrightness") }.map { unsafeBitCast($0, to: Set.self) }
+
+    /// Main thread (NSScreen names).
+    static func list() -> [[String: Any]] {
+        var ids = [CGDirectDisplayID](repeating: 0, count: 16), count = UInt32(0)
+        guard CGGetOnlineDisplayList(16, &ids, &count) == .success else { return [] }
+        return ids.prefix(Int(count)).filter { CGDisplayMirrorsDisplay($0) == kCGNullDirectDisplay }.map { id in
+            let mode = CGDisplayCopyDisplayMode(id)
+            var d: [String: Any] = ["id": String(id), "width": mode?.width ?? 0, "height": mode?.height ?? 0, "hz": Int(mode?.refreshRate ?? 0),
+                                    "name": NSScreen.screens.first { ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == id }?.localizedName
+                                        ?? (CGDisplayIsBuiltin(id) != 0 ? "Built-in display" : "Display")]
+            var level = Float(0)
+            if let getter, getter(id, &level) == 0 { d["brightness"] = Int((level * 100).rounded()) }
+            return d
+        }
+    }
+    static func set(_ id: String, _ value: Int) -> Bool {
+        guard let display = CGDirectDisplayID(id), (0...100).contains(value), let setter else { return false }
+        return setter(display, Float(value) / 100) == 0
+    }
+}

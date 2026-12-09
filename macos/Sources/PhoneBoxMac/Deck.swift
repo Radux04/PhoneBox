@@ -23,7 +23,7 @@ final class Deck {
             if let app = ShortcutIcons.app(s), running.contains(app) { item["state"] = "Running" }
             return item
         }
-        return ["platform": "macos", "audio": ["available": true, "devices": Devices.list(), "sessions": [Any]()], "media": players(), "monitors": [Any](), "powerPlans": [Any](), "midi": [Any](), "actions": [Any](),
+        return ["platform": "macos", "audio": ["available": true, "devices": Devices.list(), "sessions": [Any]()], "media": players(), "monitors": Displays.list(), "powerPlans": [Any](), "midi": [Any](), "actions": [Any](),
                 "shortcuts": shortcuts, "profiles": [Any](), "allowListening": false, "allowPower": Self.allowPower, "ducking": false,
                 "micsToUnmute": panicMics.count, "sleep": sleep.map { ["id": $0.key, "at": $0.value] }]
     }
@@ -57,6 +57,7 @@ final class Deck {
             guard q["op"] == nil || q["op"] == "", let value else { return answer(false) } // no left and right channels here
             answer(Devices.setVolume(id, value))
         case "default": answer(Devices.makeDefault(id))
+        case "brightness": answer(value.map { Displays.set(id, $0) } ?? false)
         case "panic":
             // every output and microphone that can be muted; the microphones are remembered for "Unmute microphones"
             var ok = true
