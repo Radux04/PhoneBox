@@ -237,35 +237,67 @@ function openMusicLibrary(spotify = false) {
     row.addEventListener('click', () => play((playlist ? 'playlist=' + encodeURIComponent(playlist) + '&' : '') + 'song=' + encodeURIComponent(s.id)));
     return row;
   }))] : [h('div', 'am-empty', tp('No songs'))]);
+  let current = null; // the playlist open: Spotify's search then looks inside it, and Back from a search goes to it
   const playlists = () => {
+    current = null;
     back.hidden = true;
+    search.placeholder = tp('Search songs');
     load('', (d) => [h('h1', 'am-title', tp('Playlists')), h('div', 'am-grid', ...d.playlists.map((p) => {
       const tile = h('button', 'am-tile', cover('am-cover', 'playlist=' + p.id, p.image), h('b', null, p.name));
       tile.addEventListener('click', () => open(p));
       return tile;
     }))]);
   };
-  const open = (p) => {
+  // a playlist, one page of songs at a time when Spotify has more than a page (Music on the Mac sends them all at once)
+  const open = (p, page = 0) => {
+    current = p;
     back.hidden = false;
+    if (spotify) search.placeholder = tp('Search in playlist');
     const id = encodeURIComponent(p.id);
     const playAll = h('button', 'am-pill', icon('play'), tp('Play'));
     const shuffle = h('button', 'am-pill', icon('shuffle'), tp('Shuffle'));
     playAll.addEventListener('click', () => play('playlist=' + id));
     shuffle.addEventListener('click', () => play('playlist=' + id + '&shuffle=true'));
-    load('?playlist=' + id, (d) => [h('div', 'am-head', cover('am-hero', 'playlist=' + p.id, p.image), h('h1', 'am-name', p.name),
-      h('div', 'am-count', tpv('{n} songs', { n: d.songs.length })), h('div', 'am-pills', playAll, shuffle)), ...songRows(d.songs, p.id)]);
+    load('?playlist=' + id + (page ? '&page=' + page : ''), (d) => {
+      const total = d.total ?? d.songs.length;
+      const pages = d.pageSize ? Math.max(1, Math.ceil(total / d.pageSize)) : 1;
+      const pager = () => {
+        if (pages < 2) return null;
+        const prev = h('button', 'am-page', '‹'), next = h('button', 'am-page', '›');
+        prev.setAttribute('aria-label', tp('Previous page'));
+        next.setAttribute('aria-label', tp('Next page'));
+        prev.disabled = page <= 0;
+        next.disabled = page >= pages - 1;
+        prev.addEventListener('click', () => { haptic(); open(p, page - 1); });
+        next.addEventListener('click', () => { haptic(); open(p, page + 1); });
+        return h('div', 'am-pager', prev, h('span', null, tpv('Page {n} of {m}', { n: page + 1, m: pages })), next);
+      };
+      return [h('div', 'am-head', cover('am-hero', 'playlist=' + p.id, p.image), h('h1', 'am-name', p.name),
+        h('div', 'am-count', tpv('{n} songs', { n: total })), h('div', 'am-pills', playAll, shuffle)),
+        pager(), ...songRows(d.songs, p.id), pager()].filter(Boolean);
+    });
   };
   let typing = 0;
   search.addEventListener('input', () => {
     clearTimeout(typing);
     typing = setTimeout(() => {
       const text = search.value.trim();
-      if (!text) { playlists(); return; }
+      if (!text) { if (current) open(current); else playlists(); return; }
       back.hidden = false;
+      // inside a Spotify playlist: all of its songs, not only the page on screen; elsewhere Spotify's (or Music's) whole catalog
+      if (spotify && current) {
+        const p = current;
+        load('?playlist=' + encodeURIComponent(p.id) + '&q=' + encodeURIComponent(text), (d) => [h('h1', 'am-title', tpv('In {p}', { p: p.name })), ...songRows(d.songs, p.id)]);
+        return;
+      }
       load('?q=' + encodeURIComponent(text), (d) => [h('h1', 'am-title', tp('Songs')), ...songRows(d.songs, null)]);
     }, 400);
   });
-  back.addEventListener('click', () => { search.value = ''; playlists(); });
+  back.addEventListener('click', () => {
+    const searching = search.value.trim() !== '';
+    search.value = '';
+    if (searching && current) open(current); else playlists();
+  });
   panel.append(h('div', 'am-bar', back, search, ...(spotify ? spotifyModes() : []), close), body);
   panel.classList.toggle('am-spotify', spotify); // drawn like Spotify's own app when the music comes from there
   backdrop.append(panel);
@@ -289,6 +321,34 @@ W.media = {
       'YouTube Music': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ff0033"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" stroke-width="1.4"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="#fff"/></svg>',
       'Internet Radio': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 6.8 18.5 2a1 1 0 0 1 .7 1.9L10.8 7H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2.2zm1.8 5.2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm6 1.5v1.8h4v-1.8h-4zm0 3.2v1.8h4v-1.8h-4z" fill="#38bdf8"/></svg>',
     };
+    // Spotify's heart, as in its own app: Liked Songs, and the playlist playing when it is the account's own (a Smart
+    // Shuffle suggestion, say). Shown only while Spotify plays; whether the song is liked is asked when the song changes.
+    const like = h('button', 'm-like', icon('heart'));
+    like.hidden = true;
+    like.setAttribute('aria-label', tp('Like'));
+    q('.m-top').append(like);
+    let likeKey = '', likeId = null;
+    const paintLike = (on) => { like.classList.toggle('on', !!on); like.setAttribute('aria-pressed', String(!!on)); };
+    const readLike = (key, retry = 0) => api('/controls/spotify/like', 'GET', 8000).then((d) => {
+      if (key !== likeKey) return;
+      // the player on screen can name the new song before Spotify's servers do: look again a little later
+      const later = () => { if (retry < 2) setTimeout(() => readLike(key, retry + 1), 2500); };
+      if (!d?.id) { later(); return; }
+      if (media?.title && d.name !== media.title && retry < 2) { later(); return; }
+      likeId = d.id;
+      paintLike(d.liked === true);
+    }).catch(() => {});
+    like.addEventListener('click', async () => {
+      if (!likeId) return;
+      haptic();
+      const on = !like.classList.contains('on');
+      paintLike(on); // optimistic; put back if Spotify refuses
+      try {
+        const r = await api('/controls/spotify/like?id=' + encodeURIComponent(likeId) + '&on=' + on, 'POST', 15000);
+        if (r?.ok === false) { paintLike(!on); toast(tp(r.error || 'Spotify is unavailable'), 'err'); return; }
+        toast(!on ? tp('Removed from Liked Songs') : r?.playlist ? tpv('Added to Liked Songs and {p}', { p: r.playlist }) : tp('Added to Liked Songs'));
+      } catch (_) { paintLike(!on); toast(t('panel.pcNoAnswer'), 'err'); }
+    });
     let artId = -1, volTimer = 0, volumeRelease = 0;
     img.addEventListener('load', () => { img.classList.add('on'); setArtColor(averageColor(img)); });
     img.addEventListener('error', () => {
@@ -484,6 +544,7 @@ W.media = {
         q('.m-swap').classList.toggle('phone', swapPhone);
         if (!m) {
           endScrub(false);
+          like.hidden = true; likeKey = '';
           box.classList.remove('playing');
           q('.m-app-name').textContent = tp('Media');
           sourceIcon.replaceChildren();
@@ -498,6 +559,10 @@ W.media = {
         box.classList.toggle('playing', m.playing);
         q('.m-app-name').textContent = m.app || tp('Media');
         sourceIcon.innerHTML = sourceIcons[m.app] || '';
+        const spotifySong = m.app === 'Spotify';
+        like.hidden = !spotifySong;
+        if (!spotifySong) likeKey = '';
+        else if (likeKey !== trackKey()) { likeKey = trackKey(); likeId = null; paintLike(false); readLike(likeKey); }
         q('.m-title').textContent = m.title || tp('Unknown track');
         q('.m-artist').textContent = [m.artist, m.album].filter(Boolean).join(' · ') || '—';
         if (m.app === 'Internet Radio' && !(m.durMs > 0)) {

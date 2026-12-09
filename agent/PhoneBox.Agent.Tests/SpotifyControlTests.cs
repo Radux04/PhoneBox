@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -155,10 +155,10 @@ public sealed class SpotifyControlTests
             return Task.FromResult(r.Method==HttpMethod.Put?new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("VW8ICGe5sZ1MzQuYJnXrMAHC20")}:Json(
                 """{"items":[{"item":{"uri":"spotify:track:abcdefghijklmnopqrstuv","name":"Song","artists":[{"name":"A"}]}},{"item":{"uri":"spotify:local:x:y:z:1","name":"Local"}},{"item":null}]}"""));
         });
-        var songs=(await spotify.Library("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",null,default))["songs"]!.AsArray();
+        var songs=(await spotify.Library("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",null,0,default))["songs"]!.AsArray();
         Assert.Equal("spotify:track:abcdefghijklmnopqrstuv",(string?)Assert.Single(songs)!["id"]);
         Assert.Contains(paths,p=>p.StartsWith("GET /v1/playlists/37i9dQZF1DXcBWIGoYBM5M/items"));
-        Assert.NotNull((await spotify.Library("../me",null,default))["error"]);
+        Assert.NotNull((await spotify.Library("../me",null,0,default))["error"]);
         paths.Clear();
         Assert.False((await spotify.PlayFromLibrary(null,null,false,default)).Ok);
         Assert.False((await spotify.PlayFromLibrary("spotify:album:4aawyAB9vmqN3uQ7FjRGTy",null,false,default)).Ok);
@@ -176,6 +176,39 @@ public sealed class SpotifyControlTests
         Assert.True((await spotify.Act("shuffle","false",default)).Ok);
         Assert.False(shuffled);
         Assert.Equal(["PUT /v1/me/player/repeat?state=track","PUT /v1/me/player/shuffle?state=false","GET /v1/me/player"],paths);
+    }
+
+    [Theory]
+    [InlineData("me", false, true)]    // the account's own playlist, without the song: added
+    [InlineData("me", true, false)]    // already in it: not twice
+    [InlineData("other", false, false)] // someone else's playlist: Liked Songs only
+    public async Task TheHeartLikesTheSongAndAddsItToTheOwnPlaylistPlaying(string owner, bool alreadyThere, bool added)
+    {
+        const string list = "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M", song = "spotify:track:abcdefghijklmnopqrstuv";
+        using var fixture=new Fixture(manual:true);var calls=new List<string>();
+        // 150 songs over two pages; the heart's song is on the second page when it is already there
+        string Page(int offset)=>"{\"total\":150,\"items\":["+string.Join(",",Enumerable.Range(offset,Math.Min(100,150-offset)).Select(i=>
+            "{\"item\":{\"uri\":\""+(alreadyThere&&i==120?song:$"spotify:track:{i:D22}")+"\",\"name\":\"Song "+i+"\",\"artists\":[{\"name\":\"Artista "+i+"\"}]}}"))+"]}";
+        using var spotify=fixture.Create(r=>{
+            var path=r.RequestUri!.PathAndQuery;calls.Add(r.Method+" "+path);
+            if(r.Method!=HttpMethod.Get)return Task.FromResult(new HttpResponseMessage(r.Method==HttpMethod.Post?HttpStatusCode.Created:HttpStatusCode.OK));
+            if(path.Contains("/items?"))return Task.FromResult(Json(Page(path.Contains("offset=100")?100:0)));
+            if(path.StartsWith("/v1/me/player"))return Task.FromResult(Json("{\"item\":{\"uri\":\""+song+"\"},\"context\":{\"uri\":\""+list+"\"}}"));
+            if(path.StartsWith("/v1/playlists/"))return Task.FromResult(Json("{\"name\":\"Spaka\",\"collaborative\":false,\"owner\":{\"id\":\""+owner+"\"}}"));
+            return Task.FromResult(Json("{\"id\":\"me\"}"));
+        });
+        // a page of the picker, and a search over the whole playlist (the match is on the second page)
+        var second=await spotify.Library(list,null,1,default);
+        Assert.Equal(50,second["songs"]!.AsArray().Count);Assert.Equal(150,(int)second["total"]!);
+        Assert.Equal("Song 142",(string?)Assert.Single((await spotify.Library(list,"song 142",0,default))["songs"]!.AsArray())!["name"]);
+        var res=await spotify.Like(song,true,default);
+        Assert.True((bool)res["ok"]!);
+        Assert.Contains(calls,c=>c.StartsWith("PUT /v1/me/library?uris=spotify%3Atrack%3A"));
+        Assert.Equal(added,calls.Contains($"POST /v1/playlists/{list[17..]}/items"));
+        Assert.Equal(owner=="me"?"Spaka":null,(string?)res["playlist"]);
+        Assert.True((bool)(await spotify.Like(song,false,default))["ok"]!);
+        Assert.Contains(calls,c=>c.StartsWith("DELETE /v1/me/library?uris="));
+        Assert.False((bool)(await spotify.Like("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",true,default))["ok"]!);
     }
 
     [Theory]

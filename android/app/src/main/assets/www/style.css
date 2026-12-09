@@ -594,6 +594,18 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 .am-song-text b, .am-song-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .am-song-text b { font-size: 16px; font-weight: 400; }
 .am-song-text span { font-size: 14px; color: #8e8e93; }
+/* pages of a long playlist */
+.am-pager { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 10px 0; color: #8e8e93; font-size: 14px; }
+.am-page { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #1c1c1e; color: #fff; font-size: 22px; line-height: 1; }
+.am-page:disabled { opacity: .3; }
+.am-spotify .am-page { background: #242424; }
+/* the Now Playing widget's heart (Spotify only): an outline, filled green when the song is in Liked Songs */
+.m-like { flex: 0 0 auto; margin-left: auto; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted, #8e8e93); }
+.m-like[hidden] { display: none; }
+.m-like svg { width: 24px; height: 24px; }
+.m-like.on { color: #1ed760; }
+.m-like.on svg { fill: currentColor; }
+.m-like:active { transform: scale(.9); }
 /* shuffle and repeat (Spotify): grey when off, the accent when on, a spark for Smart Shuffle */
 .am-mode { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: #8e8e93; }
 .am-mode svg { width: 22px; height: 22px; }

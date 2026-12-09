@@ -11,6 +11,11 @@
   every 3 s. Smart Shuffle has no Web API switch: on Windows the agent presses the shuffle button of Spotify's desktop
   app through accessibility (MSAA), which needs Spotify started with `--force-renderer-accessibility`; elsewhere the
   button only turns shuffle on and off. The Spotify state now also says `shuffle`, `smartShuffle` and `repeat`.
+- Spotify picker: a playlist's songs come in pages of 100 (`page` on `GET /api/controls/spotify/library`), and the
+  search inside a playlist looks at all its songs (up to 5000, read once a minute), not only the page shown.
+- Now Playing, Spotify: a heart saves the song playing to Liked Songs and, when the playlist playing is the account's
+  own or collaborative, adds it there too (once). New `GET`/`POST /api/controls/spotify/like`, allowed over USB and
+  Wi-Fi; the sign-in asks also for `user-library-read`, `playlist-modify-public` and `playlist-modify-private`.
 - Spotify: a command no longer reports a failure when Spotify answers it with a text id instead of JSON (shuffle and
   repeat did), and shuffle is checked after it is set and asked once more when Spotify accepted it without applying it.
 - Updates: the agent takes the newest release of the update repository that has its own files (agent zip, APK or disk

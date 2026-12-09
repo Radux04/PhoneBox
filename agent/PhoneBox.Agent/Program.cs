@@ -244,8 +244,12 @@ app.MapPost("/api/controls/spotify/action/{action}", async (string action, strin
     return Results.Json(res);
 });
 // the media widget's Spotify picker: playlists, a playlist's tracks, a search (GET) and playing what was chosen (POST)
-app.MapGet("/api/controls/spotify/library", async (string? playlist, string? q, SpotifyControl spotify, CancellationToken ct) =>
-    Results.Json(await spotify.Library(playlist, q, ct)));
+app.MapGet("/api/controls/spotify/library", async (string? playlist, string? q, int? page, SpotifyControl spotify, CancellationToken ct) =>
+    Results.Json(await spotify.Library(playlist, q, page ?? 0, ct)));
+// the media widget's heart: Liked Songs, and the playlist playing when it is the account's own
+app.MapGet("/api/controls/spotify/like", async (SpotifyControl spotify, CancellationToken ct) => Results.Json(await spotify.LikedState(ct)));
+app.MapPost("/api/controls/spotify/like",async (string? id, bool? on, SpotifyControl spotify, CancellationToken ct) =>
+    Results.Json(await spotify.Like(id, on != false, ct)));
 app.MapPost("/api/controls/spotify/library", async (string? playlist, string? song, bool? shuffle, SpotifyControl spotify, ControlDeck deck, CancellationToken ct) =>
     Results.Json(await deck.RunWithMediaFocusAsync(async token =>
     {

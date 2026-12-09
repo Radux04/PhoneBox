@@ -48,7 +48,7 @@ public sealed class SpotifyControl : IDisposable
         {
             ["client_id"] = client, ["response_type"] = "code", ["redirect_uri"] = RedirectUri, ["state"] = pending.State,
             ["code_challenge_method"] = "S256", ["code_challenge"] = Base64(SHA256.HashData(Encoding.ASCII.GetBytes(pending.Verifier))),
-            ["scope"] = "user-read-playback-state user-read-currently-playing user-modify-playback-state user-library-modify playlist-read-private playlist-read-collaborative",
+            ["scope"] = "user-read-playback-state user-read-currently-playing user-modify-playback-state user-library-modify user-library-read playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private",
         };
         return "https://accounts.spotify.com/authorize?" + string.Join('&', query.Select(p => Uri.EscapeDataString(p.Key) + "=" + Uri.EscapeDataString(p.Value)));
     }
@@ -322,25 +322,35 @@ public sealed class SpotifyControl : IDisposable
     /// The phone's picker: the account's playlists, one playlist's tracks, or a track search. Rows have the shape of
     /// <see cref="TrackOf"/>; only items that can be played by URI are kept (local files and removed tracks are not).
     /// </summary>
-    // shortcut: first 50 playlists and first 100 tracks of a playlist, no paging; add offset paging if a library outgrows it
-    public async Task<JsonObject> Library(string? playlist, string? q, CancellationToken ct)
+    // shortcut: first 50 playlists, no paging of the playlist list; add offset paging if an account outgrows it
+    public async Task<JsonObject> Library(string? playlist, string? q, int page, CancellationToken ct)
     {
-        static JsonArray Rows(IEnumerable<JsonNode?> items) => new(items.Select(TrackOf)
-            .Where(r => r?["id"] is JsonValue v && v.TryGetValue<string>(out var s) && PlaybackUri(s)).ToArray<JsonNode?>());
         try
         {
-            if (!string.IsNullOrWhiteSpace(q))
-            {
-                var text = q.Trim();
-                // Spotify caps a search at 10 results since February 2026
-                var found = await Request(HttpMethod.Get, "search?type=track&limit=10&q=" + Uri.EscapeDataString(text[..Math.Min(text.Length, 100)]), null, ct);
-                return new() { ["songs"] = Rows(found?["tracks"]?["items"] as JsonArray ?? []) };
-            }
+            var text = q?.Trim() ?? "";
+            if (text.Length > 100) text = text[..100];
             if (!string.IsNullOrEmpty(playlist))
             {
-                if (!PlaybackUri(playlist) || !playlist.StartsWith("spotify:playlist:", StringComparison.Ordinal)) return new() { ["error"] = "Unknown Spotify playlist" };
-                var items = await Request(HttpMethod.Get, $"playlists/{playlist["spotify:playlist:".Length..]}/items?limit=100&additional_types=track,episode", null, ct);
-                return new() { ["songs"] = Rows((items?["items"] as JsonArray ?? []).Select(i => i?["item"] ?? i?["track"])) };
+                if (!IsPlaylist(playlist)) return new() { ["error"] = "Unknown Spotify playlist" };
+                if (text.Length > 0)
+                {
+                    // a search inside the playlist looks at all of its songs, not only the page on screen
+                    var all = await AllItems(playlist, ct);
+                    var compare = System.Globalization.CultureInfo.InvariantCulture.CompareInfo;
+                    const System.Globalization.CompareOptions loose = System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace;
+                    var hits = all.Where(r => compare.IndexOf(r?["name"]?.GetValue<string>() ?? "", text, loose) >= 0
+                        || compare.IndexOf(r?["artist"]?.GetValue<string>() ?? "", text, loose) >= 0).Take(PageSize).Select(r => r?.DeepClone());
+                    return new() { ["songs"] = new JsonArray(hits.ToArray()) };
+                }
+                page = Math.Clamp(page, 0, 1000);
+                var items = await Request(HttpMethod.Get, $"playlists/{PlaylistId(playlist)}/items?limit={PageSize}&offset={page * PageSize}&additional_types=track,episode", null, ct);
+                return new() { ["songs"] = ItemRows(items), ["total"] = items?["total"]?.DeepClone(), ["page"] = page, ["pageSize"] = PageSize };
+            }
+            if (text.Length > 0)
+            {
+                // Spotify caps a search at 10 results since February 2026
+                var found = await Request(HttpMethod.Get, "search?type=track&limit=10&q=" + Uri.EscapeDataString(text), null, ct);
+                return new() { ["songs"] = Rows(found?["tracks"]?["items"] as JsonArray ?? []) };
             }
             var lists = await Request(HttpMethod.Get, "me/playlists?limit=50", null, ct);
             return new() { ["playlists"] = Rows(lists?["items"] as JsonArray ?? []) };
@@ -348,6 +358,85 @@ public sealed class SpotifyControl : IDisposable
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex) when (ex is IOException or HttpRequestException or JsonException or OperationCanceledException or InvalidOperationException)
         { return new() { ["error"] = ex is IOException ? ex.Message : "Spotify is unavailable" }; }
+    }
+
+    /// <summary>Songs on one page of the picker: Spotify's own maximum for a playlist read.</summary>
+    internal const int PageSize = 100;
+    // shortcut: a playlist is read up to 5000 songs for search and the heart's check; raise MaxSongs for longer ones
+    private const int MaxSongs = 5000;
+    private (string Playlist, long ReadAt, JsonArray Rows)? _allItems; // one playlist's songs, for a minute
+    private string? _userId;
+
+    private static JsonArray Rows(IEnumerable<JsonNode?> items) => new(items.Select(TrackOf)
+        .Where(r => r?["id"] is JsonValue v && v.TryGetValue<string>(out var s) && PlaybackUri(s)).ToArray<JsonNode?>());
+    private static JsonArray ItemRows(JsonNode? page) => Rows((page?["items"] as JsonArray ?? []).Select(i => i?["item"] ?? i?["track"]));
+    private static bool IsPlaylist(string uri) => PlaybackUri(uri) && uri.StartsWith("spotify:playlist:", StringComparison.Ordinal);
+    private static string PlaylistId(string uri) => uri["spotify:playlist:".Length..];
+
+    /// <summary>All the playable songs of a playlist (up to <see cref="MaxSongs"/>), read page by page and kept for a minute.</summary>
+    private async Task<JsonArray> AllItems(string playlist, CancellationToken ct)
+    {
+        if (_allItems is { } kept && kept.Playlist == playlist && Now - kept.ReadAt < 60_000) return kept.Rows;
+        var rows = new JsonArray();
+        for (var offset = 0; offset < MaxSongs; offset += PageSize)
+        {
+            var page = await Request(HttpMethod.Get, $"playlists/{PlaylistId(playlist)}/items?limit={PageSize}&offset={offset}&additional_types=track,episode", null, ct);
+            foreach (var row in ItemRows(page)) rows.Add(row?.DeepClone());
+            if (offset + PageSize >= (page?["total"]?.GetValue<int>() ?? 0)) break;
+        }
+        _allItems = (playlist, Now, rows);
+        return rows;
+    }
+
+    /// <summary>
+    /// The song playing (from the state the panel already reads) and whether it is in Liked Songs. Asked by the media
+    /// widget when the song changes, not with every state read. Liked is null when it can't be told: an account connected
+    /// before the heart came has no user-library-read.
+    /// </summary>
+    public async Task<JsonObject> LikedState(CancellationToken ct)
+    {
+        var state = await Snapshot(ct);
+        if (state["current"]?["id"]?.GetValue<string>() is not { } id || !PlaybackUri(id))
+            return new() { ["connected"] = state["connected"]?.DeepClone(), ["error"] = state["error"]?.DeepClone() };
+        JsonNode? liked = null;
+        try { liked = (await Request(HttpMethod.Get, "me/library/contains?uris=" + Uri.EscapeDataString(id), null, ct) as JsonArray)?.FirstOrDefault()?.DeepClone(); }
+        catch (IOException ex) when (ex.Message.StartsWith("Spotify returned HTTP", StringComparison.Ordinal)) { }
+        return new() { ["connected"] = true, ["id"] = id, ["name"] = state["current"]?["name"]?.DeepClone(), ["liked"] = liked };
+    }
+
+    /// <summary>
+    /// The heart, as in Spotify: on, the song goes to Liked Songs and, when it plays inside a playlist of the account's own
+    /// (or a collaborative one) that doesn't have it yet, a Smart Shuffle suggestion say, to that playlist too. Off, it
+    /// leaves Liked Songs only. The answer names the playlist it was added to.
+    /// </summary>
+    public async Task<JsonObject> Like(string? id, bool on, CancellationToken ct)
+    {
+        if (id is null || !PlaybackUri(id) || !(id.StartsWith("spotify:track:", StringComparison.Ordinal) || id.StartsWith("spotify:episode:", StringComparison.Ordinal)))
+            return new() { ["ok"] = false, ["error"] = "Unknown Spotify item" };
+        try
+        {
+            var uris = "?uris=" + Uri.EscapeDataString(id);
+            _snapshot = null;
+            if (!on) { await Request(HttpMethod.Delete, "me/library" + uris, null, ct); return new() { ["ok"] = true, ["liked"] = false }; }
+            await Request(HttpMethod.Put, "me/library" + uris, null, ct);
+            var player = await Request(HttpMethod.Get, "me/player?additional_types=track,episode", null, ct);
+            var context = player?["item"]?["uri"]?.GetValue<string>() == id ? player?["context"]?["uri"]?.GetValue<string>() : null;
+            if (context is null || !IsPlaylist(context)) return new() { ["ok"] = true, ["liked"] = true };
+            var list = await Request(HttpMethod.Get, $"playlists/{PlaylistId(context)}?fields=name,collaborative,owner(id)", null, ct);
+            _userId ??= (await Request(HttpMethod.Get, "me", null, ct))?["id"]?.GetValue<string>();
+            var mine = list?["owner"]?["id"]?.GetValue<string>() is { } owner && owner == _userId || list?["collaborative"]?.GetValue<bool>() == true;
+            if (!mine) return new() { ["ok"] = true, ["liked"] = true };
+            var all = await AllItems(context, ct);
+            if (!all.Any(r => r?["id"]?.GetValue<string>() == id))
+            {
+                await Request(HttpMethod.Post, $"playlists/{PlaylistId(context)}/items", new JsonObject { ["uris"] = new JsonArray(id) }, ct);
+                _allItems = null; // the playlist changed: read it again next time
+            }
+            return new() { ["ok"] = true, ["liked"] = true, ["playlist"] = list?["name"]?.DeepClone() };
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or JsonException or OperationCanceledException or InvalidOperationException)
+        { return new() { ["ok"] = false, ["error"] = ex is IOException ? ex.Message : "Spotify is unavailable" }; }
     }
 
     /// <summary>Plays what the picker chose: a song (inside its playlist when one is given), or a whole playlist, shuffled or in order.</summary>
