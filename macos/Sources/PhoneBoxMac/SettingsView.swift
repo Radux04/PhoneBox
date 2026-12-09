@@ -190,6 +190,8 @@ private struct DataView: View {
             Text("Legge l'accesso di Claude Code dal Portachiavi e lo usa solo con api.anthropic.com.").font(.caption).foregroundStyle(.secondary)
             Toggle("Approvazioni di Claude Code dal telefono", isOn: Binding(get: { agent.flag("approvals") }, set: { agent.setApprovals($0) }))
             Text("Aggiunge gli hook a ~/.claude/settings.json (copia in settings.json.phonebox.bak). Comandi e percorsi vengono mostrati sul telefono.").font(.caption).foregroundStyle(.secondary)
+            Toggle("Conversazione di Claude Code sul telefono", isOn: Binding(get: { agent.flag("shareConversation") }, set: { agent.set("shareConversation", $0) }))
+            Text("Nei dettagli di una sessione: gli ultimi messaggi e i passi (nome del file, programma o sito, mai i comandi interi).").font(.caption).foregroundStyle(.secondary)
             }
             Section("Calendario e musica") {
             Toggle("Calendario", isOn: Binding(get: { agent.flag("calendar") }, set: { agent.setCalendar($0) }))

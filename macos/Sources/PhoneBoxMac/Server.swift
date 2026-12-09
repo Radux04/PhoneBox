@@ -316,6 +316,9 @@ final class Server {
             DispatchQueue.main.async { if let png = Apps.png(id) { reply(200, png, "image/png") } else { reply(404, [:]) } }
         case ("batteries", 1): work.async { reply(200, ["devices": self.batteries.snapshot()]) }
         case ("work", 1): work.async { reply(200, Self.workFeed()) }
+        case ("work", 2) where p[1] == "conversation":
+            let id = r.query["id"] ?? ""
+            work.async { reply(200, Transcript.forPhone(id, running: Sessions.snapshot())) }
         case ("push", 1): reply(200, push.snapshot)
         default: return false
         }
