@@ -313,7 +313,11 @@ final class Server {
     private static func dockerControl(_ screen: Screen) -> Bool {
         Config.widgets(Config.json() ?? [:], screen).contains { $0["type"] as? String == "docker" && ($0["options"] as? [String: Any])?["control"] as? Bool == true }
     }
-    private static func workFeed() -> [String: Any] { ["sessions": Sessions.snapshot(), "github": NSNull()] }
+    private static func workFeed() -> [String: Any] {
+        let config = Config.json() ?? [:]
+        let github = Screen.allCases.contains { Config.shows("github", config, $0) }
+        return ["sessions": Sessions.snapshot(), "github": GitHub.snapshot(shown: github)]
+    }
 
     private func state(events: [[String: Any]] = []) -> [String: Any] {
         var body: [String: Any] = ["ts": Int(Date().timeIntervalSince1970 * 1000), "host": host, "os": "macos", "cfgVersion": Config.version, "pushVersion": push.version,

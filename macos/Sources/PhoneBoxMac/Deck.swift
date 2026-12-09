@@ -280,3 +280,68 @@ final class Docker {
         return try run(cli, args, timeout: 20)
     }
 }
+
+/// The GitHub widget: pull requests and notifications through the GitHub CLI (gh) and its own sign-in, every 3 minutes,
+/// only while a GitHub widget is on a page. Never blocks: the work feed gets the last reading.
+enum GitHub {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var last: [String: Any]?, at = Date.distantPast, busy = false // under `lock`
+    private static let gh = ["/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh"].first { FileManager.default.isExecutableFile(atPath: $0) }
+    private static let query = """
+        query { viewer { login pullRequests(states: OPEN, first: 8, orderBy: {field: UPDATED_AT, direction: DESC}) { nodes {
+          number title isDraft reviewDecision updatedAt repository { nameWithOwner } commits(last: 1) { nodes { commit { statusCheckRollup { state } } } } } } }
+          search(query: "is:pr is:open archived:false review-requested:@me", type: ISSUE, first: 8) { nodes {
+          ... on PullRequest { number title isDraft updatedAt author { login } repository { nameWithOwner } } } } }
+        """
+
+    static func snapshot(shown: Bool) -> Any {
+        lock.lock(); defer { lock.unlock() }
+        if shown, !busy, Date().timeIntervalSince(at) > 180 {
+            busy = true
+            at = Date()
+            DispatchQueue.global().async {
+                let next = fetch()
+                lock.lock(); last = next; busy = false; lock.unlock()
+            }
+        }
+        return shown ? last ?? NSNull() : NSNull()
+    }
+
+    private static func fetch() -> [String: Any] {
+        guard let gh else { return ["notifications": 0, "reviewRequests": [Any](), "myPrs": [Any](), "error": "gh: the GitHub CLI is not installed"] }
+        do {
+            let data = try JSONSerialization.jsonObject(with: Data(try run(gh, ["api", "graphql", "-f", "query=" + query], timeout: 20).utf8)) as? [String: Any]
+            let notifications = (try? JSONSerialization.jsonObject(with: Data(try run(gh, ["api", "notifications?per_page=50"], timeout: 20).utf8)) as? [Any])?.count ?? 0
+            var out = parse(data?["data"] as? [String: Any] ?? [:])
+            out["notifications"] = notifications
+            out["updatedAt"] = Int(Date().timeIntervalSince1970 * 1000)
+            return out
+        } catch {
+            var kept = last ?? ["notifications": 0, "reviewRequests": [Any](), "myPrs": [Any]()]
+            kept["error"] = "\(error)"
+            return kept
+        }
+    }
+
+    static func parse(_ data: [String: Any]) -> [String: Any] {
+        func pr(_ n: [String: Any], author: String?, ci: String?, review: String?) -> [String: Any]? {
+            guard let number = n["number"] as? Int else { return nil }
+            var p: [String: Any] = ["repo": (n["repository"] as? [String: Any])?["nameWithOwner"] as? String ?? "", "number": number,
+                                    "title": n["title"] as? String ?? "", "draft": n["isDraft"] as? Bool ?? false,
+                                    "updated": Int(((n["updatedAt"] as? String).flatMap { ISO8601DateFormatter().date(from: $0) }?.timeIntervalSince1970 ?? 0) * 1000)]
+            p["author"] = author; p["ci"] = ci; p["review"] = review
+            return p
+        }
+        let viewer = data["viewer"] as? [String: Any] ?? [:]
+        let mine = ((viewer["pullRequests"] as? [String: Any])?["nodes"] as? [[String: Any]] ?? []).compactMap { n in
+            let commit = (((n["commits"] as? [String: Any])?["nodes"] as? [[String: Any]])?.first?["commit"] as? [String: Any])
+            return pr(n, author: nil, ci: (commit?["statusCheckRollup"] as? [String: Any])?["state"] as? String, review: n["reviewDecision"] as? String)
+        }
+        let reviews = ((data["search"] as? [String: Any])?["nodes"] as? [[String: Any]] ?? []).compactMap {
+            pr($0, author: ($0["author"] as? [String: Any])?["login"] as? String, ci: nil, review: nil)
+        }
+        var out: [String: Any] = ["reviewRequests": reviews, "myPrs": mine]
+        out["user"] = viewer["login"] as? String
+        return out
+    }
+}

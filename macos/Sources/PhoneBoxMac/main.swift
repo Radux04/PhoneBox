@@ -129,6 +129,12 @@ func selfTest() {
     precondition(docker.count == 2 && docker[0]["name"] as? String == "db" && docker[0]["cpu"] as? Double == 1.5 && docker[0]["mem"] as? String == "20MiB"
         && docker[1]["id"] as? String == "bbbbbbbbbbbb" && docker[1]["project"] as? String == "site" && docker[1]["cpu"] == nil)
     precondition(Docker.parse(#"[{"Id":"c1","Names":["/p"],"State":"Running","IsInfra":false},{"Id":"i","IsInfra":true}]"#).map { $0["name"] as? String } == ["p"])
+    let gh = GitHub.parse(["viewer": ["login": "me", "pullRequests": ["nodes": [["number": 7, "title": "t", "isDraft": true, "reviewDecision": "APPROVED",
+        "updatedAt": "2026-01-02T03:04:05Z", "repository": ["nameWithOwner": "o/r"], "commits": ["nodes": [["commit": ["statusCheckRollup": ["state": "SUCCESS"]]]]]]]]],
+        "search": ["nodes": [["number": 9, "title": "x", "author": ["login": "a"], "repository": ["nameWithOwner": "o/s"]], [String: Any]()]]])
+    let ghMine = (gh["myPrs"] as? [[String: Any]])?.first
+    precondition(gh["user"] as? String == "me" && ghMine?["ci"] as? String == "SUCCESS" && ghMine?["review"] as? String == "APPROVED" && ghMine?["draft"] as? Bool == true
+        && ghMine?["updated"] as? Int == 1767323045000 && (gh["reviewRequests"] as? [[String: Any]])?.map { $0["author"] as? String } == ["a"])
     precondition(Commands.truncate(String(repeating: "x", count: 4001)).count == 4001 && Commands.truncate("ok") == "ok")
     let deckPlayer = Deck.player("Song\u{1f}playing\u{1f}1000\u{1f}200000\u{1f}true\u{1f}one", "Music")
     precondition(deckPlayer["title"] as? String == "Song" && deckPlayer["playing"] as? Bool == true && deckPlayer["repeat"] as? String == "Track"
