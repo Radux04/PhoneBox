@@ -29,6 +29,8 @@ import java.util.concurrent.Executors
  */
 object PhoneMediaMonitor {
     private val main = Handler(Looper.getMainLooper())
+    /** The players Now Playing shows: Spotify and Apple Music. */
+    private val MUSIC_APPS = setOf("com.spotify.music", "com.apple.android.music")
     private val encoder = Executors.newSingleThreadExecutor()
 
     /** One active session with what Android last told us about it (from the callbacks, so it is never asked again). */
@@ -121,7 +123,8 @@ object PhoneMediaMonitor {
 
     private fun adopt(controllers: List<MediaController>) {
         release()
-        held = controllers.map { c ->
+        // music players only: a WhatsApp voice message or a video is not a song for Now Playing
+        held = controllers.filter { it.packageName in MUSIC_APPS }.map { c ->
             val h = Held(c)
             // read once now; from here on the callbacks carry what changed
             try { h.state = c.playbackState; h.metadata = c.metadata } catch (_: Exception) {}

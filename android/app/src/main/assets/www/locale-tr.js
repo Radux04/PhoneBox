@@ -2,6 +2,11 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "tr": {
     "strings": {
+      "s.pages.ipadRowsOn": "iPad düzeni: \"Tablette daha fazla satır\" (Ekran) artık açık. iPad'e göndermek için kaydedin.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Windows ile başlat",
+      "s.autostart.label": "Windows'ta oturum açınca PhoneBox'ı çalıştır (bildirim alanında, pencere açmadan)",
+      "s.kiosk.followScreen": "PC'nin ekranını izle: Windows kilitliyken, uyurken, ekranı kapalıyken veya ekran koruyucu açıkken panel kararır ve telefonun ya da iPad'in uyumasına izin verir (USB veya Wi-Fi)",
       "s.llamaswap.title": "llama-swap istatistikleri",
       "s.llamaswap.hint": "Lokal LLM yönlendiricisini bir llama-swap yerleşkesinde gösterir: hangi modellerin yüklendiği, süresiyle birlikte devam eden istekler, bugünün istekleri ve tokenları ve üretim hızı (varsayılan olarak kapalı). Telefona yalnızca sayılar, model adları ve her devam eden isteğin kimliği ve süresi gönderilir — asla istem, istek veya yanıt gönderilmez. Yönlendiricinin sürümü ve son isteğin zamanı da gönderilir.",
       "s.llamaswap.url": "Sunucu adresi (boş = kapalı)",
@@ -563,6 +568,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Ayarlanmadı"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Bilgisayarda açık uygulamalar, Mac'teki Dock gibi bir sırada, simgeleriyle (Windows): nokta öndekini gösterir, dokunmak birini öne getirir.",
+      "Page wallpaper": "Sayfa duvar kağıdı",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Yalnızca bu sayfanın arkasında, genel duvar kağıdının üstünde kendi resminiz, kendi Karartma ayarıyla. Bulanıklık Ekran › Duvar kağıdı ayarından gelir.",
+      "Choose picture…": "Resim seç…",
+      "Page wallpaper saved": "Sayfa duvar kağıdı kaydedildi",
+      "Page wallpaper removed": "Sayfa duvar kağıdı kaldırıldı",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "MQTT bağlantısının durumu ve son iletinin zamanı, aboneliklerinizin itilmiş değerlere koyduğu değerler ve izin verirseniz bilgisayarda ayarlanan eylemler için düğmeler, anahtarlar ve kaydırıcılar. Broker, abonelikler ve eylemler Ayarlar › Genel › MQTT altında ayarlanır.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Gösterilecek eylemler, kimlikleriyle, virgülle ayrılmış (Ayarlar › Genel › MQTT › Eylemler)",
@@ -1307,6 +1319,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex çalma listeleri (hiçbiri işaretli değil = hepsi)"
     },
     "panel": {
+      "Search in playlist": "Çalma listesinde ara",
+      "Previous page": "Önceki sayfa",
+      "Next page": "Sonraki sayfa",
+      "Page {n} of {m}": "Sayfa {n}/{m}",
+      "In {p}": "{p} içinde",
+      "Like": "Beğen",
       "Play": "Çal",
       "Songs": "Şarkılar",
       "{n} songs": "{n} şarkı",

@@ -1248,14 +1248,17 @@ app.MapGet("/api/config", (ConfigStore cfg, HttpRequest req, ShortcutIconUploads
     {
         version = cfg.Version.ToString(),
         config = settings.ToPublic(req.Headers["X-PhoneBox-Device"].ToString(),
-            s => icons.Revision(s.Id) is { } up ? (up, true) : (ShortcutIcons.Revision(s), false), wallpaper.Revision(), standby)
+            s => icons.Revision(s.Id) is { } up ? (up, true) : (ShortcutIcons.Revision(s), false), wallpaper.Revision(), standby,
+            pageWallpaperRev: id => wallpaper.ForPage(id, settings)?.Revision())
     });
 });
 
-// The panel's wallpaper (Settings › Display). The panel asks with ?v=<revision>, so the picture may be kept for good.
-app.MapGet("/api/wallpaper", (WallpaperStore wallpaper, HttpResponse res, string? v) =>
+// The panel's wallpaper (Settings › Display), or with ?page= one page's own (Settings › Pages). The panel asks with
+// ?v=<revision>, so the picture may be kept for good.
+app.MapGet("/api/wallpaper", (WallpaperStore wallpaper, ConfigStore cfg, HttpResponse res, string? v, string? page) =>
 {
-    if (wallpaper.Read() is not { } found) return Results.NotFound();
+    var store = page is null ? wallpaper : wallpaper.ForPage(page, cfg.Get());
+    if (store?.Read() is not { } found) return Results.NotFound();
     // kept for good only when these very bytes are the revision asked for (the revision is their hash): an upload
     // between the config and this request must not leave the new picture cached under the old revision's address
     res.Headers.CacheControl = v == WallpaperStore.ContentRevision(found.Bytes).ToString(System.Globalization.CultureInfo.InvariantCulture)
@@ -1265,10 +1268,12 @@ app.MapGet("/api/wallpaper", (WallpaperStore wallpaper, HttpResponse res, string
 });
 // Uploading and removing it: under /api/settings, so local only like the rest of the settings API. The version bump
 // tells connected phones to load the config, and with it the new revision.
-app.MapPost("/api/settings/wallpaper", async (HttpRequest req, ConfigStore cfg, WallpaperStore wallpaper) =>
+app.MapPost("/api/settings/wallpaper", async (HttpRequest req, ConfigStore cfg, WallpaperStore general, string? page) =>
 {
     var configVersion = req.Headers["X-Config-Version"].ToString();
     if (cfg.VersionConflict(configVersion)) return Results.Json(new { error = ConfigStore.Conflict }, statusCode: StatusCodes.Status409Conflict);
+    // a page that isn't saved yet has no wallpaper: the settings page saves the pages first
+    if ((page is null ? general : general.ForPage(page, cfg.Get())) is not { } wallpaper) return Results.BadRequest(new { error = "Save the page first" });
     var bytes = await WallpaperStore.ReadBounded(req.Body);
     lock (IconCommit)
     {
@@ -1285,11 +1290,12 @@ app.MapPost("/api/settings/wallpaper", async (HttpRequest req, ConfigStore cfg, 
         return Results.Ok(new { version = cfg.VersionText });
     }
 });
-app.MapDelete("/api/settings/wallpaper", (HttpRequest req, ConfigStore cfg, WallpaperStore wallpaper) =>
+app.MapDelete("/api/settings/wallpaper", (HttpRequest req, ConfigStore cfg, WallpaperStore general, string? page) =>
 {
     lock (IconCommit)
     {
         if (cfg.VersionConflict(req.Headers["X-Config-Version"])) return Results.Json(new { error = ConfigStore.Conflict }, statusCode: StatusCodes.Status409Conflict);
+        if ((page is null ? general : general.ForPage(page, cfg.Get())) is not { } wallpaper) return Results.BadRequest(new { error = "Unknown page" });
         var error = wallpaper.Remove();
         cfg.Touch(); // also when a file stayed: the panel must load whatever is there now
         return error is null ? Results.Ok(new { version = cfg.VersionText })

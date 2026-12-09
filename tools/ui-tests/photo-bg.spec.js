@@ -46,7 +46,8 @@ test('settings: the photo background switch and dim are saved with the page', as
   await expect(switchLabel).toBeVisible();
   await switchLabel.click();
   await expect(toggle).toBeChecked();
-  const slider = page.locator('#peHead input[type="range"][aria-label="Dim"]');
+  // the page wallpaper's own Dim follows it (hidden until a picture is chosen)
+  const slider = page.locator('#peHead input[type="range"][aria-label="Dim"]').first();
   await expect(slider).toBeVisible();
   await slider.evaluate((el) => { el.value = '75'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await expect(slider).toHaveValue('75');

@@ -154,9 +154,10 @@ for (const [screen, name] of [
   });
 }
 
-test('without the tablet screens the editor offers Landscape and Upright', async ({ page }) => {
+test('without More rows on a tablet the editor still names the phone screen Phone, next to Upright', async ({ page }) => {
   await openUpright(page, [AUTO]);
-  await expect(page.locator('#screenSeg [data-screen="phone"]')).toHaveText('Landscape');
+  // the iPad button is always shown now, so the phone keeps its own name instead of "Landscape"
+  await expect(page.locator('#screenSeg [data-screen="phone"]')).toHaveText('Phone');
   await expect(page.locator('#screenSeg [data-screen="upright"]')).toHaveText('Upright');
 });
 

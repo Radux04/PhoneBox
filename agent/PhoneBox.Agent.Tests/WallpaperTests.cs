@@ -35,6 +35,22 @@ public sealed class WallpaperTests : IDisposable
     }
 
     [Fact]
+    public void APageHasItsOwnWallpaperOnlyWhenItIsAPage()
+    {
+        var store = new WallpaperStore(_dir);
+        var config = new AgentConfig { Pages = [new PageConfig { Id = "music" }] };
+        Assert.Null(store.ForPage("other", config));      // not a page
+        Assert.Null(store.ForPage("../music", config));   // the id is part of a file name
+        var page = store.ForPage("music", config)!;
+        Assert.Null(page.Save(Png));
+        Assert.True(File.Exists(Path.Combine(_dir, "wallpaper-music.png")));
+        Assert.Null(store.Revision()); // the general wallpaper is untouched
+        Assert.Equal(page.Revision(), store.ForPage("music", config)!.Revision());
+        Assert.Null(page.Remove());
+        Assert.Null(page.Revision());
+    }
+
+    [Fact]
     public void RemovingLeavesNoWallpaper()
     {
         var store = new WallpaperStore(_dir);

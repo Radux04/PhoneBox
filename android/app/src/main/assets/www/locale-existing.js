@@ -36,6 +36,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   },
   "de": {
     "strings": {
+      "s.pages.ipadRowsOn": "iPad-Layout: „Mehr Zeilen auf dem Tablet“ (Anzeige) ist jetzt an. Speichern, um es an das iPad zu senden.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Mit Windows starten",
+      "s.autostart.label": "PhoneBox bei der Anmeldung an Windows starten (im Infobereich, ohne Fenster)",
+      "s.kiosk.followScreen": "Dem Bildschirm des PCs folgen: Das Panel wird schwarz und lässt Telefon oder iPad schlafen, während Windows gesperrt ist, schläft, den Bildschirm aus hat oder den Bildschirmschoner zeigt (USB oder WLAN)",
       "s.llamaswap.title": "llama-swap-Statistiken",
       "s.llamaswap.hint": "Zeigt den lokalen LLM-Router auf einem llama-swap-Widget: welche Modelle geladen sind, die laufenden Anfragen mit ihrer Dauer, heutige Anfragen und Token, sowie die Generierungsgeschwindigkeit (standardmäßig deaktiviert). Nur Zähler, Modellnamen sowie die Kennung und Laufzeit jeder laufenden Anfrage werden an das Telefon gesendet — keine Prompts, Anfragen oder Antworten. Auch die Router-Version und der Zeitpunkt der letzten Anfrage werden gesendet.",
       "s.llamaswap.url": "Serveradresse (leer = aus)",
@@ -605,6 +610,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Nicht festgelegt"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Die geöffneten Apps des Computers in einer Reihe wie im Dock des Mac, mit ihren Symbolen (Windows): Der Punkt markiert die vordere, ein Tippen holt eine nach vorn.",
+      "Page wallpaper": "Seitenhintergrund",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Ein eigenes Bild nur hinter dieser Seite, über dem allgemeinen Hintergrund, mit eigenem Abdunkeln. Die Unschärfe kommt aus Anzeige › Hintergrund.",
+      "Choose picture…": "Bild wählen…",
+      "Page wallpaper saved": "Seitenhintergrund gespeichert",
+      "Page wallpaper removed": "Seitenhintergrund entfernt",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "Der Zustand der MQTT-Verbindung und die Zeit ihrer letzten Nachricht, die Werte, die Ihre Abonnements als gepushte Werte ablegen, und, wenn Sie es erlauben, Tasten, Schalter und Schieberegler für die auf dem Computer eingerichteten Aktionen. Broker, Abonnements und Aktionen werden in Einstellungen › Allgemein › MQTT eingerichtet.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Anzuzeigende Aktionen, nach ihren IDs, durch Kommas getrennt (Einstellungen › Allgemein › MQTT › Aktionen)",
@@ -1349,6 +1361,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex-Playlists (keine angekreuzt = alle)"
     },
     "panel": {
+      "Search in playlist": "In der Playlist suchen",
+      "Previous page": "Vorherige Seite",
+      "Next page": "Nächste Seite",
+      "Page {n} of {m}": "Seite {n} von {m}",
+      "In {p}": "In {p}",
+      "Like": "Gefällt mir",
       "Play": "Wiedergeben",
       "Songs": "Titel",
       "{n} songs": "{n} Titel",
@@ -1796,6 +1814,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   },
   "fr": {
     "strings": {
+      "s.pages.ipadRowsOn": "Disposition iPad : « Plus de lignes sur une tablette » (Affichage) est maintenant activé. Enregistrez pour l'envoyer à l'iPad.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Démarrer avec Windows",
+      "s.autostart.label": "Lancer PhoneBox à l'ouverture de session Windows (dans la zone de notification, sans ouvrir de fenêtre)",
+      "s.kiosk.followScreen": "Suivre l'écran du PC : le panneau devient noir et laisse le téléphone ou l'iPad se mettre en veille quand Windows est verrouillé, en veille, écran éteint ou sous économiseur d'écran (USB ou Wi-Fi)",
       "s.llamaswap.title": "Statistiques llama-swap",
       "s.llamaswap.hint": "Affiche le routeur LLM local dans un widget llama-swap : quels modèles sont chargés, les requêtes en cours avec leur durée, les requêtes et les jetons du jour, et la vitesse de génération (désactivé par défaut). Seuls les compteurs, les noms de modèles, ainsi que l'identifiant et la durée de chaque requête en cours sont envoyés au téléphone — jamais les invites, les requêtes ni les réponses. La version du routeur et l’heure de la dernière requête sont aussi envoyées.",
       "s.llamaswap.url": "Adresse du serveur (vide = désactivé)",
@@ -2365,6 +2388,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Non défini"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Les apps ouvertes de l'ordinateur en rangée comme le Dock du Mac, avec leurs icônes (Windows) : le point marque celle au premier plan, un appui en amène une devant.",
+      "Page wallpaper": "Fond de la page",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Une image à vous derrière cette page seulement, par-dessus le fond général, avec son propre Assombrir. Le Flou vient d'Affichage › Fond d'écran.",
+      "Choose picture…": "Choisir une image…",
+      "Page wallpaper saved": "Fond de la page enregistré",
+      "Page wallpaper removed": "Fond de la page supprimé",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "L'état de la connexion MQTT et l'heure de son dernier message, les valeurs que vos abonnements placent dans les valeurs poussées et, si vous l'autorisez, des boutons, interrupteurs et curseurs pour les actions définies sur l'ordinateur. Le broker, les abonnements et les actions se règlent dans Paramètres › Général › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Actions à afficher, par leurs ID, séparées par des virgules (Paramètres › Général › MQTT › Actions)",
@@ -3109,6 +3139,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlists Plex (aucune cochée = toutes)"
     },
     "panel": {
+      "Search in playlist": "Rechercher dans la playlist",
+      "Previous page": "Page précédente",
+      "Next page": "Page suivante",
+      "Page {n} of {m}": "Page {n} sur {m}",
+      "In {p}": "Dans {p}",
+      "Like": "J'aime",
       "Play": "Lire",
       "Songs": "Morceaux",
       "{n} songs": "{n} morceaux",
@@ -3556,6 +3592,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   },
   "es": {
     "strings": {
+      "s.pages.ipadRowsOn": "Diseño de iPad: «Más filas en una tableta» (Pantalla) está activado. Guarda para enviarlo al iPad.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Iniciar con Windows",
+      "s.autostart.label": "Ejecutar PhoneBox al iniciar sesión en Windows (en la bandeja, sin abrir ventanas)",
+      "s.kiosk.followScreen": "Seguir la pantalla del PC: el panel se pone negro y deja que el teléfono o el iPad se suspendan mientras Windows está bloqueado, suspendido, con la pantalla apagada o con el protector de pantalla (USB o Wi-Fi)",
       "s.llamaswap.title": "Estadísticas de llama-swap",
       "s.llamaswap.hint": "Muestra el router LLM local en un widget llama-swap: qué modelos están cargados, las peticiones en curso con su tiempo transcurrido, las peticiones y tokens de hoy, y la velocidad de generación (desactivado por defecto). Solo se envían al teléfono contadores, nombres de modelos y la id y el tiempo transcurrido de cada petición en curso — nunca los prompts, peticiones o respuestas. También se envían la versión del router y la hora de la última petición.",
       "s.llamaswap.url": "Dirección del servidor (vacío = desactivado)",
@@ -4125,6 +4166,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Sin definir"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Las apps abiertas del ordenador en fila como el Dock del Mac, con sus iconos (Windows): el punto marca la que está delante y un toque trae una al frente.",
+      "Page wallpaper": "Fondo de la página",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Una imagen tuya solo detrás de esta página, sobre el fondo general, con su propio Oscurecer. El Desenfoque viene de Pantalla › Fondo.",
+      "Choose picture…": "Elegir imagen…",
+      "Page wallpaper saved": "Fondo de la página guardado",
+      "Page wallpaper removed": "Fondo de la página eliminado",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "El estado de la conexión MQTT y la hora de su último mensaje, los valores que tus suscripciones ponen en valores enviados y, si lo permites, botones, interruptores y deslizadores para las acciones definidas en el equipo. El broker, las suscripciones y las acciones se configuran en Ajustes › General › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Acciones que se muestran, por sus ID, separadas por comas (Ajustes › General › MQTT › Acciones)",
@@ -4869,6 +4917,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Listas de Plex (ninguna marcada = todas)"
     },
     "panel": {
+      "Search in playlist": "Buscar en la playlist",
+      "Previous page": "Página anterior",
+      "Next page": "Página siguiente",
+      "Page {n} of {m}": "Página {n} de {m}",
+      "In {p}": "En {p}",
+      "Like": "Me gusta",
       "Play": "Reproducir",
       "Songs": "Canciones",
       "{n} songs": "{n} canciones",
@@ -5885,6 +5939,15 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Non impostato"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Le app aperte sul computer in fila come il Dock del Mac, con le loro icone (Windows): il punto segna quella davanti, un tocco ne porta una davanti.",
+      "Page wallpaper": "Sfondo della pagina",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Una tua immagine solo dietro questa pagina, al posto dello sfondo generale, con la sua oscurità. La sfocatura viene da Schermo › Sfondo.",
+      "Choose picture…": "Scegli immagine…",
+      "Remove": "Rimuovi",
+      "Save the page first": "Salva prima la pagina",
+      "Page wallpaper saved": "Sfondo della pagina salvato",
+      "Page wallpaper removed": "Sfondo della pagina rimosso",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "Lo stato della connessione MQTT e l'ora del suo ultimo messaggio, i valori che le tue sottoscrizioni mettono nei valori inviati e, se lo consenti, pulsanti, interruttori e cursori per le azioni impostate sul computer. Il broker, le sottoscrizioni e le azioni si impostano in Impostazioni › Generale › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Azioni da mostrare, per ID, separate da virgole (Impostazioni › Generale › MQTT › Azioni)",
@@ -7096,6 +7159,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   },
   "pt": {
     "strings": {
+      "s.pages.ipadRowsOn": "Disposição do iPad: «Mais linhas num tablet» (Ecrã) está agora ativo. Guarde para o enviar para o iPad.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Iniciar com o Windows",
+      "s.autostart.label": "Executar o PhoneBox ao iniciar sessão no Windows (na área de notificação, sem abrir janelas)",
+      "s.kiosk.followScreen": "Seguir o ecrã do PC: o painel fica preto e deixa o telefone ou o iPad adormecer enquanto o Windows está bloqueado, em suspensão, com o ecrã desligado ou com a proteção de ecrã (USB ou Wi-Fi)",
       "s.llamaswap.title": "Estatísticas do llama-swap",
       "s.llamaswap.hint": "Mostra o router LLM local num widget llama-swap: que modelos estão carregados, os pedidos em curso com o seu tempo decorrido, os pedidos e tokens de hoje, e a velocidade de geração (desativado por omissão). Só os contadores, os nomes dos modelos e o identificador e o tempo decorrido de cada pedido em curso são enviados para o telefone — nunca os prompts, pedidos ou respostas. Também são enviados a versão do router e a hora do último pedido.",
       "s.llamaswap.url": "Endereço do servidor (vazio = desativado)",
@@ -7665,6 +7733,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Não definido"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "As apps abertas do computador numa fila como a Dock do Mac, com os seus ícones (Windows): o ponto marca a que está à frente e um toque traz uma para a frente.",
+      "Page wallpaper": "Fundo da página",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Uma imagem sua só atrás desta página, por cima do fundo geral, com o seu próprio Escurecer. O Desfocar vem de Ecrã › Fundo.",
+      "Choose picture…": "Escolher imagem…",
+      "Page wallpaper saved": "Fundo da página guardado",
+      "Page wallpaper removed": "Fundo da página removido",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "O estado da ligação MQTT e a hora da sua última mensagem, os valores que as suas subscrições colocam em valores enviados e, se o permitir, botões, interruptores e controlos deslizantes para as ações definidas no computador. O broker, as subscrições e as ações definem-se em Definições › Geral › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Ações a mostrar, pelos seus ID, separadas por vírgulas (Definições › Geral › MQTT › Ações)",
@@ -8409,6 +8484,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Listas do Plex (nenhuma marcada = todas)"
     },
     "panel": {
+      "Search in playlist": "Procurar na playlist",
+      "Previous page": "Página anterior",
+      "Next page": "Página seguinte",
+      "Page {n} of {m}": "Página {n} de {m}",
+      "In {p}": "Em {p}",
+      "Like": "Gosto",
       "Play": "Reproduzir",
       "Songs": "Músicas",
       "{n} songs": "{n} músicas",
@@ -8856,6 +8937,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   },
   "pt-BR": {
     "strings": {
+      "s.pages.ipadRowsOn": "Layout do iPad: “Mais linhas no tablet” (Tela) agora está ativado. Salve para enviar ao iPad.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Iniciar com o Windows",
+      "s.autostart.label": "Abrir o PhoneBox ao entrar no Windows (na bandeja, sem abrir janela)",
+      "s.kiosk.followScreen": "Seguir a tela do PC: o painel fica preto e deixa o telefone ou o iPad dormir enquanto o Windows está bloqueado, em suspensão, com a tela desligada ou com o protetor de tela (USB ou Wi-Fi)",
       "s.llamaswap.title": "Estatísticas do llama-swap",
       "s.llamaswap.hint": "Mostra o router LLM local em um widget llama-swap: quais modelos estão carregados, os pedidos em andamento com o tempo decorrido, os pedidos e tokens de hoje, e a velocidade de geração (desativado por padrão). Apenas contadores, nomes de modelos e o id e o tempo decorrido de cada pedido em andamento são enviados para o telefone — nunca prompts, pedidos ou respostas. Também são enviados a versão do roteador e o horário da última requisição.",
       "s.llamaswap.url": "Endereço do servidor (vazio = desativado)",
@@ -8962,6 +9048,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Não definido"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Os apps abertos do computador em fila como o Dock do Mac, com seus ícones (Windows): o ponto marca o que está na frente e um toque traz um para a frente.",
+      "Page wallpaper": "Papel de parede da página",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Uma imagem sua só atrás desta página, sobre o papel de parede geral, com seu próprio Escurecer. O Desfocar vem de Tela › Papel de parede.",
+      "Choose picture…": "Escolher imagem…",
+      "Page wallpaper saved": "Papel de parede da página salvo",
+      "Page wallpaper removed": "Papel de parede da página removido",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "O estado da conexão MQTT e a hora da sua última mensagem, os valores que suas assinaturas colocam em valores enviados e, se você permitir, botões, interruptores e controles deslizantes para as ações definidas no computador. O broker, as assinaturas e as ações são configurados em Configurações › Geral › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Ações a mostrar, pelos seus ID, separadas por vírgulas (Configurações › Geral › MQTT › Ações)",
@@ -8983,6 +9076,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlists do Plex (nenhuma marcada = todas)"
     },
     "panel": {
+      "Search in playlist": "Buscar na playlist",
+      "Previous page": "Página anterior",
+      "Next page": "Próxima página",
+      "Page {n} of {m}": "Página {n} de {m}",
+      "In {p}": "Em {p}",
+      "Like": "Curtir",
       "Play": "Reproduzir",
       "Songs": "Músicas",
       "{n} songs": "{n} músicas",
@@ -9112,6 +9211,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   },
   "nl": {
     "strings": {
+      "s.pages.ipadRowsOn": "iPad-indeling: ‘Meer rijen op een tablet’ (Scherm) staat nu aan. Sla op om het naar de iPad te sturen.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Starten met Windows",
+      "s.autostart.label": "PhoneBox starten bij aanmelden bij Windows (in het systeemvak, zonder venster)",
+      "s.kiosk.followScreen": "Het scherm van de pc volgen: het paneel wordt zwart en laat de telefoon of iPad slapen terwijl Windows vergrendeld is, slaapt, het scherm uit heeft of de schermbeveiliging toont (USB of wifi)",
       "s.llamaswap.title": "llama-swap-statistieken",
       "s.llamaswap.hint": "Toont de lokale LLM-router in een llama-swap-widget: welke modellen geladen zijn, de actieve verzoeken met hun duur, de verzoeken en tokens van vandaag, en de generatiesnelheid (standaard uit). Alleen tellers, modelnamen en de id en de duur van elk actief verzoek worden naar de telefoon gestuurd — nooit prompts, verzoeken of antwoorden. Ook de routerversie en het tijdstip van het laatste verzoek worden verstuurd.",
       "s.llamaswap.url": "Serveradres (leeg = uit)",
@@ -9681,6 +9785,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Niet ingesteld"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "De geopende apps van de computer op een rij zoals het Dock van de Mac, met hun pictogrammen (Windows): de stip markeert de voorste, een tik haalt er een naar voren.",
+      "Page wallpaper": "Pagina-achtergrond",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Een eigen afbeelding alleen achter deze pagina, boven de algemene achtergrond, met een eigen Donkerder. Vervagen komt uit Scherm › Achtergrond.",
+      "Choose picture…": "Afbeelding kiezen…",
+      "Page wallpaper saved": "Pagina-achtergrond opgeslagen",
+      "Page wallpaper removed": "Pagina-achtergrond verwijderd",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "De toestand van de MQTT-verbinding en het tijdstip van het laatste bericht, de waarden die uw abonnementen in gepushte waarden zetten en, als u het toestaat, knoppen, schakelaars en schuifregelaars voor de acties die op de computer zijn ingesteld. De broker, de abonnementen en de acties stelt u in via Instellingen › Algemeen › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Acties om te tonen, op hun ID, gescheiden door komma's (Instellingen › Algemeen › MQTT › Acties)",
@@ -10425,6 +10536,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex-afspeellijsten (geen aangevinkt = alle)"
     },
     "panel": {
+      "Search in playlist": "Zoeken in playlist",
+      "Previous page": "Vorige pagina",
+      "Next page": "Volgende pagina",
+      "Page {n} of {m}": "Pagina {n} van {m}",
+      "In {p}": "In {p}",
+      "Like": "Leuk",
       "Play": "Speel af",
       "Songs": "Nummers",
       "{n} songs": "{n} nummers",
@@ -10872,6 +10989,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   },
   "pl": {
     "strings": {
+      "s.pages.ipadRowsOn": "Układ iPada: „Więcej wierszy na tablecie” (Ekran) jest teraz włączone. Zapisz, aby wysłać to do iPada.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Uruchamiaj z systemem Windows",
+      "s.autostart.label": "Uruchamiaj PhoneBox po zalogowaniu do Windows (w zasobniku, bez otwierania okna)",
+      "s.kiosk.followScreen": "Podążaj za ekranem komputera: panel robi się czarny i pozwala telefonowi lub iPadowi zasnąć, gdy Windows jest zablokowany, uśpiony, ma wyłączony ekran lub pokazuje wygaszacz (USB lub Wi-Fi)",
       "s.llamaswap.title": "Statystyki llama-swap",
       "s.llamaswap.hint": "Pokaż lokalny router LLM na widgetzie llama-swap: które modele są załadowane, trwające żądania z czasem trwania, żądania i tokeny z dziś, a także prędkość generowania (domyślnie wyłączone). Na telefon trafiają tylko liczniki, nazwy modeli oraz identyfikator i czas trwania każdego trwającego żądania — nigdy prompty, żądania ani odpowiedzi. Wysyłana jest też wersja routera i czas ostatniego żądania.",
       "s.llamaswap.url": "Adres serwera (puste = wyłączone)",
@@ -11441,6 +11563,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Nie ustawiono"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Otwarte aplikacje komputera w rzędzie jak Dock na Macu, z ikonami (Windows): kropka oznacza tę na wierzchu, dotknięcie przenosi jedną na wierzch.",
+      "Page wallpaper": "Tapeta strony",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Własny obraz tylko za tą stroną, nad ogólną tapetą, z własnym Przyciemnieniem. Rozmycie pochodzi z Ekran › Tapeta.",
+      "Choose picture…": "Wybierz obraz…",
+      "Page wallpaper saved": "Zapisano tapetę strony",
+      "Page wallpaper removed": "Usunięto tapetę strony",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "Stan połączenia MQTT i czas ostatniej wiadomości, wartości, które Twoje subskrypcje zapisują jako wartości wysłane, oraz — jeśli na to zezwolisz — przyciski, przełączniki i suwaki dla akcji ustawionych na komputerze. Brokera, subskrypcje i akcje ustawia się w Ustawienia › Ogólne › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Akcje do pokazania, według ich ID, oddzielone przecinkami (Ustawienia › Ogólne › MQTT › Akcje)",
@@ -12185,6 +12314,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlisty Plex (żadna zaznaczona = wszystkie)"
     },
     "panel": {
+      "Search in playlist": "Szukaj w playliście",
+      "Previous page": "Poprzednia strona",
+      "Next page": "Następna strona",
+      "Page {n} of {m}": "Strona {n} z {m}",
+      "In {p}": "W {p}",
+      "Like": "Lubię to",
       "Play": "Odtwórz",
       "Songs": "Utwory",
       "{n} songs": "Utwory: {n}",
@@ -12632,6 +12767,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   },
   "ru": {
     "strings": {
+      "s.pages.ipadRowsOn": "Макет iPad: «Больше строк на планшете» (Экран) теперь включено. Сохраните, чтобы отправить на iPad.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Запуск вместе с Windows",
+      "s.autostart.label": "Запускать PhoneBox при входе в Windows (в области уведомлений, без окна)",
+      "s.kiosk.followScreen": "Следовать за экраном ПК: панель становится чёрной и даёт телефону или iPad уснуть, пока Windows заблокирована, спит, с выключенным экраном или с заставкой (USB или Wi-Fi)",
       "s.llamaswap.title": "Статистика llama-swap",
       "s.llamaswap.hint": "Показывает локальный LLM-роутер на виджете llama-swap: какие модели загружены, текущие запросы с их длительностью, запросы и токены за сегодня, а также скорость генерации (выключено по умолчанию). На телефон отправляются только счётчики, названия моделей, а также идентификатор и длительность каждого текущего запроса — никогда промпты, запросы и ответы. Также отправляются версия роутера и время последнего запроса.",
       "s.llamaswap.url": "Адрес сервера (пусто = выкл.)",
@@ -13201,6 +13341,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Не задано"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Открытые приложения компьютера в ряд, как в Dock на Mac, с их значками (Windows): точка отмечает активное, касание выводит приложение на передний план.",
+      "Page wallpaper": "Фон страницы",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Своя картинка только за этой страницей, поверх общего фона, со своим Затемнением. Размытие берётся из Экран › Фон.",
+      "Choose picture…": "Выбрать картинку…",
+      "Page wallpaper saved": "Фон страницы сохранён",
+      "Page wallpaper removed": "Фон страницы удалён",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "Состояние подключения MQTT и время последнего сообщения, значения, которые ваши подписки записывают в присланные значения, и, если вы разрешите, кнопки, переключатели и ползунки для действий, настроенных на компьютере. Брокер, подписки и действия настраиваются в Настройки › Общие › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Показываемые действия по их ID, через запятую (Настройки › Общие › MQTT › Действия)",
@@ -14042,6 +14189,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "this page": "эта страница"
     },
     "panel": {
+      "Search in playlist": "Поиск в плейлисте",
+      "Previous page": "Предыдущая страница",
+      "Next page": "Следующая страница",
+      "Page {n} of {m}": "Страница {n} из {m}",
+      "In {p}": "В «{p}»",
+      "Like": "Нравится",
       "Play": "Воспроизвести",
       "Songs": "Песни",
       "{n} songs": "Песен: {n}",
@@ -14512,6 +14665,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   },
   "el": {
     "strings": {
+      "s.pages.ipadRowsOn": "Διάταξη iPad: το «Περισσότερες σειρές σε tablet» (Οθόνη) είναι τώρα ενεργό. Αποθηκεύστε για να σταλεί στο iPad.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Εκκίνηση με τα Windows",
+      "s.autostart.label": "Εκτέλεση του PhoneBox κατά τη σύνδεση στα Windows (στην περιοχή ειδοποιήσεων, χωρίς παράθυρο)",
+      "s.kiosk.followScreen": "Ακολούθηση της οθόνης του υπολογιστή: ο πίνακας γίνεται μαύρος και αφήνει το τηλέφωνο ή το iPad να κοιμηθεί όσο τα Windows είναι κλειδωμένα, σε αναστολή, με σβηστή οθόνη ή με προφύλαξη οθόνης (USB ή Wi-Fi)",
       "s.llamaswap.title": "Στατιστικά llama-swap",
       "s.llamaswap.hint": "Εμφανίζει τον τοπικό δρομολογητή LLM σε ένα widget llama-swap: ποια μοντέλα είναι φορτωμένα, οι αιτήσεις που βρίσκονται εν εξελίξει με τον χρόνο που έχουν πάρει, οι αιτήσεις και τα tokens για σήμερα, και η ταχύτητα παραγωγής (απενεργοποιημένο κατά προεπιλογή). Στο τηλέφωνο αποστέλλονται μόνο μετρητές, ονόματα μοντέλων, και το id και ο χρόνος κάθε ενεργής αίτησης — ποτέ prompts, αιτήσεις ή απαντήσεις. Αποστέλλονται επίσης η έκδοση του δρομολογητή και η ώρα του τελευταίου αιτήματος.",
       "s.llamaswap.url": "Διεύθυνση διακομιστή (κενή = απενεργοποίηση)",
@@ -14615,6 +14773,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Μη ορισμένο"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Οι ανοιχτές εφαρμογές του υπολογιστή σε σειρά όπως το Dock του Mac, με τα εικονίδιά τους (Windows): η τελεία δείχνει αυτή που είναι μπροστά, ένα πάτημα φέρνει μία μπροστά.",
+      "Page wallpaper": "Φόντο σελίδας",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Μια δική σας εικόνα μόνο πίσω από αυτή τη σελίδα, πάνω από το γενικό φόντο, με δικό της Σκούρεμα. Το Θόλωμα έρχεται από Οθόνη › Φόντο.",
+      "Choose picture…": "Επιλογή εικόνας…",
+      "Page wallpaper saved": "Το φόντο της σελίδας αποθηκεύτηκε",
+      "Page wallpaper removed": "Το φόντο της σελίδας αφαιρέθηκε",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "Η κατάσταση της σύνδεσης MQTT και η ώρα του τελευταίου μηνύματος, οι τιμές που βάζουν οι εγγραφές σας στις ωθημένες τιμές και, αν το επιτρέψετε, κουμπιά, διακόπτες και ρυθμιστικά για τις ενέργειες που ορίζονται στον υπολογιστή. Ο broker, οι εγγραφές και οι ενέργειες ορίζονται στις Ρυθμίσεις › Γενικά › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Ενέργειες προς εμφάνιση, με τα ID τους, χωρισμένα με κόμματα (Ρυθμίσεις › Γενικά › MQTT › Ενέργειες)",
@@ -14639,6 +14804,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Λίστες Plex (καμία επιλεγμένη = όλες)"
     },
     "panel": {
+      "Search in playlist": "Αναζήτηση στη λίστα",
+      "Previous page": "Προηγούμενη σελίδα",
+      "Next page": "Επόμενη σελίδα",
+      "Page {n} of {m}": "Σελίδα {n} από {m}",
+      "In {p}": "Στο {p}",
+      "Like": "Μου αρέσει",
       "Play": "Αναπαραγωγή",
       "Songs": "Τραγούδια",
       "{n} songs": "{n} τραγούδια",
@@ -15086,6 +15257,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   },
   "vi": {
     "strings": {
+      "s.pages.ipadRowsOn": "Bố cục iPad: “Thêm hàng trên máy tính bảng” (Màn hình) đã bật. Lưu để gửi sang iPad.",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Khởi động cùng Windows",
+      "s.autostart.label": "Chạy PhoneBox khi đăng nhập Windows (trong khay hệ thống, không mở cửa sổ)",
+      "s.kiosk.followScreen": "Theo màn hình PC: bảng điều khiển chuyển đen và để điện thoại hoặc iPad ngủ khi Windows bị khóa, đang ngủ, tắt màn hình hoặc hiện trình bảo vệ màn hình (USB hoặc Wi-Fi)",
       "s.llamaswap.title": "Thống kê llama-swap",
       "s.llamaswap.hint": "Hiển thị bộ định tuyến LLM cục bộ trên widget llama-swap: mô hình nào đang tải, các yêu cầu đang chạy kèm thời gian đã chạy, yêu cầu và token hôm nay, cùng tốc độ sinh (tắt theo mặc định). Chỉ bộ đếm, tên mô hình, cùng id và thời gian của mỗi yêu cầu đang chạy được gửi lên điện thoại — không bao giờ gửi prompt, yêu cầu hay phản hồi. Phiên bản bộ định tuyến và thời điểm yêu cầu cuối cùng cũng được gửi.",
       "s.llamaswap.url": "Địa chỉ máy chủ (trống = tắt)",
@@ -15189,6 +15365,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Chưa đặt"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Các ứng dụng đang mở của máy tính xếp thành hàng như Dock trên Mac, kèm biểu tượng (Windows): dấu chấm đánh dấu ứng dụng ở phía trước, chạm để đưa một ứng dụng lên trước.",
+      "Page wallpaper": "Hình nền trang",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "Một ảnh của riêng bạn chỉ sau trang này, phủ lên hình nền chung, với mức Làm tối riêng. Làm mờ lấy từ Màn hình › Hình nền.",
+      "Choose picture…": "Chọn ảnh…",
+      "Page wallpaper saved": "Đã lưu hình nền trang",
+      "Page wallpaper removed": "Đã xóa hình nền trang",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "Trạng thái kết nối MQTT và thời điểm của tin nhắn cuối cùng, các giá trị mà các đăng ký của bạn đưa vào giá trị được đẩy và, nếu bạn cho phép, các nút, công tắc và thanh trượt cho các hành động đặt trên máy tính. Broker, các đăng ký và hành động được đặt trong Cài đặt › Chung › MQTT.",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "Hành động hiển thị, theo ID, cách nhau bằng dấu phẩy (Cài đặt › Chung › MQTT › Hành động)",
@@ -15213,6 +15396,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Danh sách phát Plex (không chọn = tất cả)"
     },
     "panel": {
+      "Search in playlist": "Tìm trong danh sách phát",
+      "Previous page": "Trang trước",
+      "Next page": "Trang sau",
+      "Page {n} of {m}": "Trang {n}/{m}",
+      "In {p}": "Trong {p}",
+      "Like": "Thích",
       "Play": "Phát",
       "Songs": "Bài hát",
       "{n} songs": "{n} bài hát",
@@ -15660,6 +15849,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   },
   "zh": {
     "strings": {
+      "s.pages.ipadRowsOn": "iPad 布局：“平板上更多行”（显示）现已开启。保存后发送到 iPad。",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "随 Windows 启动",
+      "s.autostart.label": "登录 Windows 时运行 PhoneBox（在系统托盘中，不打开窗口）",
+      "s.kiosk.followScreen": "跟随电脑屏幕：Windows 锁定、睡眠、关闭显示器或显示屏幕保护程序时，面板变黑并让手机或 iPad 休眠（USB 或 Wi-Fi）",
       "s.llamaswap.title": "llama-swap 统计",
       "s.llamaswap.hint": "在 llama-swap 小组件上显示本地 LLM 路由器：当前加载的模型、进行中的请求及其已用时间、今日的请求数和 token 数，以及生成速度（默认关闭）。只有计数器、模型名称以及每个进行中请求的 id 和已用时间会发送到手机——绝不发送提示词、请求或响应。 还会发送路由器版本和最后一次请求的时间。",
       "s.llamaswap.url": "服务器地址（留空 = 关闭）",
@@ -16229,6 +16423,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "未设置"
     },
     "catalog": {
+      "Dock": "程序坞",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "电脑上打开的应用排成一行，像 Mac 的程序坞，带图标（Windows）：圆点标记最前面的应用，轻点可把它调到前面。",
+      "Page wallpaper": "页面壁纸",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "只在此页面后面显示你自己的图片，叠在通用壁纸之上，并有自己的变暗。模糊来自 显示 › 壁纸。",
+      "Choose picture…": "选择图片…",
+      "Page wallpaper saved": "页面壁纸已保存",
+      "Page wallpaper removed": "页面壁纸已移除",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "MQTT 连接的状态和最后一条消息的时间、你的订阅放进推送值中的值，以及（如果你允许）用于电脑上所设操作的按钮、开关和滑块。broker、订阅和操作在 设置 › 常规 › MQTT 中设置。",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "要显示的操作，按 ID，用逗号分隔（设置 › 常规 › MQTT › 操作）",
@@ -16973,6 +17174,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex 播放列表（未勾选 = 全部）"
     },
     "panel": {
+      "Search in playlist": "在播放列表中搜索",
+      "Previous page": "上一页",
+      "Next page": "下一页",
+      "Page {n} of {m}": "第 {n} 页，共 {m} 页",
+      "In {p}": "在“{p}”中",
+      "Like": "喜欢",
       "Play": "播放",
       "Songs": "歌曲",
       "{n} songs": "{n} 首歌曲",

@@ -2,6 +2,11 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "zh-Hant": {
     "strings": {
+      "s.pages.ipadRowsOn": "iPad 版面：「平板上更多列」（顯示）現已開啟。儲存後傳送到 iPad。",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "隨 Windows 啟動",
+      "s.autostart.label": "登入 Windows 時執行 PhoneBox（在系統匣中，不開啟視窗）",
+      "s.kiosk.followScreen": "跟隨電腦螢幕：Windows 鎖定、睡眠、關閉螢幕或顯示螢幕保護程式時，面板變黑並讓手機或 iPad 休眠（USB 或 Wi-Fi）",
       "s.llamaswap.title": "llama-swap 統計",
       "s.llamaswap.hint": "在 llama-swap 小工具上顯示本地 LLM 路由器：目前載入的模型、進行中的請求及其已用時間、今日的請求數和 token 數，以及生成速度（預設關閉）。只有計數器、模型名稱以及每個進行中請求的 id 和已用時間會傳送到手機——絕不傳送提示詞、請求或回應。 也會傳送路由器版本和最後一次請求的時間。",
       "s.llamaswap.url": "伺服器位址（留空 = 關閉）",
@@ -447,6 +452,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.general.lead": "天氣、夜間模式、顯示行為與手機連線。",
       "s.weather.title": "天氣",
       "s.weather.searchCity": "搜尋城市",
+      "s.weather.phoneLocation": "使用手機的位置（Android）",
       "s.weather.searchPlaceholder": "例如：北京，上海…",
       "s.weather.searchBtn": "搜尋",
       "s.weather.displayName": "顯示名稱",
@@ -1210,6 +1216,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "未設定"
     },
     "catalog": {
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "電腦上開啟的 App 排成一列，就像 Mac 的 Dock，附上圖示（Windows）：圓點標示最前面的 App，點一下可將它移到前面。",
+      "Page wallpaper": "頁面背景圖片",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "只在此頁面後方顯示你自己的圖片，疊在一般背景圖片之上，並有自己的變暗。模糊來自 顯示 › 背景圖片。",
+      "Choose picture…": "選擇圖片…",
+      "Page wallpaper saved": "已儲存頁面背景圖片",
+      "Page wallpaper removed": "已移除頁面背景圖片",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "MQTT 連線的狀態和最後一則訊息的時間、你的訂閱放進推送值中的值，以及（如果你允許）用於電腦上所設動作的按鈕、開關和滑桿。broker、訂閱和動作在 設定 › 一般 › MQTT 中設定。",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "要顯示的動作，依 ID，以逗號分隔（設定 › 一般 › MQTT › 動作）",
@@ -1969,6 +1982,12 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex 播放清單（未勾選 = 全部）"
     },
     "panel": {
+      "Search in playlist": "在播放列表中搜尋",
+      "Previous page": "上一頁",
+      "Next page": "下一頁",
+      "Page {n} of {m}": "第 {n} 頁，共 {m} 頁",
+      "In {p}": "在「{p}」中",
+      "Like": "喜歡",
       "Play": "播放",
       "Songs": "歌曲",
       "{n} songs": "{n} 首歌曲",
