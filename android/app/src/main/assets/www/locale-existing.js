@@ -610,6 +610,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Nicht festgelegt"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Nur dieser Host (leer: alle)",
       "Servers": "Server",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Deine Linux-Server über SSH im Zenith-Stil: CPU mit Verlauf, Arbeitsspeicher, Swap, Festplatten, Netzwerk, Last und die wichtigsten Prozesse. Die Hosts werden in den Einstellungen der Mac-App eingetragen (nur Mac).",
       "Show the top processes": "Die wichtigsten Prozesse anzeigen",
@@ -1365,9 +1366,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "SSH-Hosts in den Einstellungen auf dem Mac hinzufügen",
-      "up {t}": "seit {t} aktiv",
-      "Swap": "Swap",
-      "Load": "Last",
       "Search in playlist": "In der Playlist suchen",
       "Previous page": "Vorherige Seite",
       "Next page": "Nächste Seite",
@@ -2395,6 +2393,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Non défini"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Seulement cet hôte (vide : tous)",
       "Servers": "Serveurs",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Vos serveurs Linux via SSH, façon Zenith : processeur avec son historique, mémoire, swap, disques, réseau, charge et les principaux processus. Les hôtes se listent dans les réglages de l'app Mac (Mac uniquement).",
       "Show the top processes": "Afficher les principaux processus",
@@ -3150,9 +3149,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "Ajoutez des hôtes SSH dans les réglages sur le Mac",
-      "up {t}": "actif depuis {t}",
-      "Swap": "Swap",
-      "Load": "Charge",
       "Search in playlist": "Rechercher dans la playlist",
       "Previous page": "Page précédente",
       "Next page": "Page suivante",
@@ -4180,6 +4176,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Sin definir"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Solo este host (vacío: todos)",
       "Servers": "Servidores",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Tus servidores Linux por SSH, al estilo Zenith: CPU con su historial, memoria, swap, discos, red, carga y los procesos principales. Los hosts se indican en los ajustes de la app de Mac (solo Mac).",
       "Show the top processes": "Mostrar los procesos principales",
@@ -4935,9 +4932,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "Añade hosts SSH en los ajustes del Mac",
-      "up {t}": "activo desde hace {t}",
-      "Swap": "Swap",
-      "Load": "Carga",
       "Search in playlist": "Buscar en la playlist",
       "Previous page": "Página anterior",
       "Next page": "Página siguiente",
@@ -5960,6 +5954,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Non impostato"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Solo questo host (vuoto: tutti)",
       "Servers": "Server",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "I tuoi server Linux via SSH, in stile Zenith: CPU con la sua cronologia, memoria, swap, dischi, rete, carico e i processi principali. Gli host si elencano nelle impostazioni dell'app Mac (solo Mac).",
       "Show the top processes": "Mostra i processi principali",
@@ -6717,9 +6712,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "Aggiungi host SSH nelle impostazioni sul Mac",
-      "up {t}": "attivo da {t}",
-      "Swap": "Swap",
-      "Load": "Carico",
       "Play": "Riproduci",
       "Shuffle": "Casuale",
       "Songs": "Brani",
@@ -7761,6 +7753,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Não definido"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Só este anfitrião (vazio: todos)",
       "Servers": "Servidores",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Os seus servidores Linux por SSH, ao estilo Zenith: CPU com o histórico, memória, swap, discos, rede, carga e os processos principais. Os anfitriões indicam-se nas definições da app do Mac (só Mac).",
       "Show the top processes": "Mostrar os processos principais",
@@ -8516,9 +8509,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "Adicione anfitriões SSH nas definições do Mac",
-      "up {t}": "ativo há {t}",
-      "Swap": "Swap",
-      "Load": "Carga",
       "Search in playlist": "Procurar na playlist",
       "Previous page": "Página anterior",
       "Next page": "Página seguinte",
@@ -9083,6 +9073,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Não definido"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Só este host (vazio: todos)",
       "Servers": "Servidores",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Seus servidores Linux por SSH, no estilo Zenith: CPU com histórico, memória, swap, discos, rede, carga e os principais processos. Os hosts ficam nas configurações do app do Mac (só Mac).",
       "Show the top processes": "Mostrar os principais processos",
@@ -9115,9 +9106,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "Adicione hosts SSH nas configurações do Mac",
-      "up {t}": "ativo há {t}",
-      "Swap": "Swap",
-      "Load": "Carga",
       "Search in playlist": "Buscar na playlist",
       "Previous page": "Página anterior",
       "Next page": "Próxima página",
@@ -9827,6 +9815,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Niet ingesteld"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Alleen deze host (leeg: allemaal)",
       "Servers": "Servers",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Je Linux-servers via SSH, in Zenith-stijl: CPU met geschiedenis, geheugen, swap, schijven, netwerk, belasting en de belangrijkste processen. De hosts staan in de instellingen van de Mac-app (alleen Mac).",
       "Show the top processes": "De belangrijkste processen tonen",
@@ -10582,9 +10571,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "Voeg SSH-hosts toe in de instellingen op de Mac",
-      "up {t}": "{t} actief",
-      "Swap": "Swap",
-      "Load": "Belasting",
       "Search in playlist": "Zoeken in playlist",
       "Previous page": "Vorige pagina",
       "Next page": "Volgende pagina",
@@ -11612,6 +11598,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Nie ustawiono"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Tylko ten host (puste: wszystkie)",
       "Servers": "Serwery",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Twoje serwery Linux przez SSH w stylu Zenith: procesor z historią, pamięć, swap, dyski, sieć, obciążenie i najważniejsze procesy. Hosty podaje się w ustawieniach aplikacji na Maca (tylko Mac).",
       "Show the top processes": "Pokaż najważniejsze procesy",
@@ -12367,9 +12354,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "Dodaj hosty SSH w ustawieniach na Macu",
-      "up {t}": "działa od {t}",
-      "Swap": "Swap",
-      "Load": "Obciążenie",
       "Search in playlist": "Szukaj w playliście",
       "Previous page": "Poprzednia strona",
       "Next page": "Następna strona",
@@ -13397,6 +13381,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Не задано"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Только этот хост (пусто: все)",
       "Servers": "Серверы",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Ваши Linux-серверы по SSH в стиле Zenith: процессор с историей, память, swap, диски, сеть, нагрузка и главные процессы. Хосты задаются в настройках приложения для Mac (только Mac).",
       "Show the top processes": "Показывать главные процессы",
@@ -14249,9 +14234,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "Добавьте SSH-хосты в настройках на Mac",
-      "up {t}": "работает {t}",
-      "Swap": "Swap",
-      "Load": "Нагрузка",
       "Search in playlist": "Поиск в плейлисте",
       "Previous page": "Предыдущая страница",
       "Next page": "Следующая страница",
@@ -14836,6 +14818,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Μη ορισμένο"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Μόνο αυτός ο κεντρικός υπολογιστής (κενό: όλοι)",
       "Servers": "Διακομιστές",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Οι διακομιστές Linux σας μέσω SSH, σε στιλ Zenith: CPU με το ιστορικό της, μνήμη, swap, δίσκοι, δίκτυο, φορτίο και οι κύριες διεργασίες. Οι κεντρικοί υπολογιστές ορίζονται στις ρυθμίσεις της εφαρμογής Mac (μόνο Mac).",
       "Show the top processes": "Εμφάνιση των κύριων διεργασιών",
@@ -14871,9 +14854,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "Προσθέστε κεντρικούς υπολογιστές SSH στις ρυθμίσεις του Mac",
-      "up {t}": "σε λειτουργία {t}",
-      "Swap": "Swap",
-      "Load": "Φορτίο",
       "Search in playlist": "Αναζήτηση στη λίστα",
       "Previous page": "Προηγούμενη σελίδα",
       "Next page": "Επόμενη σελίδα",
@@ -15435,6 +15415,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Chưa đặt"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Chỉ máy chủ này (để trống: tất cả)",
       "Servers": "Máy chủ",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Các máy chủ Linux của bạn qua SSH, kiểu Zenith: CPU kèm lịch sử, bộ nhớ, swap, ổ đĩa, mạng, tải và các tiến trình hàng đầu. Danh sách máy chủ đặt trong cài đặt của ứng dụng Mac (chỉ Mac).",
       "Show the top processes": "Hiện các tiến trình hàng đầu",
@@ -15470,9 +15451,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "Thêm máy chủ SSH trong cài đặt trên Mac",
-      "up {t}": "hoạt động {t}",
-      "Swap": "Swap",
-      "Load": "Tải",
       "Search in playlist": "Tìm trong danh sách phát",
       "Previous page": "Trang trước",
       "Next page": "Trang sau",
@@ -16500,6 +16478,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "未设置"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "仅此主机（留空：全部）",
       "Servers": "服务器",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "通过 SSH 查看你的 Linux 服务器，Zenith 风格：CPU 及其历史、内存、交换区、磁盘、网络、负载和占用最高的进程。主机在 Mac 应用的设置中列出（仅限 Mac）。",
       "Show the top processes": "显示占用最高的进程",
@@ -17255,9 +17234,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "在 Mac 上的设置中添加 SSH 主机",
-      "up {t}": "已运行 {t}",
-      "Swap": "交换区",
-      "Load": "负载",
       "Search in playlist": "在播放列表中搜索",
       "Previous page": "上一页",
       "Next page": "下一页",

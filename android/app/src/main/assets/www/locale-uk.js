@@ -1216,6 +1216,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Не задано"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "Лише цей хост (порожньо: усі)",
       "Servers": "Сервери",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Ваші Linux-сервери через SSH у стилі Zenith: процесор з історією, пам'ять, swap, диски, мережа, навантаження та головні процеси. Хости вказуються в налаштуваннях застосунку для Mac (лише Mac).",
       "Show the top processes": "Показувати головні процеси",
@@ -1986,9 +1987,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "Додайте SSH-хости в налаштуваннях на Mac",
-      "up {t}": "працює {t}",
-      "Swap": "Swap",
-      "Load": "Навантаження",
       "Search in playlist": "Пошук у плейлисті",
       "Previous page": "Попередня сторінка",
       "Next page": "Наступна сторінка",

@@ -1216,6 +1216,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "ยังไม่ตั้งค่า"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "เฉพาะโฮสต์นี้ (เว้นว่าง: ทั้งหมด)",
       "Servers": "เซิร์ฟเวอร์",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "เซิร์ฟเวอร์ Linux ของคุณผ่าน SSH แบบ Zenith: CPU พร้อมประวัติ หน่วยความจำ สวอป ดิสก์ เครือข่าย โหลด และโปรเซสที่ใช้มากที่สุด ระบุโฮสต์ได้ในการตั้งค่าของแอป Mac (เฉพาะ Mac)",
       "Show the top processes": "แสดงโปรเซสที่ใช้มากที่สุด",
@@ -1986,9 +1987,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "เพิ่มโฮสต์ SSH ในการตั้งค่าบน Mac",
-      "up {t}": "ทำงานมา {t}",
-      "Swap": "สวอป",
-      "Load": "โหลด",
       "Search in playlist": "ค้นหาในเพลย์ลิสต์",
       "Previous page": "หน้าก่อนหน้า",
       "Next page": "หน้าถัดไป",

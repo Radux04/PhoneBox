@@ -1216,6 +1216,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "غير محدد"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "هذا الخادم فقط (فارغ: الكل)",
       "Servers": "الخوادم",
       "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "خوادم Linux الخاصة بك عبر SSH بأسلوب Zenith: المعالج مع سجله، والذاكرة، والتبديل، والأقراص، والشبكة، والحمل، وأهم العمليات. تُدرج الخوادم في إعدادات تطبيق Mac (على Mac فقط).",
       "Show the top processes": "إظهار أهم العمليات",
@@ -2022,9 +2023,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
     },
     "panel": {
       "Add SSH hosts in the settings on the Mac": "أضف خوادم SSH في الإعدادات على Mac",
-      "up {t}": "يعمل منذ {t}",
-      "Swap": "التبديل",
-      "Load": "الحمل",
       "Search in playlist": "البحث في قائمة التشغيل",
       "Previous page": "الصفحة السابقة",
       "Next page": "الصفحة التالية",

@@ -215,15 +215,22 @@ func transcriptTest() {
 
 func serversTest() {
     precondition(Servers.valid("nas") && Servers.valid("root@10.0.0.2") && !Servers.valid("-oProxyCommand=x") && !Servers.valid("a b") && !Servers.valid("a;b"))
-    let out = ["cpu  100 0 50 800 50 0 0 0 0 0", "MemTotal:  8000 kB\nMemAvailable: 2000 kB\nSwapTotal: 1000 kB\nSwapFree: 1000 kB",
+    let out = ["cpu  100 0 50 800 50 0 0 0 0 0\ncpu0 50 0 25 400 25 0 0 0\ncpu1 50 0 25 400 25 0 0 0",
+               "MemTotal:  8000 kB\nMemFree: 1000 kB\nMemAvailable: 2000 kB\nBuffers: 100 kB\nCached: 900 kB\nSwapTotal: 1000 kB\nSwapFree: 1000 kB",
                "0.50 0.40 0.30 1/200 999", "3600.5 7000.0",
                "Inter-|   Receive\n face |bytes\n    lo: 999 0 0 0 0 0 0 0 999 0 0 0 0 0 0 0\n  eth0: 1000 5 0 0 0 0 0 0 2000 5 0 0 0 0 0 0",
                "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/sda1 1000 400 600 40% /\ntmpfs 10 1 9 10% /run\n/dev/sda1 1000 400 600 40% /var/lib/docker\n/dev/md0 9000 100 8900 2% /srv/dev-disk-by-uuid-a38b",
-               "%CPU %MEM COMMAND\n12.5  3.0 java -jar\n 1.0  0.1 sshd", "4", "nas"].joined(separator: "\n@@\n") + "\n"
+               "    PID USER     %CPU %MEM   RSS COMMAND\n   42 root     12.5  3.0  2048 java\n  7 www-data  1.0  0.1  10 nginx",
+               "2", "nas", "model name\t: Intel(R) Xeon(R) CPU", "6.1.0-28-amd64", "45000"].joined(separator: "\n@@\n") + "\n"
     let s = Servers.parse(out)!
-    precondition(s.cpu.total == 1000 && s.cpu.busy == 150 && s.net.rx == 1000 && s.net.tx == 2000)
-    let v = s.view
-    precondition(v["name"] as? String == "nas" && v["cores"] as? Int == 4 && (v["mem"] as? [Int]) == [6_144_000, 8_192_000] && (v["swap"] as? [Int]) == [0, 1_024_000])
-    precondition((v["disks"] as? [[String: Any]])?.map { $0["mount"] as! String } == ["/", "md0"] && (v["procs"] as? [[String: Any]])?.first?["name"] as? String == "java -jar")
+    precondition(s.cpu.count == 3 && s.cpu[0].total == 1000 && s.cpu[0].busy == 150 && s.net.rx == 1000 && s.net.tx == 2000)
+    let v = s.view, mem = v["mem"] as! [String: Int]
+    precondition(v["name"] as? String == "nas" && v["ncpu"] as? Int == 2 && mem["used"] == 6_144_000 && mem["cached"] == 1_024_000 && (v["swap"] as? [Int]) == [0, 1_024_000])
+    precondition(v["model"] as? String == "Intel(R) Xeon(R) CPU" && v["kernel"] as? String == "6.1.0-28-amd64" && v["temp"] as? Double == 45)
+    precondition((v["disks"] as? [[String: Any]])?.map { $0["mount"] as! String } == ["/", "md0"])
+    let procs = v["procs"] as! [[String: Any]]
+    precondition(procs.count == 2 && procs[0]["pid"] as? Int == 42 && procs[0]["user"] as? String == "root" && procs[0]["rss"] as? Int == 2_097_152 && procs[1]["name"] as? String == "nginx")
+    // an older reply without the model, kernel and temperature still reads
+    precondition(Servers.parse(out.components(separatedBy: "\n@@\n").prefix(9).joined(separator: "\n@@\n") + "\n")?.view["temp"] == nil)
     precondition(Servers.parse("garbage") == nil)
 }
