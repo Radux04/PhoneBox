@@ -1216,6 +1216,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "غير محدد"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "هذا الخادم فقط (فارغ: الكل)",
+      "Servers": "الخوادم",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "خوادم Linux الخاصة بك عبر SSH بأسلوب Zenith: المعالج مع سجله، والذاكرة، والتبديل، والأقراص، والشبكة، والحمل، وأهم العمليات. تُدرج الخوادم في إعدادات تطبيق Mac (على Mac فقط).",
+      "Show the top processes": "إظهار أهم العمليات",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "التطبيقات المفتوحة على الكمبيوتر في صف مثل Dock في Mac، مع أيقوناتها (Windows): تشير النقطة إلى التطبيق في المقدمة، ونقرة تجلب أحدها إلى المقدمة.",
       "Page wallpaper": "خلفية الصفحة",
@@ -2018,6 +2022,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "قوائم تشغيل Plex (دون تحديد = الكل)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "أضف خوادم SSH في الإعدادات على Mac",
       "Search in playlist": "البحث في قائمة التشغيل",
       "Previous page": "الصفحة السابقة",
       "Next page": "الصفحة التالية",

@@ -1216,6 +1216,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "सेट नहीं"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "सिर्फ़ यह होस्ट (खाली: सभी)",
+      "Servers": "सर्वर",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "SSH से आपके Linux सर्वर, Zenith की तरह: CPU और उसका इतिहास, मेमोरी, स्वैप, डिस्क, नेटवर्क, लोड और सबसे ज़्यादा चलने वाली प्रोसेस। होस्ट Mac ऐप की सेटिंग में लिखे जाते हैं (सिर्फ़ Mac)।",
+      "Show the top processes": "सबसे ज़्यादा चलने वाली प्रोसेस दिखाएँ",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "कंप्यूटर में खुले ऐप Mac के Dock की तरह एक पंक्ति में, अपने आइकन के साथ (Windows): बिंदु आगे वाले ऐप को दिखाता है, टैप करने पर वह ऐप आगे आ जाता है।",
       "Page wallpaper": "पेज का वॉलपेपर",
@@ -1982,6 +1986,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex प्लेलिस्ट (कोई चयनित नहीं = सभी)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Mac की सेटिंग में SSH होस्ट जोड़ें",
       "Search in playlist": "प्लेलिस्ट में खोजें",
       "Previous page": "पिछला पेज",
       "Next page": "अगला पेज",

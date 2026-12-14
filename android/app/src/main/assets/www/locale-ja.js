@@ -1216,6 +1216,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "未設定"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "このホストのみ（空欄: すべて）",
+      "Servers": "サーバー",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "SSH 経由の Linux サーバーを Zenith 風に表示：CPU とその履歴、メモリ、スワップ、ディスク、ネットワーク、負荷、上位のプロセス。ホストは Mac アプリの設定で指定します（Mac のみ）。",
+      "Show the top processes": "上位のプロセスを表示",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "コンピュータで開いている App を Mac の Dock のように一列に、アイコン付きで表示（Windows）：点が前面の App を示し、タップでその App を前面に出します。",
       "Page wallpaper": "ページの壁紙",
@@ -1982,6 +1986,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex プレイリスト（未選択 = すべて）"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Mac の設定で SSH ホストを追加してください",
       "Search in playlist": "プレイリスト内を検索",
       "Previous page": "前のページ",
       "Next page": "次のページ",

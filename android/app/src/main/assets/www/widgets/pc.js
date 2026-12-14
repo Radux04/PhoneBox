@@ -1,4 +1,4 @@
-import { $, API, D, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, r1, shortDur, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText } from '../main.js';
+import { $, API, D, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, r1, rateStr, shortDur, sizeCanvas, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText } from '../main.js';
 import { W } from '../registry.js';
 import { canKillAnywhere, dialEl, every } from './helpers.js';
 
@@ -1669,6 +1669,103 @@ W.docker = {
     };
     const tick = every(4000, async () => { await load(); render(); });
     return { update: () => { tick(); render(); } };
+  },
+};
+
+// Linux servers over SSH (the Mac app reads them), drawn like btop: a cpu box with a dot graph and a bar per core, mem
+// with disks, net with download and upload graphs, and a process table. Its labels stay in English, as in btop.
+const BT_GRAD = ['#77ca9b', '#cbc06c', '#dc4c4c'];
+const btColor = (f) => (f < 0.5 ? mix(BT_GRAD[0], BT_GRAD[1], f * 2) : mix(BT_GRAD[1], BT_GRAD[2], (f - 0.5) * 2));
+function mix(a, b, f) {
+  const p = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16);
+  return `rgb(${[0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * f)).join(',')})`;
+}
+// btop's braille graph as dots: the newest sample on the right, each column filled up to its value, coloured by height
+function btGraph(canvas, data, max, flip = false) {
+  if (!canvas.clientWidth || !canvas.clientHeight) return;
+  const [g, w, hh, dpr] = sizeCanvas(canvas);
+  g.clearRect(0, 0, w, hh);
+  const step = 3 * dpr, dot = 2 * dpr, rows = Math.floor(hh / step), cols = Math.floor(w / step);
+  const top = max || Math.max(1, ...(data || []));
+  (data || []).slice(-cols).reverse().forEach((v, i) => {
+    const n = Math.round(Math.min(1, v / top) * rows), x = w - (i + 1) * step;
+    for (let r = 0; r < Math.max(n, v > 0 ? 1 : 0); r++) {
+      g.fillStyle = btColor(r / Math.max(1, rows - 1));
+      g.fillRect(x, flip ? r * step : hh - (r + 1) * step + (step - dot), dot, dot);
+    }
+  });
+}
+const btBytes = (b) => {
+  if (b == null) return '—';
+  const u = ['B', 'K', 'M', 'G', 'T', 'P'];
+  let i = 0;
+  while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+  return (b >= 100 || i === 0 ? Math.round(b) : b.toFixed(1)) + u[i];
+};
+const btUp = (s) => { const d = Math.floor(s / 86400), hr = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60); return (d ? d + 'd ' : '') + pad(hr) + ':' + pad(m); };
+function btMeter(f) {
+  const m = h('span', 'zt-meter'), cover = h('i');
+  cover.style.width = (100 - Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%';
+  m.append(cover);
+  return m;
+}
+const btBox = (cls, title, right, ...kids) => h('section', 'zt-box ' + cls, h('span', 'zt-t', title), right ? h('span', 'zt-t zt-r', right) : null, ...kids);
+
+W.servers = {
+  needs: ['tick'],
+  create(box, { o }) {
+    let data = null, failed = false;
+    const only = String(o.host || '').trim().toLowerCase();
+    const list = h('div', 'zt-list');
+    list.lang = 'en';
+    box.append(list);
+    const load = async () => { try { data = await api('/servers'); failed = false; } catch (_) { failed = true; return false; } };
+    const host = (s, graphs) => {
+      const title = s.name || s.host;
+      if (!s.ok) return h('div', 'zt-host down', btBox('zt-cpu', title, s.ok === false ? s.error : t('w.loading')));
+      const cpuGraph = h('canvas', 'zt-graph'), down = h('canvas', 'zt-graph'), up = h('canvas', 'zt-graph');
+      graphs.push(() => { btGraph(cpuGraph, s.hist?.cpu, 100); const top = Math.max(1, ...(s.hist?.rx || []), ...(s.hist?.tx || [])); btGraph(down, s.hist?.rx, top); btGraph(up, s.hist?.tx, top, true); });
+      const cpu = s.cpu ?? 0, cores = s.cores || [];
+      const pct = (v) => h('span', 'zt-n', (v == null ? '—' : Math.round(v)) + '%');
+      // many cores: no meter, the number in the meter's colour, so 24 fit in a few rows
+      const many = cores.length > 8;
+      const coreRows = cores.map((v, i) => { const n = pct(v); if (many) n.style.color = btColor(v / 100); return h('div', 'zt-core', h('span', 'zt-k', 'C' + i), many ? null : btMeter(v / 100), n); });
+      const mem = s.mem || {}, total = mem.total || 0;
+      const memRow = (label, v, of = total) => h('div', 'zt-mrow', h('span', 'zt-k', label), h('span', 'zt-v', btBytes(v)), btMeter(of ? v / of : 0), pct(of ? (v / of) * 100 : null));
+      const procs = o.procs === false ? null : btBox('zt-proc', 'proc', `${(s.procs || []).length} ▾cpu`,
+        h('div', 'zt-ph', h('span', 'zt-pid', 'Pid'), h('span', 'zt-pn', 'Program'), h('span', 'zt-pu', 'User'), h('span', 'zt-pm', 'MemB'), h('span', 'zt-pc', 'Cpu%')),
+        h('div', 'zt-pl', (s.procs || []).map((p) => h('div', 'zt-pr', h('span', 'zt-pid', p.pid), h('span', 'zt-pn', p.name), h('span', 'zt-pu', p.user),
+          h('span', 'zt-pm', btBytes(p.rss)), h('span', 'zt-pc', btMeter(Math.min(1, p.cpu / 100)), h('b', null, p.cpu.toFixed(1)))))));
+      return h('div', 'zt-host',
+        btBox('zt-cpu', 'cpu', `${title} · up ${btUp(s.uptime || 0)}`,
+          h('div', 'zt-cpu-main', h('div', 'zt-gwrap', cpuGraph, h('span', 'zt-big', Math.round(cpu) + '%')),
+            h('div', 'zt-side',
+              h('div', 'zt-model', [s.model, s.temp != null ? Math.round(s.temp) + '°C' : null].filter(Boolean).join('  ')),
+              h('div', 'zt-core zt-total', h('span', 'zt-k', 'CPU'), btMeter(cpu / 100), pct(cpu)),
+              h('div', 'zt-cores' + (many ? ' many' : ''), coreRows),
+              h('div', 'zt-load', `Load AVG: ${(s.load || []).map((x) => x.toFixed(2)).join(' ')}`)))),
+        h('div', 'zt-mid',
+          btBox('zt-mem', 'mem', 'Total: ' + btBytes(total),
+            h('div', 'zt-mcols',
+              h('div', 'zt-mcol', memRow('Used', mem.used), memRow('Avail', mem.avail), memRow('Cached', mem.cached),
+                s.swap?.[1] > 0 ? memRow('Swap', s.swap[0], s.swap[1]) : null),
+              (s.disks || []).length ? h('div', 'zt-mcol', h('div', 'zt-sub', 'disks'),
+                s.disks.map((d) => h('div', 'zt-mrow', h('span', 'zt-k', d.mount), h('span', 'zt-v', btBytes(d.total)), btMeter(d.total ? d.used / d.total : 0), pct(d.total ? (d.used / d.total) * 100 : null)))) : null)),
+          btBox('zt-net', 'net', s.kernel || '',
+            h('div', 'zt-nl', h('span', null, '▼ download'), h('b', null, rateStr(s.rx))), down,
+            h('div', 'zt-nl', h('span', null, '▲ upload'), h('b', null, rateStr(s.tx))), up)),
+        procs);
+    };
+    const render = () => {
+      if (!data) { list.replaceChildren(h('div', 'empty', failed ? t('w.unavailable') : t('w.loading'))); return; }
+      const hosts = (data.hosts || []).filter((s) => !only || s.host.toLowerCase() === only || (s.name || '').toLowerCase() === only);
+      if (!hosts.length) { list.replaceChildren(h('div', 'empty', data.hosts?.length ? only : tp('Add SSH hosts in the settings on the Mac'))); return; }
+      const graphs = [];
+      list.replaceChildren(...hosts.map((s) => host(s, graphs)));
+      requestAnimationFrame(() => graphs.forEach((f) => f()));
+    };
+    const tick = every(3000, async () => { const ok = await load(); render(); return ok; });
+    return { update: () => { tick(); if (!data) render(); } };
   },
 };
 
