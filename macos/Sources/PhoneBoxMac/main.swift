@@ -105,6 +105,7 @@ func selfTest() {
     precondition(NSDictionary(dictionary: try! ClaudeHook.edit(try! ClaudeHook.edit(installed, install: true), install: false)).isEqual(to: mine))
     precondition((try? ClaudeHook.edit(["hooks": 1], install: true)) == nil)
     transcriptTest()
+    serversTest()
     let cl = Quotas.claudeLimits(["five_hour": ["utilization": 18, "resets_at": "2026-12-03T20:00:00.123456+00:00"]])
     precondition(cl.count == 1 && cl[0]["percent"] as? Double == 18 && cl[0]["resetsAt"] is Int)
     let cx = Quotas.codexProvider("{\"payload\":{\"rate_limits\":{\"primary\":{\"used_percent\":12.5,\"window_minutes\":300,\"resets_at\":4102444800}}}}\n", updated: Date())
@@ -210,4 +211,19 @@ func transcriptTest() {
     // the self-test shares the app's defaults: the switch is not touched here
     let answer = Transcript.forPhone("claude:x", running: [])
     precondition(Transcript.on ? (answer["messages"] as? [Any])?.isEmpty == true : answer.count == 1) // not running: nothing; off: only enabled = false
+}
+
+func serversTest() {
+    precondition(Servers.valid("nas") && Servers.valid("root@10.0.0.2") && !Servers.valid("-oProxyCommand=x") && !Servers.valid("a b") && !Servers.valid("a;b"))
+    let out = ["cpu  100 0 50 800 50 0 0 0 0 0", "MemTotal:  8000 kB\nMemAvailable: 2000 kB\nSwapTotal: 1000 kB\nSwapFree: 1000 kB",
+               "0.50 0.40 0.30 1/200 999", "3600.5 7000.0",
+               "Inter-|   Receive\n face |bytes\n    lo: 999 0 0 0 0 0 0 0 999 0 0 0 0 0 0 0\n  eth0: 1000 5 0 0 0 0 0 0 2000 5 0 0 0 0 0 0",
+               "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/sda1 1000 400 600 40% /\ntmpfs 10 1 9 10% /run\n/dev/sda1 1000 400 600 40% /var/lib/docker\n/dev/md0 9000 100 8900 2% /srv/dev-disk-by-uuid-a38b",
+               "%CPU %MEM COMMAND\n12.5  3.0 java -jar\n 1.0  0.1 sshd", "4", "nas"].joined(separator: "\n@@\n") + "\n"
+    let s = Servers.parse(out)!
+    precondition(s.cpu.total == 1000 && s.cpu.busy == 150 && s.net.rx == 1000 && s.net.tx == 2000)
+    let v = s.view
+    precondition(v["name"] as? String == "nas" && v["cores"] as? Int == 4 && (v["mem"] as? [Int]) == [6_144_000, 8_192_000] && (v["swap"] as? [Int]) == [0, 1_024_000])
+    precondition((v["disks"] as? [[String: Any]])?.map { $0["mount"] as! String } == ["/", "md0"] && (v["procs"] as? [[String: Any]])?.first?["name"] as? String == "java -jar")
+    precondition(Servers.parse("garbage") == nil)
 }

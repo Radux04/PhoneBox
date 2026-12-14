@@ -1773,6 +1773,29 @@ html.beat-4 .obs-pill.on .obs-led { box-shadow: 0 0 34px rgba(239, 68, 68, .9); 
 .dk-btn { flex: 1; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); color: var(--text); border-radius: 9px; padding: 7px 0; font: inherit; font-size: 13px; font-weight: 600; }
 .dk-btn.danger { color: #fca5a5; border-color: rgba(239, 68, 68, .4); }
 .dk-btn.go { color: #86efac; border-color: rgba(34, 197, 94, .4); }
+.w-servers { padding: 9px 12px; display: flex; flex-direction: column; gap: 4px; }
+.w-servers .w-title { color: #38bdf8; }
+.sv-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; scrollbar-width: none; }
+.sv-host { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.sv-head { display: flex; align-items: baseline; gap: 6px; font-size: 14px; min-width: 0; }
+.sv-head b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-head small { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-dot { width: 8px; height: 8px; border-radius: 50%; background: #4b5563; flex-shrink: 0; align-self: center; }
+.sv-host.ok .sv-dot { background: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, .6); }
+.sv-host.down .sv-dot { background: #ef4444; }
+.sv-host.down small { color: #fca5a5; }
+.sv-cpu, .sv-bar, .sv-proc { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.sv-l, .sv-pn { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-v { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sv-spark { width: 100%; height: 26px; }
+.sv-track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.sv-track i { display: block; height: 100%; background: #38bdf8; border-radius: 3px; }
+.sv-cpu.warn .sv-v { color: #f59e0b; }
+.sv-bar.warn .sv-track i { background: #f59e0b; }
+.sv-bar.bad .sv-track i { background: #ef4444; }
+.sv-cpu.bad .sv-v { color: #ef4444; }
+.sv-meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sv-proc { grid-template-columns: minmax(0, 1fr) auto; }
 .w-agenda { padding: 9px 12px; display: flex; flex-direction: column; gap: 4px; }
 .w-agenda .w-title { color: #60a5fa; }
 .ag-err { color: #f59e0b; }

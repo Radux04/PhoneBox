@@ -610,6 +610,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Nicht festgelegt"
     },
     "catalog": {
+      "Servers": "Server",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Deine Linux-Server über SSH im Zenith-Stil: CPU mit Verlauf, Arbeitsspeicher, Swap, Festplatten, Netzwerk, Last und die wichtigsten Prozesse. Die Hosts werden in den Einstellungen der Mac-App eingetragen (nur Mac).",
+      "Show the top processes": "Die wichtigsten Prozesse anzeigen",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Die geöffneten Apps des Computers in einer Reihe wie im Dock des Mac, mit ihren Symbolen (Windows): Der Punkt markiert die vordere, ein Tippen holt eine nach vorn.",
       "Page wallpaper": "Seitenhintergrund",
@@ -1361,6 +1364,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex-Playlists (keine angekreuzt = alle)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "SSH-Hosts in den Einstellungen auf dem Mac hinzufügen",
+      "up {t}": "seit {t} aktiv",
+      "Swap": "Swap",
+      "Load": "Last",
       "Search in playlist": "In der Playlist suchen",
       "Previous page": "Vorherige Seite",
       "Next page": "Nächste Seite",
@@ -2388,6 +2395,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Non défini"
     },
     "catalog": {
+      "Servers": "Serveurs",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Vos serveurs Linux via SSH, façon Zenith : processeur avec son historique, mémoire, swap, disques, réseau, charge et les principaux processus. Les hôtes se listent dans les réglages de l'app Mac (Mac uniquement).",
+      "Show the top processes": "Afficher les principaux processus",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Les apps ouvertes de l'ordinateur en rangée comme le Dock du Mac, avec leurs icônes (Windows) : le point marque celle au premier plan, un appui en amène une devant.",
       "Page wallpaper": "Fond de la page",
@@ -3139,6 +3149,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlists Plex (aucune cochée = toutes)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Ajoutez des hôtes SSH dans les réglages sur le Mac",
+      "up {t}": "actif depuis {t}",
+      "Swap": "Swap",
+      "Load": "Charge",
       "Search in playlist": "Rechercher dans la playlist",
       "Previous page": "Page précédente",
       "Next page": "Page suivante",
@@ -4166,6 +4180,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Sin definir"
     },
     "catalog": {
+      "Servers": "Servidores",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Tus servidores Linux por SSH, al estilo Zenith: CPU con su historial, memoria, swap, discos, red, carga y los procesos principales. Los hosts se indican en los ajustes de la app de Mac (solo Mac).",
+      "Show the top processes": "Mostrar los procesos principales",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Las apps abiertas del ordenador en fila como el Dock del Mac, con sus iconos (Windows): el punto marca la que está delante y un toque trae una al frente.",
       "Page wallpaper": "Fondo de la página",
@@ -4917,6 +4934,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Listas de Plex (ninguna marcada = todas)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Añade hosts SSH en los ajustes del Mac",
+      "up {t}": "activo desde hace {t}",
+      "Swap": "Swap",
+      "Load": "Carga",
       "Search in playlist": "Buscar en la playlist",
       "Previous page": "Página anterior",
       "Next page": "Página siguiente",
@@ -5939,6 +5960,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Non impostato"
     },
     "catalog": {
+      "Servers": "Server",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "I tuoi server Linux via SSH, in stile Zenith: CPU con la sua cronologia, memoria, swap, dischi, rete, carico e i processi principali. Gli host si elencano nelle impostazioni dell'app Mac (solo Mac).",
+      "Show the top processes": "Mostra i processi principali",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Le app aperte sul computer in fila come il Dock del Mac, con le loro icone (Windows): il punto segna quella davanti, un tocco ne porta una davanti.",
       "Page wallpaper": "Sfondo della pagina",
@@ -6692,6 +6716,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlist Plex (nessuna selezionata = tutte)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Aggiungi host SSH nelle impostazioni sul Mac",
+      "up {t}": "attivo da {t}",
+      "Swap": "Swap",
+      "Load": "Carico",
       "Play": "Riproduci",
       "Shuffle": "Casuale",
       "Songs": "Brani",
@@ -7733,6 +7761,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Não definido"
     },
     "catalog": {
+      "Servers": "Servidores",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Os seus servidores Linux por SSH, ao estilo Zenith: CPU com o histórico, memória, swap, discos, rede, carga e os processos principais. Os anfitriões indicam-se nas definições da app do Mac (só Mac).",
+      "Show the top processes": "Mostrar os processos principais",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "As apps abertas do computador numa fila como a Dock do Mac, com os seus ícones (Windows): o ponto marca a que está à frente e um toque traz uma para a frente.",
       "Page wallpaper": "Fundo da página",
@@ -8484,6 +8515,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Listas do Plex (nenhuma marcada = todas)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Adicione anfitriões SSH nas definições do Mac",
+      "up {t}": "ativo há {t}",
+      "Swap": "Swap",
+      "Load": "Carga",
       "Search in playlist": "Procurar na playlist",
       "Previous page": "Página anterior",
       "Next page": "Página seguinte",
@@ -9048,6 +9083,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Não definido"
     },
     "catalog": {
+      "Servers": "Servidores",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Seus servidores Linux por SSH, no estilo Zenith: CPU com histórico, memória, swap, discos, rede, carga e os principais processos. Os hosts ficam nas configurações do app do Mac (só Mac).",
+      "Show the top processes": "Mostrar os principais processos",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Os apps abertos do computador em fila como o Dock do Mac, com seus ícones (Windows): o ponto marca o que está na frente e um toque traz um para a frente.",
       "Page wallpaper": "Papel de parede da página",
@@ -9076,6 +9114,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlists do Plex (nenhuma marcada = todas)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Adicione hosts SSH nas configurações do Mac",
+      "up {t}": "ativo há {t}",
+      "Swap": "Swap",
+      "Load": "Carga",
       "Search in playlist": "Buscar na playlist",
       "Previous page": "Página anterior",
       "Next page": "Próxima página",
@@ -9785,6 +9827,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Niet ingesteld"
     },
     "catalog": {
+      "Servers": "Servers",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Je Linux-servers via SSH, in Zenith-stijl: CPU met geschiedenis, geheugen, swap, schijven, netwerk, belasting en de belangrijkste processen. De hosts staan in de instellingen van de Mac-app (alleen Mac).",
+      "Show the top processes": "De belangrijkste processen tonen",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "De geopende apps van de computer op een rij zoals het Dock van de Mac, met hun pictogrammen (Windows): de stip markeert de voorste, een tik haalt er een naar voren.",
       "Page wallpaper": "Pagina-achtergrond",
@@ -10536,6 +10581,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex-afspeellijsten (geen aangevinkt = alle)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Voeg SSH-hosts toe in de instellingen op de Mac",
+      "up {t}": "{t} actief",
+      "Swap": "Swap",
+      "Load": "Belasting",
       "Search in playlist": "Zoeken in playlist",
       "Previous page": "Vorige pagina",
       "Next page": "Volgende pagina",
@@ -11563,6 +11612,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Nie ustawiono"
     },
     "catalog": {
+      "Servers": "Serwery",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Twoje serwery Linux przez SSH w stylu Zenith: procesor z historią, pamięć, swap, dyski, sieć, obciążenie i najważniejsze procesy. Hosty podaje się w ustawieniach aplikacji na Maca (tylko Mac).",
+      "Show the top processes": "Pokaż najważniejsze procesy",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Otwarte aplikacje komputera w rzędzie jak Dock na Macu, z ikonami (Windows): kropka oznacza tę na wierzchu, dotknięcie przenosi jedną na wierzch.",
       "Page wallpaper": "Tapeta strony",
@@ -12314,6 +12366,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlisty Plex (żadna zaznaczona = wszystkie)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Dodaj hosty SSH w ustawieniach na Macu",
+      "up {t}": "działa od {t}",
+      "Swap": "Swap",
+      "Load": "Obciążenie",
       "Search in playlist": "Szukaj w playliście",
       "Previous page": "Poprzednia strona",
       "Next page": "Następna strona",
@@ -13341,6 +13397,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Не задано"
     },
     "catalog": {
+      "Servers": "Серверы",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Ваши Linux-серверы по SSH в стиле Zenith: процессор с историей, память, swap, диски, сеть, нагрузка и главные процессы. Хосты задаются в настройках приложения для Mac (только Mac).",
+      "Show the top processes": "Показывать главные процессы",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Открытые приложения компьютера в ряд, как в Dock на Mac, с их значками (Windows): точка отмечает активное, касание выводит приложение на передний план.",
       "Page wallpaper": "Фон страницы",
@@ -14189,6 +14248,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "this page": "эта страница"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Добавьте SSH-хосты в настройках на Mac",
+      "up {t}": "работает {t}",
+      "Swap": "Swap",
+      "Load": "Нагрузка",
       "Search in playlist": "Поиск в плейлисте",
       "Previous page": "Предыдущая страница",
       "Next page": "Следующая страница",
@@ -14773,6 +14836,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Μη ορισμένο"
     },
     "catalog": {
+      "Servers": "Διακομιστές",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Οι διακομιστές Linux σας μέσω SSH, σε στιλ Zenith: CPU με το ιστορικό της, μνήμη, swap, δίσκοι, δίκτυο, φορτίο και οι κύριες διεργασίες. Οι κεντρικοί υπολογιστές ορίζονται στις ρυθμίσεις της εφαρμογής Mac (μόνο Mac).",
+      "Show the top processes": "Εμφάνιση των κύριων διεργασιών",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Οι ανοιχτές εφαρμογές του υπολογιστή σε σειρά όπως το Dock του Mac, με τα εικονίδιά τους (Windows): η τελεία δείχνει αυτή που είναι μπροστά, ένα πάτημα φέρνει μία μπροστά.",
       "Page wallpaper": "Φόντο σελίδας",
@@ -14804,6 +14870,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Λίστες Plex (καμία επιλεγμένη = όλες)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Προσθέστε κεντρικούς υπολογιστές SSH στις ρυθμίσεις του Mac",
+      "up {t}": "σε λειτουργία {t}",
+      "Swap": "Swap",
+      "Load": "Φορτίο",
       "Search in playlist": "Αναζήτηση στη λίστα",
       "Previous page": "Προηγούμενη σελίδα",
       "Next page": "Επόμενη σελίδα",
@@ -15365,6 +15435,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Chưa đặt"
     },
     "catalog": {
+      "Servers": "Máy chủ",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Các máy chủ Linux của bạn qua SSH, kiểu Zenith: CPU kèm lịch sử, bộ nhớ, swap, ổ đĩa, mạng, tải và các tiến trình hàng đầu. Danh sách máy chủ đặt trong cài đặt của ứng dụng Mac (chỉ Mac).",
+      "Show the top processes": "Hiện các tiến trình hàng đầu",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Các ứng dụng đang mở của máy tính xếp thành hàng như Dock trên Mac, kèm biểu tượng (Windows): dấu chấm đánh dấu ứng dụng ở phía trước, chạm để đưa một ứng dụng lên trước.",
       "Page wallpaper": "Hình nền trang",
@@ -15396,6 +15469,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Danh sách phát Plex (không chọn = tất cả)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Thêm máy chủ SSH trong cài đặt trên Mac",
+      "up {t}": "hoạt động {t}",
+      "Swap": "Swap",
+      "Load": "Tải",
       "Search in playlist": "Tìm trong danh sách phát",
       "Previous page": "Trang trước",
       "Next page": "Trang sau",
@@ -16423,6 +16500,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "未设置"
     },
     "catalog": {
+      "Servers": "服务器",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "通过 SSH 查看你的 Linux 服务器，Zenith 风格：CPU 及其历史、内存、交换区、磁盘、网络、负载和占用最高的进程。主机在 Mac 应用的设置中列出（仅限 Mac）。",
+      "Show the top processes": "显示占用最高的进程",
       "Dock": "程序坞",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "电脑上打开的应用排成一行，像 Mac 的程序坞，带图标（Windows）：圆点标记最前面的应用，轻点可把它调到前面。",
       "Page wallpaper": "页面壁纸",
@@ -17174,6 +17254,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex 播放列表（未勾选 = 全部）"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "在 Mac 上的设置中添加 SSH 主机",
+      "up {t}": "已运行 {t}",
+      "Swap": "交换区",
+      "Load": "负载",
       "Search in playlist": "在播放列表中搜索",
       "Previous page": "上一页",
       "Next page": "下一页",

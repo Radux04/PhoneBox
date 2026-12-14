@@ -56,7 +56,7 @@ final class Keys {
 /// HTTPS for the phone: a loopback port where "adb reverse" ends and, when turned on, the Wi-Fi port. One request per connection.
 final class Server {
     enum Via { case usb, wifi }
-    let keys = Keys(), codes = PairingCodes(), media = Media(), calendars = Calendars(), deck = Deck(), commands = Commands(), docker = Docker(), photos = Photos(), feeds = Feeds()
+    let keys = Keys(), codes = PairingCodes(), media = Media(), calendars = Calendars(), deck = Deck(), commands = Commands(), docker = Docker(), photos = Photos(), feeds = Feeds(), servers = Servers()
     private let push: Push
     let approvals: Approvals
     private let quotas = Quotas()
@@ -304,6 +304,10 @@ final class Server {
             // the folder is read only for a Photos widget on a page
             if !Config.shows("photos", Config.json() ?? [:], Screen.of(r.headers)) { reply(404, ["error": "no Photos widget on a page"]) }
             else { work.async { if p.count == 1 { reply(200, self.photos.list()) } else if let jpeg = self.photos.jpeg(p[1]) { reply(200, jpeg, "image/jpeg") } else { reply(404, ["error": "no such photo"]) } } }
+        case ("servers", 1):
+            // ssh runs only for a Servers widget on a page
+            if !Config.shows("servers", Config.json() ?? [:], Screen.of(r.headers)) { reply(404, ["error": "no Servers widget on a page"]) }
+            else { reply(200, servers.snapshot()) }
         case ("feeds", 1):
             let screen = Screen.of(r.headers), config = Config.json() ?? [:]
             if !Config.shows("feeds", config, screen) { reply(404, ["error": "no News feeds widget on a page"]) }

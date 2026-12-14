@@ -1216,6 +1216,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Не задано"
     },
     "catalog": {
+      "Servers": "Сервери",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Ваші Linux-сервери через SSH у стилі Zenith: процесор з історією, пам'ять, swap, диски, мережа, навантаження та головні процеси. Хости вказуються в налаштуваннях застосунку для Mac (лише Mac).",
+      "Show the top processes": "Показувати головні процеси",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Відкриті програми комп'ютера в ряд, як Dock на Mac, з їхніми значками (Windows): крапка позначає активну, дотик виводить програму на передній план.",
       "Page wallpaper": "Фон сторінки",
@@ -1982,6 +1985,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Плейлисти Plex (нічого не позначено = усі)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Додайте SSH-хости в налаштуваннях на Mac",
+      "up {t}": "працює {t}",
+      "Swap": "Swap",
+      "Load": "Навантаження",
       "Search in playlist": "Пошук у плейлисті",
       "Previous page": "Попередня сторінка",
       "Next page": "Наступна сторінка",

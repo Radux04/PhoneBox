@@ -1216,6 +1216,9 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "Belum diatur"
     },
     "catalog": {
+      "Servers": "Server",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "Server Linux Anda lewat SSH, ala Zenith: CPU beserta riwayatnya, memori, swap, disk, jaringan, beban, dan proses teratas. Host dicantumkan di pengaturan aplikasi Mac (khusus Mac).",
+      "Show the top processes": "Tampilkan proses teratas",
       "Dock": "Dock",
       "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "Aplikasi yang terbuka di komputer berjajar seperti Dock di Mac, dengan ikonnya (Windows): titik menandai yang di depan, ketuk untuk membawa satu ke depan.",
       "Page wallpaper": "Wallpaper halaman",
@@ -1982,6 +1985,10 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Daftar putar Plex (tidak ada yang dicentang = semua)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Tambahkan host SSH di pengaturan di Mac",
+      "up {t}": "aktif {t}",
+      "Swap": "Swap",
+      "Load": "Beban",
       "Search in playlist": "Cari di playlist",
       "Previous page": "Halaman sebelumnya",
       "Next page": "Halaman berikutnya",

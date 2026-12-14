@@ -220,6 +220,12 @@ private struct DataView: View {
             }), axis: .vertical).lineLimit(3...8)
             Text("Letti ogni 15 minuti, solo con un widget Notizie su una pagina.").font(.caption).foregroundStyle(.secondary)
             }
+            Section("Server") {
+            TextField("Host SSH, uno per riga (anche nomi di ~/.ssh/config)", text: Binding(get: { UserDefaults.standard.string(forKey: "servers") ?? "" }, set: {
+                agent.objectWillChange.send(); UserDefaults.standard.set($0, forKey: "servers")
+            }), axis: .vertical).lineLimit(2...8)
+            Text("Solo server Linux, con una chiave senza password o ssh-agent: ssh non chiede mai nulla. Letti ogni 3 s solo mentre un widget Server è a schermo.").font(.caption).foregroundStyle(.secondary)
+            }
             Section("Control Deck") {
             Toggle("Stop, riavvio e spegnimento dal pannello", isOn: Binding(get: { agent.flag("allowPower") }, set: { agent.set("allowPower", $0) }))
             Text("Il widget Controlli di alimentazione li esegue solo tenendo premuto il pulsante per 2 secondi. Riavvio e spegnimento chiedono una volta il permesso di controllare Eventi di Sistema.").font(.caption).foregroundStyle(.secondary)

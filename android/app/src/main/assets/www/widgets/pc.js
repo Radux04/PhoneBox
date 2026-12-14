@@ -1,6 +1,6 @@
-import { $, API, D, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, r1, shortDur, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText } from '../main.js';
+import { $, API, D, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, r1, rateStr, shortDur, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText } from '../main.js';
 import { W } from '../registry.js';
-import { canKillAnywhere, dialEl, every } from './helpers.js';
+import { canKillAnywhere, dialEl, every, sparkLine } from './helpers.js';
 
 // ---------------------------------------------------------------- phone & PC
 // Your own HTML / CSS / JavaScript in a sandboxed iframe (no access to the panel, the agent or the phone). It gets
@@ -1669,6 +1669,49 @@ W.docker = {
     };
     const tick = every(4000, async () => { await load(); render(); });
     return { update: () => { tick(); render(); } };
+  },
+};
+
+// Linux servers over SSH (the Mac app reads them), Zenith-style: a card per host with the CPU's last minutes, memory,
+// swap, disks, network, load and the top processes.
+W.servers = {
+  needs: ['tick'],
+  create(box, { o }) {
+    let data = null, failed = false;
+    const list = h('div', 'sv-list');
+    box.append(h('div', 'w-title', o.title || en('Servers')), list);
+    const load = async () => { try { data = await api('/servers'); failed = false; } catch (_) { failed = true; return false; } };
+    const gb = (b) => fmtMem(b / 1048576);
+    const bar = (label, used, total) => {
+      const p = total > 0 ? Math.min(100, (used / total) * 100) : 0, fill = h('i');
+      fill.style.width = p.toFixed(1) + '%';
+      return h('div', 'sv-bar' + (p >= 90 ? ' bad' : p >= 75 ? ' warn' : ''), h('span', 'sv-l', label), h('span', 'sv-track', fill),
+        h('span', 'sv-v', `${gb(used)} / ${gb(total)}`));
+    };
+    const render = () => {
+      if (!data) { list.replaceChildren(h('div', 'empty', failed ? t('w.unavailable') : t('w.loading'))); return; }
+      if (!data.hosts?.length) { list.replaceChildren(h('div', 'empty', tp('Add SSH hosts in the settings on the Mac'))); return; }
+      const charts = [];
+      list.replaceChildren(...data.hosts.map((s) => {
+        const head = h('div', 'sv-head', h('span', 'sv-dot'), h('b', null, s.name || s.host),
+          h('small', null, s.ok ? `${s.cores || '?'} CPU · ${tpv('up {t}', { t: fmtDur((s.uptime || 0) * 1000) })}` : s.ok === false ? s.error : t('w.loading')));
+        if (!s.ok) return h('div', 'sv-host' + (s.ok === false ? ' down' : ''), head);
+        const canvas = h('canvas', 'sv-spark');
+        charts.push([canvas, s.cpuHist]);
+        const cpu = s.cpu ?? 0;
+        return h('div', 'sv-host ok', head,
+          h('div', 'sv-cpu' + (cpu >= 90 ? ' bad' : cpu >= 75 ? ' warn' : ''), h('span', 'sv-l', 'CPU'), canvas, h('span', 'sv-v', s.cpu == null ? '…' : cpu.toFixed(0) + '%')),
+          bar('RAM', s.mem[0], s.mem[1]),
+          s.swap[1] > 0 ? bar(tp('Swap'), s.swap[0], s.swap[1]) : null,
+          (s.disks || []).map((d) => bar(d.mount, d.used, d.total)),
+          h('div', 'sv-meta', h('span', null, `↓ ${rateStr(s.rx)}  ↑ ${rateStr(s.tx)}`), h('span', null, `${tp('Load')} ${(s.load || []).map((x) => x.toFixed(2)).join(' ')}`)),
+          o.procs === false ? null : h('div', 'sv-procs', (s.procs || []).map((p) =>
+            h('div', 'sv-proc', h('span', 'sv-pn', p.name), h('span', 'sv-v', `${p.cpu.toFixed(1)}% · ${p.mem.toFixed(1)}%`)))));
+      }));
+      requestAnimationFrame(() => charts.forEach(([c, d]) => sparkLine(c, d, '#38bdf8')));
+    };
+    const tick = every(3000, async () => { const ok = await load(); render(); return ok; });
+    return { update: () => { tick(); if (!data) render(); } };
   },
 };
 
