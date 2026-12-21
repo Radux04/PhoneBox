@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.10 — 2026-12-21
+
 - Appearance: **Liquid Glass**, a surface style beside Glass (`"style": "liquid"`), with the macOS theme's clear tiles,
   lit rim and sheen. It works with any computer, not only a Mac, and can be chosen for the whole panel (Display), a page
   or a single widget, like the other styles.
