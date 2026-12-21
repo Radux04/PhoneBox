@@ -1986,6 +1986,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex प्लेलिस्ट (कोई चयनित नहीं = सभी)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "प्रोग्राम",
+      "User": "उपयोगकर्ता",
+      "▼ download": "▼ डाउनलोड",
+      "▲ upload": "▲ अपलोड",
       "Add SSH hosts in the settings on the Mac": "Mac की सेटिंग में SSH होस्ट जोड़ें",
       "Search in playlist": "प्लेलिस्ट में खोजें",
       "Previous page": "पिछला पेज",

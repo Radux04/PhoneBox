@@ -1733,7 +1733,7 @@ W.servers = {
       const mem = s.mem || {}, total = mem.total || 0;
       const memRow = (label, v, of = total) => h('div', 'zt-mrow', h('span', 'zt-k', label), h('span', 'zt-v', btBytes(v)), btMeter(of ? v / of : 0), pct(of ? (v / of) * 100 : null));
       const procs = o.procs === false ? null : btBox('zt-proc', 'proc', `${(s.procs || []).length} ▾cpu`,
-        h('div', 'zt-ph', h('span', 'zt-pid', 'Pid'), h('span', 'zt-pn', 'Program'), h('span', 'zt-pu', 'User'), h('span', 'zt-pm', 'MemB'), h('span', 'zt-pc', 'Cpu%')),
+        h('div', 'zt-ph', h('span', 'zt-pid', tp('Pid')), h('span', 'zt-pn', tp('Program')), h('span', 'zt-pu', tp('User')), h('span', 'zt-pm', 'MemB'), h('span', 'zt-pc', 'Cpu%')),
         h('div', 'zt-pl', (s.procs || []).map((p) => h('div', 'zt-pr', h('span', 'zt-pid', p.pid), h('span', 'zt-pn', p.name), h('span', 'zt-pu', p.user),
           h('span', 'zt-pm', btBytes(p.rss)), h('span', 'zt-pc', btMeter(Math.min(1, p.cpu / 100)), h('b', null, p.cpu.toFixed(1)))))));
       return h('div', 'zt-host',
@@ -1752,8 +1752,8 @@ W.servers = {
               (s.disks || []).length ? h('div', 'zt-mcol', h('div', 'zt-sub', 'disks'),
                 s.disks.map((d) => h('div', 'zt-mrow', h('span', 'zt-k', d.mount), h('span', 'zt-v', btBytes(d.total)), btMeter(d.total ? d.used / d.total : 0), pct(d.total ? (d.used / d.total) * 100 : null)))) : null)),
           btBox('zt-net', 'net', s.kernel || '',
-            h('div', 'zt-nl', h('span', null, '▼ download'), h('b', null, rateStr(s.rx))), down,
-            h('div', 'zt-nl', h('span', null, '▲ upload'), h('b', null, rateStr(s.tx))), up)),
+            h('div', 'zt-nl', h('span', null, tp('▼ download')), h('b', null, rateStr(s.rx))), down,
+            h('div', 'zt-nl', h('span', null, tp('▲ upload')), h('b', null, rateStr(s.tx))), up)),
         procs);
     };
     const render = () => {

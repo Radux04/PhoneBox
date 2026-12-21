@@ -2022,6 +2022,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "قوائم تشغيل Plex (دون تحديد = الكل)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "البرنامج",
+      "User": "المستخدم",
+      "▼ download": "▼ تنزيل",
+      "▲ upload": "▲ رفع",
       "Add SSH hosts in the settings on the Mac": "أضف خوادم SSH في الإعدادات على Mac",
       "Search in playlist": "البحث في قائمة التشغيل",
       "Previous page": "الصفحة السابقة",

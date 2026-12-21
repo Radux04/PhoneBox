@@ -1323,6 +1323,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex çalma listeleri (hiçbiri işaretli değil = hepsi)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Program",
+      "User": "Kullanıcı",
+      "▼ download": "▼ indirme",
+      "▲ upload": "▲ yükleme",
       "Add SSH hosts in the settings on the Mac": "Mac'teki ayarlardan SSH sunucusu ekleyin",
       "Search in playlist": "Çalma listesinde ara",
       "Previous page": "Önceki sayfa",

@@ -1365,6 +1365,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex-Playlists (keine angekreuzt = alle)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Programm",
+      "User": "Benutzer",
+      "▼ download": "▼ Download",
+      "▲ upload": "▲ Upload",
       "Add SSH hosts in the settings on the Mac": "SSH-Hosts in den Einstellungen auf dem Mac hinzufügen",
       "Search in playlist": "In der Playlist suchen",
       "Previous page": "Vorherige Seite",
@@ -3148,6 +3153,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlists Plex (aucune cochée = toutes)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Programme",
+      "User": "Utilisateur",
+      "▼ download": "▼ réception",
+      "▲ upload": "▲ envoi",
       "Add SSH hosts in the settings on the Mac": "Ajoutez des hôtes SSH dans les réglages sur le Mac",
       "Search in playlist": "Rechercher dans la playlist",
       "Previous page": "Page précédente",
@@ -4931,6 +4941,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Listas de Plex (ninguna marcada = todas)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Programa",
+      "User": "Usuario",
+      "▼ download": "▼ descarga",
+      "▲ upload": "▲ subida",
       "Add SSH hosts in the settings on the Mac": "Añade hosts SSH en los ajustes del Mac",
       "Search in playlist": "Buscar en la playlist",
       "Previous page": "Página anterior",
@@ -6711,6 +6726,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlist Plex (nessuna selezionata = tutte)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Programma",
+      "User": "Utente",
+      "▼ download": "▼ download",
+      "▲ upload": "▲ upload",
       "Add SSH hosts in the settings on the Mac": "Aggiungi host SSH nelle impostazioni sul Mac",
       "Play": "Riproduci",
       "Shuffle": "Casuale",
@@ -8508,6 +8528,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Listas do Plex (nenhuma marcada = todas)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Programa",
+      "User": "Utilizador",
+      "▼ download": "▼ transferência",
+      "▲ upload": "▲ envio",
       "Add SSH hosts in the settings on the Mac": "Adicione anfitriões SSH nas definições do Mac",
       "Search in playlist": "Procurar na playlist",
       "Previous page": "Página anterior",
@@ -9105,6 +9130,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlists do Plex (nenhuma marcada = todas)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Programa",
+      "User": "Usuário",
+      "▼ download": "▼ download",
+      "▲ upload": "▲ upload",
       "Add SSH hosts in the settings on the Mac": "Adicione hosts SSH nas configurações do Mac",
       "Search in playlist": "Buscar na playlist",
       "Previous page": "Página anterior",
@@ -10570,6 +10600,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex-afspeellijsten (geen aangevinkt = alle)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Programma",
+      "User": "Gebruiker",
+      "▼ download": "▼ download",
+      "▲ upload": "▲ upload",
       "Add SSH hosts in the settings on the Mac": "Voeg SSH-hosts toe in de instellingen op de Mac",
       "Search in playlist": "Zoeken in playlist",
       "Previous page": "Vorige pagina",
@@ -12353,6 +12388,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Playlisty Plex (żadna zaznaczona = wszystkie)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Program",
+      "User": "Użytkownik",
+      "▼ download": "▼ pobieranie",
+      "▲ upload": "▲ wysyłanie",
       "Add SSH hosts in the settings on the Mac": "Dodaj hosty SSH w ustawieniach na Macu",
       "Search in playlist": "Szukaj w playliście",
       "Previous page": "Poprzednia strona",
@@ -14233,6 +14273,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "this page": "эта страница"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Программа",
+      "User": "Пользователь",
+      "▼ download": "▼ загрузка",
+      "▲ upload": "▲ отдача",
       "Add SSH hosts in the settings on the Mac": "Добавьте SSH-хосты в настройках на Mac",
       "Search in playlist": "Поиск в плейлисте",
       "Previous page": "Предыдущая страница",
@@ -14853,6 +14898,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Λίστες Plex (καμία επιλεγμένη = όλες)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Πρόγραμμα",
+      "User": "Χρήστης",
+      "▼ download": "▼ λήψη",
+      "▲ upload": "▲ αποστολή",
       "Add SSH hosts in the settings on the Mac": "Προσθέστε κεντρικούς υπολογιστές SSH στις ρυθμίσεις του Mac",
       "Search in playlist": "Αναζήτηση στη λίστα",
       "Previous page": "Προηγούμενη σελίδα",
@@ -15450,6 +15500,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Danh sách phát Plex (không chọn = tất cả)"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "Chương trình",
+      "User": "Người dùng",
+      "▼ download": "▼ tải xuống",
+      "▲ upload": "▲ tải lên",
       "Add SSH hosts in the settings on the Mac": "Thêm máy chủ SSH trong cài đặt trên Mac",
       "Search in playlist": "Tìm trong danh sách phát",
       "Previous page": "Trang trước",
@@ -17233,6 +17288,11 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex 播放列表（未勾选 = 全部）"
     },
     "panel": {
+      "Pid": "PID",
+      "Program": "程序",
+      "User": "用户",
+      "▼ download": "▼ 下载",
+      "▲ upload": "▲ 上传",
       "Add SSH hosts in the settings on the Mac": "在 Mac 上的设置中添加 SSH 主机",
       "Search in playlist": "在播放列表中搜索",
       "Previous page": "上一页",
