@@ -163,12 +163,13 @@ class AgentLink(private val context: Context) {
         (listOfNotNull(prefs.getString(foundKey(pc.id), null)) + pc.hosts).distinct()
 
     /**
-     * The switch for the automatic search (Connection settings), off by default: probing every address of a network
-     * can trip alarms on office and school networks. "Search this Wi-Fi" and the typed addresses work without it.
+     * The switch for the automatic search (Connection settings), on by default, so a device or a computer that changes
+     * Wi-Fi finds the other again by itself. Probing every address of a network can trip alarms on office and school
+     * networks: turn it off there; "Search this Wi-Fi" and the typed addresses work without it.
      * One switch for the app, read on every use so every AgentLink instance sees a change.
      */
     var autoSearch: Boolean
-        get() = prefs.getBoolean(AUTO_SEARCH, false)
+        get() = prefs.getBoolean(AUTO_SEARCH, true)
         set(on) { prefs.edit().putBoolean(AUTO_SEARCH, on).apply() }
 
     /**

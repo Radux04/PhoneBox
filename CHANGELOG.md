@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Android: **Search automatically when the computer does not answer** is on by default, so a phone or tablet finds the
+  computer again by itself after either of them changes Wi-Fi network. Turn it off in the Wi-Fi dialog on office or
+  school networks, where probing the network's addresses can be reported as a scan. A switch turned off stays off.
+
 ## 0.10.9 — 2026-12-09
 
 - Now Playing on Windows and Android follows Spotify and Apple Music only: a WhatsApp voice message, a browser video
