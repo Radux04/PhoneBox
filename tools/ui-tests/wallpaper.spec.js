@@ -30,8 +30,8 @@ test('a wallpaper is drawn behind the pages with its revision, darkening and blu
   await expect(layer).toHaveCount(1);
   await expect(page.locator('body')).toHaveClass(/has-wallpaper/);
   expect(await layer.evaluate((el) => el.style.backgroundImage)).toContain('/agent/api/wallpaper?v=9019088123725100162');
-  expect(await layer.evaluate((el) => el.style.getPropertyValue('--wp-dim'))).toBe('0.6');
-  expect(await layer.evaluate((el) => el.style.getPropertyValue('--wp-blur'))).toBe('4px');
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--wp-dim'))).toBe('0.6');
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--wp-blur'))).toBe('4px');
   await expect.poll(() => asked.length).toBeGreaterThan(0);
   // the layer sits under the pages and takes no taps
   expect(await layer.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
@@ -42,8 +42,8 @@ test('out-of-range darkening and blur are clamped', async ({ page }) => {
   await show(page, { wallpaperRev: '1', display: { wallpaper: { dim: 500, blur: -3 } } });
   const layer = page.locator('#wallpaper');
   await expect(layer).toHaveCount(1);
-  expect(await layer.evaluate((el) => el.style.getPropertyValue('--wp-dim'))).toBe('0.9');
-  expect(await layer.evaluate((el) => el.style.getPropertyValue('--wp-blur'))).toBe('0px');
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--wp-dim'))).toBe('0.9');
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--wp-blur'))).toBe('0px');
 });
 
 test('the settings live preview shows the wallpaper with the darkening being edited', async ({ page }) => {
@@ -64,5 +64,5 @@ test('the settings live preview shows the wallpaper with the darkening being edi
   await expect(frame.locator('#wallpaper')).toHaveCount(1);
   await page.locator('[data-bind="display.wallpaper.dim"]').fill('20');
   await page.locator('[data-bind="display.wallpaper.dim"]').dispatchEvent('input');
-  await expect.poll(() => frame.locator('#wallpaper').evaluate((el) => el.style.getPropertyValue('--wp-dim'))).toBe('0.2');
+  await expect.poll(() => frame.locator('html').evaluate((el) => el.style.getPropertyValue('--wp-dim'))).toBe('0.2');
 });

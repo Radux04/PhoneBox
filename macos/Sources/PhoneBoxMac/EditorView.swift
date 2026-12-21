@@ -8,6 +8,10 @@ final class EditorModel: ObservableObject {
     @Published private(set) var screen = Screen.phone
     @Published var drag: (id: String, cell: Layout.Cell)?
     @Published var error: String?
+    /// The page being renamed in the Rename sheet, with the title and icon typed so far.
+    @Published var renaming: String?
+    @Published var renameTitle = ""
+    @Published var renameIcon = ""
     @Published private var undoStack: [[[String: Any]]] = []
     private var dirty = false, pending: DispatchWorkItem?
 
@@ -118,6 +122,17 @@ final class EditorModel: ObservableObject {
     func newPage() {
         addPage(["id": "p-" + UUID().uuidString.prefix(8).lowercased(), "title": "Nuova pagina", "icon": "⭐️", "enabled": true, "widgets": [Any]()])
     }
+    func startRename(_ id: String) {
+        guard let p = pages.first(where: { Self.id($0) == id }) else { return }
+        renameTitle = p["title"] as? String ?? ""; renameIcon = p["icon"] as? String ?? ""; renaming = id
+    }
+    func finishRename() {
+        guard let id = renaming else { return }
+        let title = renameTitle.trimmingCharacters(in: .whitespacesAndNewlines), icon = renameIcon.trimmingCharacters(in: .whitespacesAndNewlines)
+        renaming = nil
+        guard !title.isEmpty else { return }
+        edit { all in if let i = all.firstIndex(where: { Self.id($0) == id }) { all[i]["title"] = title; all[i]["icon"] = icon } }
+    }
     func duplicatePage() {
         guard var copy = page else { return }
         copy["id"] = "p-" + UUID().uuidString.prefix(8).lowercased()
@@ -192,6 +207,7 @@ private struct PageList: View {
                 ForEach(model.pages.map(EditorModel.id), id: \.self) { id in
                     let p = model.pages.first { EditorModel.id($0) == id } ?? [:]
                     Text("\(p["icon"] as? String ?? "") \(p["title"] as? String ?? "")").opacity(p["enabled"] as? Bool == false ? 0.4 : 1)
+                        .contextMenu { Button("Rinomina…") { model.startRename(id) } }
                 }
                 .onMove { from, to in model.edit { $0.move(fromOffsets: from, toOffset: to) } }
             }
@@ -203,6 +219,7 @@ private struct PageList: View {
                             Button(Templates.all.first { $0["id"] as? String == id }?["title"] as? String ?? id) { if let p = Templates.page(id) { model.addPage(p) } }
                         }
                     }
+                    Button("Rinomina…") { if let id = model.pageId { model.startRename(id) } }.disabled(model.page == nil)
                     Button("Duplica") { model.duplicatePage() }.disabled(model.page == nil)
                     Divider()
                     Button("Elimina", role: .destructive) { model.removePage() }.disabled(model.pages.count < 2 || model.page == nil)
@@ -211,6 +228,12 @@ private struct PageList: View {
                 Button("Sposta su", systemImage: "chevron.up") { shift(-1) }.labelStyle(.iconOnly).disabled(model.pageIndex ?? 0 == 0)
                 Button("Sposta giù", systemImage: "chevron.down") { shift(1) }.labelStyle(.iconOnly).disabled((model.pageIndex ?? 0) >= model.pages.count - 1)
             }.padding([.horizontal, .bottom], 8)
+        }
+        .alert("Rinomina pagina", isPresented: Binding(get: { model.renaming != nil }, set: { if !$0 { model.renaming = nil } })) {
+            TextField("Titolo", text: $model.renameTitle)
+            TextField("Icona (emoji)", text: $model.renameIcon)
+            Button("Rinomina") { model.finishRename() }
+            Button("Annulla", role: .cancel) { model.renaming = nil }
         }
     }
     private func shift(_ by: Int) {
@@ -339,7 +362,7 @@ private struct OptionRow: View {
                 let n = min((o["max"] as? NSNumber)?.doubleValue ?? 1e9, max((o["min"] as? NSNumber)?.doubleValue ?? -1e9, v))
                 if n != (value as? NSNumber)?.doubleValue { model.setOption(key, n == n.rounded() ? Int(n) as Any : n) }
             }), format: .number)
-        case "lines": LinesField(name: name, start: value as? [String] ?? []) { model.setOption(key, $0) }
+        case "lines", "stack-widgets": LinesField(name: name, start: value as? [String] ?? []) { model.setOption(key, $0) } // a stack: one widget type per line
         case "textarea": TextField(name, text: text, axis: .vertical).lineLimit(3...8)
         case "text", "color": TextField(name, text: text)
         default: EmptyView()

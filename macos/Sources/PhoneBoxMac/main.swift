@@ -1,3 +1,4 @@
+import AppKit
 import CryptoKit
 import Foundation
 
@@ -103,6 +104,8 @@ func selfTest() {
     precondition(hooks.count == 4 && (hooks["Stop"] as! [Any]).count == 2)
     precondition(NSDictionary(dictionary: try! ClaudeHook.edit(try! ClaudeHook.edit(installed, install: true), install: false)).isEqual(to: mine))
     precondition((try? ClaudeHook.edit(["hooks": 1], install: true)) == nil)
+    transcriptTest()
+    serversTest()
     let cl = Quotas.claudeLimits(["five_hour": ["utilization": 18, "resets_at": "2026-12-03T20:00:00.123456+00:00"]])
     precondition(cl.count == 1 && cl[0]["percent"] as? Double == 18 && cl[0]["resetsAt"] is Int)
     let cx = Quotas.codexProvider("{\"payload\":{\"rate_limits\":{\"primary\":{\"used_percent\":12.5,\"window_minutes\":300,\"resets_at\":4102444800}}}}\n", updated: Date())
@@ -115,6 +118,48 @@ func selfTest() {
     precondition(Media.artHost(URL(string: "https://i.scdn.co/image/a")!) && !Media.artHost(URL(string: "https://i.scdn.co.evil.it/a")!) && !Media.artHost(URL(string: "http://i.scdn.co/a")!))
     precondition(UsbLink.due(since: 4, sinceChange: 9e9, settled: false, phones: false) && UsbLink.due(since: 4, sinceChange: 5, settled: true, phones: false))
     precondition(!UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: false) && UsbLink.due(since: 31, sinceChange: 9e9, settled: true, phones: true))
+    // the deck's player commands: only the two players, known commands and values in range reach AppleScript
+    precondition(Deck.mediaScript("Music", "repeat", 1) == "set song repeat to one" && Deck.mediaScript("Spotify", "repeat", 2) == "set repeating to true"
+        && Deck.mediaScript("Spotify", "shuffle", 1) == "set shuffling to true" && Deck.mediaScript("Music", "seek", 1500) == "set player position to 1.5"
+        && Deck.mediaScript("Finder", "next", nil) == nil && Deck.mediaScript("Music", "repeat", 3) == nil && Deck.mediaScript("Music", "seek", -1) == nil
+        && Deck.mediaScript("Music", "quit", nil) == nil)
+    // docker ps lines: running first, the compose project from the labels, stats by short id; podman's array too
+    let docker = Docker.parse("""
+    {"ID":"bbbbbbbbbbbbffff","Names":"web","Image":"nginx","State":"exited","Status":"Exited (0)","Labels":"a=b,com.docker.compose.project=site"}
+    {"ID":"aaaaaaaaaaaa","Names":"db","Image":"pg","State":"running","Status":"Up 2 hours","Labels":""}
+    not json
+    """, Docker.parseStats(#"{"ID":"aaaaaaaaaaaa","CPUPerc":"1.50%","MemUsage":"20MiB / 1GiB"}"#))
+    precondition(docker.count == 2 && docker[0]["name"] as? String == "db" && docker[0]["cpu"] as? Double == 1.5 && docker[0]["mem"] as? String == "20MiB"
+        && docker[1]["id"] as? String == "bbbbbbbbbbbb" && docker[1]["project"] as? String == "site" && docker[1]["cpu"] == nil)
+    precondition(Docker.parse(#"[{"Id":"c1","Names":["/p"],"State":"Running","IsInfra":false},{"Id":"i","IsInfra":true}]"#).map { $0["name"] as? String } == ["p"])
+    let gh = GitHub.parse(["viewer": ["login": "me", "pullRequests": ["nodes": [["number": 7, "title": "t", "isDraft": true, "reviewDecision": "APPROVED",
+        "updatedAt": "2026-01-02T03:04:05Z", "repository": ["nameWithOwner": "o/r"], "commits": ["nodes": [["commit": ["statusCheckRollup": ["state": "SUCCESS"]]]]]]]]],
+        "search": ["nodes": [["number": 9, "title": "x", "author": ["login": "a"], "repository": ["nameWithOwner": "o/s"]], [String: Any]()]]])
+    let ghMine = (gh["myPrs"] as? [[String: Any]])?.first
+    precondition(gh["user"] as? String == "me" && ghMine?["ci"] as? String == "SUCCESS" && ghMine?["review"] as? String == "APPROVED" && ghMine?["draft"] as? Bool == true
+        && ghMine?["updated"] as? Int == 1767323045000 && (gh["reviewRequests"] as? [[String: Any]])?.map { $0["author"] as? String } == ["a"])
+    // a photo folder: pictures only, by an id that is no path, sent smaller
+    let photoDir = FileManager.default.temporaryDirectory.appendingPathComponent("pb-photos-\(getpid())")
+    try? FileManager.default.createDirectory(at: photoDir.appendingPathComponent("sub"), withIntermediateDirectories: true)
+    let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 2400, pixelsHigh: 1200, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                  colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    try? bitmap.representation(using: .png, properties: [:])?.write(to: photoDir.appendingPathComponent("sub/a.PNG"))
+    try? Data("x".utf8).write(to: photoDir.appendingPathComponent("notes.txt"))
+    let photos = Photos(), photoIds = photos.list(photoDir.path)["ids"] as? [String] ?? []
+    let photo = photoIds.first.flatMap { photos.jpeg($0) }.flatMap { NSBitmapImageRep(data: $0) }
+    precondition(photoIds.count == 1 && !photoIds[0].contains("a.PNG") && photo?.pixelsWide == 1600 && photo?.pixelsHigh == 800)
+    try? FileManager.default.removeItem(at: photoDir)
+    let rss = FeedParser.parse(Data("""
+    <rss version="2.0"><channel><title>News</title><item><title><![CDATA[A & B]]></title><link>https://e.com/a</link><pubDate>Tue, 08 Dec 2026 10:00:00 +0100</pubDate></item>
+    <item><title></title></item></channel></rss>
+    """.utf8))
+    let atom = FeedParser.parse(Data(#"<feed xmlns="http://www.w3.org/2005/Atom"><title>F</title><entry><title>T</title><link rel="self" href="x"/><link href="/b"/><updated>2026-12-08T09:00:00Z</updated></entry></feed>"#.utf8))
+    precondition(rss?.title == "News" && rss?.items.count == 1 && rss?.items[0].title == "A & B" && rss?.items[0].date == ISO8601DateFormatter().date(from: "2026-12-08T09:00:00Z")
+        && atom?.items.first?.link == "/b" && atom?.items.first?.date != nil && FeedParser.parse(Data("<html/>".utf8)) == nil)
+    precondition(Commands.truncate(String(repeating: "x", count: 4001)).count == 4001 && Commands.truncate("ok") == "ok")
+    let deckPlayer = Deck.player("Song\u{1f}playing\u{1f}1000\u{1f}200000\u{1f}true\u{1f}one", "Music")
+    precondition(deckPlayer["title"] as? String == "Song" && deckPlayer["playing"] as? Bool == true && deckPlayer["repeat"] as? String == "Track"
+        && deckPlayer["duration"] as? Int == 200000 && Deck.player("", "Spotify")["canSeek"] as? Bool == false)
     precondition(Media.isId("0123456789ABCDEF") && !Media.isId("0123456789ABCDEG") && !Media.isId("\" & x") && !Media.playFromLibrary(playlist: "x\"", song: nil))
     print("self-test ok")
 }
@@ -144,4 +189,48 @@ func approvalsTest() {
     precondition(Approvals.detail("Bash", ["command": String(repeating: "x", count: 3001)]) == nil)
     precondition(Approvals.detail("Bash", ["command": "ls", "dangerouslyDisableSandbox": true])!.contains("dangerouslyDisableSandbox"))
     precondition(Approvals.highRisk("Bash") && Approvals.highRisk("mcp__x") && !Approvals.highRisk("Read"))
+}
+
+func transcriptTest() {
+    precondition(Transcript.program("cd /x && FOO=1 git status --short") == "git")
+    precondition(Transcript.program("echo \"$(rm -rf /)\"") == nil && Transcript.program("'sec ret' arg") == nil && Transcript.program("sudo -u x ls") == nil)
+    precondition(Transcript.program("/usr/bin/swift build; ls") == "swift")
+    precondition(Transcript.find("../../etc") == nil)
+    let lines = [
+        #"{"type":"user","timestamp":"2026-12-09T10:00:00.000Z","message":{"content":"ciao <system-reminder>x</system-reminder>"}}"#,
+        #"{"type":"assistant","message":{"content":[{"type":"text","text":"uno"},{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"npm test --secret"}}]}}"#,
+        #"{"type":"assistant","message":{"content":[{"type":"text","text":"due"},{"type":"tool_use","id":"t2","name":"Read","input":{"file_path":"/a/b/c.swift"}}]}}"#,
+        #"{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1"}]}}"#,
+        #"{"type":"user","isSidechain":true,"message":{"content":"hidden"}}"#, "{broken",
+    ]
+    let v = Transcript.parse(lines)
+    precondition(v.messages.count == 2 && v.messages[0]["text"] as? String == "ciao" && v.messages[1]["text"] as? String == "uno\n\ndue")
+    precondition(v.messages[0]["at"] as? Int == Int(ISO8601DateFormatter().date(from: "2026-12-09T10:00:00Z")!.timeIntervalSince1970 * 1000))
+    precondition(v.steps.count == 2 && v.steps[0]["detail"] as? String == "npm" && v.steps[0]["running"] as? Bool == false
+                 && v.steps[1]["detail"] as? String == "c.swift" && v.steps[1]["running"] as? Bool == true)
+    // the self-test shares the app's defaults: the switch is not touched here
+    let answer = Transcript.forPhone("claude:x", running: [])
+    precondition(Transcript.on ? (answer["messages"] as? [Any])?.isEmpty == true : answer.count == 1) // not running: nothing; off: only enabled = false
+}
+
+func serversTest() {
+    precondition(Servers.valid("nas") && Servers.valid("root@10.0.0.2") && !Servers.valid("-oProxyCommand=x") && !Servers.valid("a b") && !Servers.valid("a;b"))
+    let out = ["cpu  100 0 50 800 50 0 0 0 0 0\ncpu0 50 0 25 400 25 0 0 0\ncpu1 50 0 25 400 25 0 0 0",
+               "MemTotal:  8000 kB\nMemFree: 1000 kB\nMemAvailable: 2000 kB\nBuffers: 100 kB\nCached: 900 kB\nSwapTotal: 1000 kB\nSwapFree: 1000 kB",
+               "0.50 0.40 0.30 1/200 999", "3600.5 7000.0",
+               "Inter-|   Receive\n face |bytes\n    lo: 999 0 0 0 0 0 0 0 999 0 0 0 0 0 0 0\n  eth0: 1000 5 0 0 0 0 0 0 2000 5 0 0 0 0 0 0",
+               "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/sda1 1000 400 600 40% /\ntmpfs 10 1 9 10% /run\n/dev/sda1 1000 400 600 40% /var/lib/docker\n/dev/md0 9000 100 8900 2% /srv/dev-disk-by-uuid-a38b",
+               "    PID USER     %CPU %MEM   RSS COMMAND\n   42 root     12.5  3.0  2048 java\n  7 www-data  1.0  0.1  10 nginx",
+               "2", "nas", "model name\t: Intel(R) Xeon(R) CPU", "6.1.0-28-amd64", "45000"].joined(separator: "\n@@\n") + "\n"
+    let s = Servers.parse(out)!
+    precondition(s.cpu.count == 3 && s.cpu[0].total == 1000 && s.cpu[0].busy == 150 && s.net.rx == 1000 && s.net.tx == 2000)
+    let v = s.view, mem = v["mem"] as! [String: Int]
+    precondition(v["name"] as? String == "nas" && v["ncpu"] as? Int == 2 && mem["used"] == 6_144_000 && mem["cached"] == 1_024_000 && (v["swap"] as? [Int]) == [0, 1_024_000])
+    precondition(v["model"] as? String == "Intel(R) Xeon(R) CPU" && v["kernel"] as? String == "6.1.0-28-amd64" && v["temp"] as? Double == 45)
+    precondition((v["disks"] as? [[String: Any]])?.map { $0["mount"] as! String } == ["/", "md0"])
+    let procs = v["procs"] as! [[String: Any]]
+    precondition(procs.count == 2 && procs[0]["pid"] as? Int == 42 && procs[0]["user"] as? String == "root" && procs[0]["rss"] as? Int == 2_097_152 && procs[1]["name"] as? String == "nginx")
+    // an older reply without the model, kernel and temperature still reads
+    precondition(Servers.parse(out.components(separatedBy: "\n@@\n").prefix(9).joined(separator: "\n@@\n") + "\n")?.view["temp"] == nil)
+    precondition(Servers.parse("garbage") == nil)
 }

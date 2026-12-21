@@ -2,6 +2,11 @@
 window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
   "hi": {
     "strings": {
+      "s.pages.ipadRowsOn": "iPad लेआउट: \"टैबलेट पर ज़्यादा पंक्तियाँ\" (डिस्प्ले) अब चालू है। iPad पर भेजने के लिए सहेजें।",
+      "s.display.theme.windows": "Windows 11 (Fluent)",
+      "s.autostart.title": "Windows के साथ शुरू करें",
+      "s.autostart.label": "Windows में साइन इन करने पर PhoneBox चलाएँ (ट्रे में, बिना विंडो खोले)",
+      "s.kiosk.followScreen": "PC की स्क्रीन के साथ चलें: जब Windows लॉक, स्लीप में, डिस्प्ले बंद या स्क्रीन सेवर पर हो, तब पैनल काला हो जाता है और फ़ोन या iPad को सोने देता है (USB या Wi-Fi)",
       "s.llamaswap.title": "llama-swap आँकड़े",
       "s.llamaswap.hint": "स्थानीय LLM रूटर को एक llama-swap विजेट पर दिखाएँ: कौन से मॉडल लोड हैं, अपनी अवधि के साथ चल रहे अनुरोध, आज के अनुरोध और टोकन, और जनरेशन गति (डिफ़ॉल्ट में बंद)। फ़ोन पर केवल काउंटर, मॉडल नाम और हर चलते अनुरोध का id और समय भेजे जाते हैं — कभी प्रॉम्प्ट, अनुरोध या उत्तर नहीं। राउटर का संस्करण और अंतिम अनुरोध का समय भी भेजा जाता है।",
       "s.llamaswap.url": "सर्वर पता (खाली = बंद)",
@@ -447,6 +452,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.general.lead": "मौसम, रात मोड, प्रदर्शक व्यवहार तथा फोन कनेक्शन.",
       "s.weather.title": "मौसम",
       "s.weather.searchCity": "शहर के लिए खोजें",
+      "s.weather.phoneLocation": "फ़ोन की लोकेशन इस्तेमाल करें (Android)",
       "s.weather.searchPlaceholder": "उदाहरण: टालिन, बर्लिन...",
       "s.weather.searchBtn": "खोज",
       "s.weather.displayName": "प्रदर्शक नाम",
@@ -1210,6 +1216,17 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.idx.unset": "सेट नहीं"
     },
     "catalog": {
+      "Only this host (empty: all of them)": "सिर्फ़ यह होस्ट (खाली: सभी)",
+      "Servers": "सर्वर",
+      "Your Linux servers over SSH, Zenith-style: CPU with its history, memory, swap, disks, network, load and the top processes. The hosts are listed in the Mac app's settings (Mac only).": "SSH से आपके Linux सर्वर, Zenith की तरह: CPU और उसका इतिहास, मेमोरी, स्वैप, डिस्क, नेटवर्क, लोड और सबसे ज़्यादा चलने वाली प्रोसेस। होस्ट Mac ऐप की सेटिंग में लिखे जाते हैं (सिर्फ़ Mac)।",
+      "Show the top processes": "सबसे ज़्यादा चलने वाली प्रोसेस दिखाएँ",
+      "Dock": "Dock",
+      "The computer's open apps in a row like the Mac's Dock, with their icons (Windows): the dot marks the one in front, a tap brings one forward.": "कंप्यूटर में खुले ऐप Mac के Dock की तरह एक पंक्ति में, अपने आइकन के साथ (Windows): बिंदु आगे वाले ऐप को दिखाता है, टैप करने पर वह ऐप आगे आ जाता है।",
+      "Page wallpaper": "पेज का वॉलपेपर",
+      "A picture of your own behind this page only, over the general wallpaper, with its own Darken. Blur comes from Display › Wallpaper.": "सिर्फ़ इस पेज के पीछे आपकी अपनी तस्वीर, सामान्य वॉलपेपर के ऊपर, अपने गहरा करने के साथ। धुंधला करना डिस्प्ले › वॉलपेपर से आता है।",
+      "Choose picture…": "तस्वीर चुनें…",
+      "Page wallpaper saved": "पेज का वॉलपेपर सहेजा गया",
+      "Page wallpaper removed": "पेज का वॉलपेपर हटाया गया",
       "MQTT": "MQTT",
       "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.": "MQTT कनेक्शन की स्थिति और उसके आख़िरी संदेश का समय, वे मान जो आपके सब्सक्रिप्शन पुश किए गए मानों में रखते हैं, और अनुमति देने पर कंप्यूटर पर सेट की गई क्रियाओं के लिए बटन, टॉगल और स्लाइडर। ब्रोकर, सब्सक्रिप्शन और क्रियाएँ सेटिंग्स › सामान्य › MQTT में सेट होती हैं।",
       "Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)": "दिखाने के लिए क्रियाएँ, उनकी ID से, कॉमा से अलग (सेटिंग्स › सामान्य › MQTT › क्रियाएँ)",
@@ -1969,6 +1986,13 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Plex playlists (none ticked = all)": "Plex प्लेलिस्ट (कोई चयनित नहीं = सभी)"
     },
     "panel": {
+      "Add SSH hosts in the settings on the Mac": "Mac की सेटिंग में SSH होस्ट जोड़ें",
+      "Search in playlist": "प्लेलिस्ट में खोजें",
+      "Previous page": "पिछला पेज",
+      "Next page": "अगला पेज",
+      "Page {n} of {m}": "पेज {n} / {m}",
+      "In {p}": "{p} में",
+      "Like": "पसंद",
       "Play": "चलाएँ",
       "Songs": "गाने",
       "{n} songs": "{n} गाने",

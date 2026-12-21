@@ -881,6 +881,7 @@ class MainActivity : Activity(), SensorEventListener {
     @Volatile private var locationAsked = false
     @Volatile private var locationAskedAt = 0L
 
+    @SuppressLint("MissingPermission") // callers check ACCESS_COARSE_LOCATION first; a revoked one is caught below
     private fun refreshLocation(lm: LocationManager) {
         val now = System.currentTimeMillis()
         if (now - locationAskedAt < 2 * 60_000L) return // one on its way (an old phone may never answer it)

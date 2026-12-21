@@ -75,13 +75,14 @@ test('the inspector changes the column of a widget clipped by the Phone view', a
 
 test('the screen buttons follow More rows on a tablet', async ({ page }) => {
   await openEditor(page, false);
-  // Phone and Upright are always there; the tablet screens come with the setting
+  // Phone, iPad and Upright are always there, like the Mac app's editor; the wide tablet comes with the setting
   await expect(page.locator('#screenSeg [data-screen="upright"]')).toBeVisible();
-  await expect(page.locator('#screenSeg [data-screen="tablet"]')).toBeHidden();
+  await expect(page.locator('#screenSeg [data-screen="tablet"]')).toBeVisible();
+  await expect(page.locator('#screenSeg [data-screen="wide"]')).toBeHidden();
   await page.goto('/settings/#general');
   await page.locator('#tabletRowsOpt').check();
   await page.goto('/settings/#pages');
-  await expect(page.locator('#screenSeg [data-screen="tablet"]')).toBeVisible();
+  await expect(page.locator('#screenSeg [data-screen="wide"]')).toBeVisible();
 });
 
 async function panelRows(page) {
