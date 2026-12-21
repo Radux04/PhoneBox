@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Appearance: **Liquid Glass**, a surface style beside Glass (`"style": "liquid"`), with the macOS theme's clear tiles,
+  lit rim and sheen. It works with any computer, not only a Mac, and can be chosen for the whole panel (Display), a page
+  or a single widget, like the other styles.
+
 - Android: **Search automatically when the computer does not answer** is on by default, so a phone or tablet finds the
   computer again by itself after either of them changes Wi-Fi network. Turn it off in the Wi-Fi dialog on office or
   school networks, where probing the network's addresses can be reported as a scan. A switch turned off stays off.

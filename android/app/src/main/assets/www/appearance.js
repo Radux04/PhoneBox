@@ -10,6 +10,8 @@
     // border and shadow stay unset: the glass surface draws its own rim and depth (appearance.css), and resolve()
     // drops a border or shadow inherited from an earlier layer
     glass: { radius: 20, gap: 10, padding: 12 },
+    // Liquid Glass: the macOS theme's clear tiles, on any computer and for one widget, one page or the whole panel
+    liquid: { radius: 26, gap: 10, padding: 14 },
   });
   const fonts = Object.freeze({
     default: '',
@@ -61,7 +63,7 @@
         result = layer.style === 'default' ? { style: 'default' } : { ...result, ...presets[layer.style], style: layer.style };
         // an inherited border: false or shadow: false (a Flat global appearance with a Glass page, say) would hide the glass rim
         // and depth; a value set on this layer or a later one is applied below and still wins
-        if (layer.style === 'glass') { delete result.border; delete result.shadow; }
+        if (layer.style === 'glass' || layer.style === 'liquid') { delete result.border; delete result.shadow; }
       }
       if (typeof layer.font === 'string' && Object.prototype.hasOwnProperty.call(fonts, layer.font)) {
         result.font = layer.font;

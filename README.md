@@ -53,7 +53,7 @@ No root, PhoneBox account or cloud service required.</p>
 <sub>The panel on an iPad, with the computer's name blurred.</sub></p>
 
 This project started as a fork of an existing repository, [ersinkoc/phonebox](https://github.com/ersinkoc/phonebox),
-and has grown on its own since. It keeps the original agent for Windows, Linux and macOS, with its **143 widgets** and
+and has grown on its own since. It keeps the original agent for Windows, Linux and macOS, with its **144 widgets** and
 **30 templates**, and adds:
 
 - a **Windows build** with a Dock widget, a Windows 11 panel theme, a settings window and an installer;

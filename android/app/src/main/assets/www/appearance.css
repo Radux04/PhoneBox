@@ -47,6 +47,23 @@
   border-color: rgba(255, 255, 255, .2);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
 }
+/* Liquid Glass: the macOS theme's look (style.css) as a style of its own, for any computer: a clear tile with a lit rim
+   and a diagonal sheen, no border. Same exceptions as Glass; keys, process rows and quota cards get the glass. */
+.w[data-widget-surface="liquid"] {
+  --lg: linear-gradient(155deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05) 38%, rgba(255, 255, 255, .03) 62%, rgba(255, 255, 255, .1));
+  --lg-rim: inset 1.2px 1.2px 1px -.4px rgba(255, 255, 255, .55), inset -1.2px -1.2px 1px -.4px rgba(255, 255, 255, .28), inset 0 0 18px rgba(255, 255, 255, .06);
+}
+.w.card[data-widget-surface="liquid"]:not(.w-shortcuts, .w-processes, .w-quotas, .w-note, .w-image, .w-discord-bar, .bare-html) {
+  background: var(--lg); border-color: transparent; box-shadow: var(--lg-rim);
+}
+.w[data-widget-surface="liquid"] .key { background: linear-gradient(160deg, color-mix(in srgb, var(--k) 16%, transparent), transparent 70%), var(--lg); border-color: transparent; box-shadow: var(--lg-rim); border-radius: 24px; }
+.w[data-widget-surface="liquid"] .key:active { transform: scale(.95); filter: none; opacity: .85; }
+.w[data-widget-surface="liquid"] .q-card { background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--q) 16%, transparent), transparent 70%), var(--lg); border-color: transparent; box-shadow: var(--lg-rim); border-radius: 26px; }
+.w[data-widget-surface="liquid"] .proc { background: var(--lg); border-color: transparent; box-shadow: var(--lg-rim); }
+.w[data-widget-surface="liquid"] .ic.play { background: var(--lg); color: var(--text); box-shadow: var(--lg-rim); }
+.w[data-widget-surface="liquid"] .w-title { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.w[data-widget-surface="liquid"][data-widget-shadow="false"]:is(.card),
+.w[data-widget-surface="liquid"][data-widget-shadow="false"] :is(.key, .proc, .q-card) { box-shadow: none; }
 /* an explicit shadow: false clears all of the glass box-shadow, the inset sheen included, as it does on the widget
    itself (above); the key's status ring is drawn by .key::after and stays */
 .w[data-widget-surface="glass"][data-widget-shadow="false"] :is(.key, .proc, .q-card) { box-shadow: none; }

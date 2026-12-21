@@ -40,6 +40,9 @@ children inherit their stack's appearance.
   widget around them. Note, Image and the Discord bar keep their own colours. It does not blur what is behind the
   cards, so it stays smooth on older phones. Glass draws its own rim and shadow: a border or shadow switched off by a
   parent's preset (Flat, Content only) does not carry over, while one set on the same scope or below still applies.
+- **Liquid Glass** is the macOS theme's look as a style for any computer: clear tiles with no border, a lit rim and a
+  diagonal sheen, 26px corners, 10px spacing and 14px padding, with plain-case widget titles. Everything else works as
+  in Glass: the same colourful background or wallpaper behind it, the same widgets left as they are, no blur.
 
 Choosing a preset replaces overrides at that scope. Individual adjustments then override its defaults. **Inherit**
 on an individual control removes only that explicit adjustment, restoring the preset/parent value.
